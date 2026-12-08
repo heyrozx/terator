@@ -130,29 +130,26 @@ class _AccountScreenState extends State<AccountScreen> {
                     SliverToBoxAdapter(
                       child: _buildList(stateAccount, openCreate),
                     ),
-                    // Room for the FAB, which sits above the navigation bar.
-                    const SliverToBoxAdapter(child: SizedBox(height: 160)),
+                    // Room for the FAB so it never covers the last row.
+                    const SliverToBoxAdapter(child: SizedBox(height: 96)),
                   ],
                 ),
               ),
-              floatingActionButton: Padding(
-                padding: const EdgeInsets.only(bottom: 84),
-                child: Badge(
-                  isLabelVisible: !subscription.isPremium && accountCount > 3,
-                  alignment: Alignment.topLeft,
-                  backgroundColor: kPremium,
-                  label: const Icon(LucideIcons.crown, size: 12, color: kInk),
-                  child: FloatingActionButton.extended(
-                    onPressed: openCreate,
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kRadiusMd),
-                    ),
-                    icon: const Icon(LucideIcons.userPlus, size: 20),
-                    label: const Text(
-                      'Tambah akun',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
+              floatingActionButton: Badge(
+                isLabelVisible: !subscription.isPremium && accountCount > 3,
+                alignment: Alignment.topLeft,
+                backgroundColor: kPremium,
+                label: const Icon(LucideIcons.crown, size: 12, color: kInk),
+                child: FloatingActionButton.extended(
+                  onPressed: openCreate,
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(kRadiusMd),
+                  ),
+                  icon: const Icon(LucideIcons.userPlus, size: 20),
+                  label: const Text(
+                    'Tambah akun',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -196,7 +193,7 @@ class _AccountScreenState extends State<AccountScreen> {
         icon: LucideIcons.userPlus,
         title: 'Belum ada akun surat',
         message:
-            'Akun surat menyimpan data diri Anda, lalu otomatis mengisi surat yang Anda buat.',
+            'Akun surat menyimpan data diri Anda, lalu otomatis mengisi setiap surat yang dibuat.',
         actionLabel: 'Buat akun surat',
         onAction: openCreate,
       );

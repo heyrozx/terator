@@ -95,13 +95,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
                 'teks tebal di surat dan bisa diubah di editor.',
             padding: const EdgeInsets.only(bottom: 16),
           ),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            decoration: AppTheme.cardDecoration(),
-            child: Column(
-              children: widget.variables.map(_buildField).toList(),
-            ),
-          ),
+          ...widget.variables.map(_buildField),
         ],
       ),
       bottomNavigationBar: Container(
