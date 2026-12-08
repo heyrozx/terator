@@ -124,7 +124,6 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
         decoration: BoxDecoration(
           color: kCardWhite,
           borderRadius: BorderRadius.circular(kRadiusPaper),
-          border: Border.all(color: kBorder),
           boxShadow: kShadowPaper,
         ),
         clipBehavior: Clip.antiAlias,

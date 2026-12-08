@@ -127,10 +127,10 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
               Expanded(
                 child: ListView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
+                      padding: EdgeInsets.only(bottom: kGap),
                       child: Text(
                         'Data akun yang dipilih akan mengisi surat ini.',
                         style: kBody,
@@ -144,21 +144,19 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
                       ),
                     if (selected != null &&
                         selected.signatureImage != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: kGap),
                       _buildSignatureSwitch(selected),
                     ],
                   ],
                 ),
               ),
-              Container(
-                decoration: const BoxDecoration(
-                  color: kCardWhite,
-                  border: Border(top: BorderSide(color: kBorder)),
-                ),
+              ColoredBox(
+                color: kCardWhite,
                 child: SafeArea(
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: kGutter, vertical: 12),
                     child: AppTheme.primaryButton(
                       label: 'Buka editor surat',
                       icon: LucideIcons.filePen,
@@ -178,17 +176,25 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
     return Material(
       color: kCardWhite,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: const BorderSide(color: kBorder),
+        borderRadius: BorderRadius.circular(14),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => setState(() => _withSignature = !_withSignature),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
           child: Row(
             children: [
-              const Icon(LucideIcons.signature, color: kTextMuted, size: 20),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: kPrimarySoft,
+                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
+                ),
+                child: const Icon(LucideIcons.signature,
+                    color: kPrimary, size: 18),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -243,61 +249,90 @@ class _AccountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final detail = _detail;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: kGap),
       child: Material(
-        color: selected ? kPrimarySoft : kCardWhite,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(kRadiusLg),
-          side: BorderSide(
-            color: selected ? kPrimary : kBorder,
-            width: selected ? 1.5 : 1,
-          ),
-        ),
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Semantics(
-            selected: selected,
-            inMutuallyExclusiveGroup: true,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-              child: Row(
-                children: [
-                  AppTheme.avatarInitial(account.name ?? ''),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          account.name ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: kLabel.copyWith(fontSize: 15),
-                        ),
-                        if (detail.isNotEmpty) ...[
-                          const SizedBox(height: 2),
+        child: Ink(
+          decoration: selected
+              ? AppTheme.selectedDecoration(radius: 14)
+              : AppTheme.cardDecoration(radius: 14),
+          child: InkWell(
+            onTap: onTap,
+            child: Semantics(
+              selected: selected,
+              inMutuallyExclusiveGroup: true,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
+                child: Row(
+                  children: [
+                    _Avatar(name: account.name ?? '', onTint: selected),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            detail,
-                            maxLines: 1,
+                            account.name ?? '',
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: kCaption,
+                            style: kLabel.copyWith(fontSize: 15),
                           ),
+                          if (detail.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              detail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: kCaption,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    selected ? LucideIcons.circleCheck : LucideIcons.circle,
-                    color: selected ? kPrimary : kTextMuted,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 6),
-                ],
+                    const SizedBox(width: 8),
+                    Icon(
+                      selected ? LucideIcons.circleCheck : LucideIcons.circle,
+                      color: selected ? kPrimary : kTextMuted,
+                      size: 22,
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Initial avatar that flips to white on the selected tint, where the
+/// standard kPrimarySoft circle would disappear into the row.
+class _Avatar extends StatelessWidget {
+  final String name;
+  final bool onTint;
+  const _Avatar({required this.name, required this.onTint});
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: onTint ? kCardWhite : kPrimarySoft,
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        initial,
+        style: const TextStyle(
+          color: kPrimaryDark,
+          fontWeight: FontWeight.w700,
+          fontSize: 16,
         ),
       ),
     );
@@ -311,19 +346,19 @@ class _AccountListSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
       children: [
         const SkeletonBox(width: 240, height: 14),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         for (var i = 0; i < 4; i++)
           Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: AppTheme.cardDecoration(),
+            margin: const EdgeInsets.only(bottom: kGap),
+            padding: const EdgeInsets.all(12),
+            decoration: AppTheme.cardDecoration(radius: 14),
             child: const Row(
               children: [
-                SkeletonBox(width: 44, height: 44, radius: 22),
-                SizedBox(width: 14),
+                SkeletonBox(width: 40, height: 40, radius: 20),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

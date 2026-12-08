@@ -177,15 +177,13 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: kCardWhite,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
+      bottomNavigationBar: ColoredBox(
+        color: kCardWhite,
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding:
+                const EdgeInsets.symmetric(horizontal: kGutter, vertical: 12),
             child: AppTheme.primaryButton(
               label: 'Simpan surat',
               icon: LucideIcons.save,
@@ -229,7 +227,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: kGutter),
           TextFormField(
             controller: _titleController,
             textCapitalization: TextCapitalization.sentences,
@@ -238,7 +236,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
               hint: 'Contoh: Surat izin sakit Budi',
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: kGutter),
           AppTheme.primaryButton(
             label: 'Simpan dan unduh PDF',
             icon: LucideIcons.fileDown,

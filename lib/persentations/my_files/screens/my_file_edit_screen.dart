@@ -126,11 +126,8 @@ class _MyFileEditScreenState extends State<MyFileEditScreen> {
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-        decoration: const BoxDecoration(
-          color: kCardWhite,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: kGutter, vertical: 12),
+        color: kCardWhite,
         child: SafeArea(
           top: false,
           child: AppTheme.primaryButton(

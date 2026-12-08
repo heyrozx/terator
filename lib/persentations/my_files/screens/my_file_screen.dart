@@ -233,7 +233,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
                   }
                   if (state.status != FileStatusCubit.success) {
                     return Padding(
-                      padding: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.only(top: kGap),
                       child: Column(
                         children:
                             List.generate(5, (_) => const _FileRowSkeleton()),
@@ -261,7 +261,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
                   return ListView.builder(
                     physics: const NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    padding: const EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.only(top: kGap),
                     itemCount:
                         state.hasReachMax ? letters.length : letters.length + 1,
                     itemBuilder: (context, index) {
@@ -314,9 +314,14 @@ class _MyFileScreenState extends State<MyFileScreen> {
   Widget _buildKopSwitch(LetterModel letter, StateSetter setSheetState) {
     final enabled = KopSuratRepository.hasKop(letter.html ?? '');
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      margin: const EdgeInsets.only(bottom: kGap),
+      padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+      // The sheet itself is white, so the group is set off by the canvas
+      // tint instead of an outline.
+      decoration: BoxDecoration(
+        color: kSurface,
+        borderRadius: BorderRadius.circular(kRadiusMd),
+      ),
       child: Row(
         children: [
           const Expanded(
@@ -327,6 +332,8 @@ class _MyFileScreenState extends State<MyFileScreen> {
                 SizedBox(height: 2),
                 Text(
                   'Berlaku untuk pratinjau, edit, bagikan, dan unduh',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: kCaption,
                 ),
               ],
@@ -362,7 +369,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
             overflow: TextOverflow.ellipsis,
             style: kCaption,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           StatefulBuilder(
             builder: (context, setSheetState) =>
                 _buildKopSwitch(letter, setSheetState),
@@ -416,11 +423,11 @@ class _MyFileScreenState extends State<MyFileScreen> {
               convert(letter.html ?? '', letter.title ?? '');
             },
           ),
-          const Divider(height: 8, color: kBorder),
+          const Divider(height: 8, indent: 52, color: kBorder),
           _buildActionTile(
             icon: LucideIcons.trash2,
             title: 'Hapus',
-            color: kError,
+            destructive: true,
             onTap: () {
               Navigator.pop(context);
               _showDeleteDialog(letter);
@@ -435,21 +442,31 @@ class _MyFileScreenState extends State<MyFileScreen> {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
-    Color color = kInk,
+    bool destructive = false,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      minTileHeight: 52,
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: 48,
+      horizontalTitleGap: 12,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusMd),
       ),
-      leading: Icon(icon, color: color == kInk ? kTextSecondary : color),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: destructive ? kErrorSoft : kPrimarySoft,
+          borderRadius: BorderRadius.circular(kRadiusSm + 2),
+        ),
+        child: Icon(icon, size: 18, color: destructive ? kError : kPrimary),
+      ),
       title: Text(
         title,
         style: TextStyle(
-          fontSize: 15,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
-          color: color,
+          color: destructive ? kError : kInk,
         ),
       ),
       onTap: onTap,
@@ -480,7 +497,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
             overflow: TextOverflow.ellipsis,
             style: kCaption,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: kGutter),
           TextFormField(
             controller: controller,
             autofocus: true,
@@ -490,7 +507,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
               hint: 'Contoh: Surat izin sakit Budi',
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: kGutter),
           Builder(
             builder: (sheetContext) => AppTheme.primaryButton(
               label: 'Simpan nama',
@@ -560,25 +577,28 @@ class _FileRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final meta = [letter.name ?? '', date]
+        .where((part) => part.trim().isNotEmpty)
+        .join(' · ');
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
             child: Row(
               children: [
                 PaperThumbnail(
-                  width: 40,
+                  width: 36,
                   seed: seed,
                   withKop: KopSuratRepository.hasKop(letter.html ?? ''),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,20 +607,18 @@ class _FileRow extends StatelessWidget {
                         letter.title ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: kLabel,
+                        style: kLabel.copyWith(fontSize: 14.5),
                       ),
-                      if ((letter.name ?? '').isNotEmpty) ...[
+                      if (meta.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          letter.name!,
+                          meta,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: kCaption.copyWith(color: kTextSecondary),
+                          style: kCaption.copyWith(fontFeatures: const [
+                            FontFeature.tabularFigures()
+                          ]),
                         ),
-                      ],
-                      if (date.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(date, style: kCaption),
                       ],
                     ],
                   ),
@@ -626,22 +644,20 @@ class _FileRowSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
+      padding: const EdgeInsets.all(12),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: const Row(
         children: [
-          SkeletonBox(width: 40, height: 55, radius: kRadiusPaper),
-          SizedBox(width: 14),
+          SkeletonBox(width: 36, height: 50, radius: kRadiusPaper),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SkeletonBox(height: 12, width: 180),
                 SizedBox(height: 8),
-                SkeletonBox(height: 10, width: 120),
-                SizedBox(height: 6),
-                SkeletonBox(height: 10, width: 72),
+                SkeletonBox(height: 10, width: 140),
               ],
             ),
           ),

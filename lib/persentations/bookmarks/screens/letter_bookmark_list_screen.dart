@@ -177,9 +177,20 @@ class _LetterBookmarkListScreenState extends State<LetterBookmarkListScreen> {
                     : ListView.builder(
                         physics: const BouncingScrollPhysics(),
                         padding: const EdgeInsets.only(top: 12, bottom: 24),
-                        itemCount: bookmarks.length,
-                        itemBuilder: (context, index) =>
-                            _buildItem(context, bookmarks[index], index),
+                        itemCount: bookmarks.length + 1,
+                        itemBuilder: (context, index) => index == 0
+                            ? Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                    kGutter, 0, kGutter, kGap),
+                                child: Text(
+                                  '${bookmarks.length} surat tersimpan',
+                                  style: kCaption.copyWith(fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ]),
+                                ),
+                              )
+                            : _buildItem(
+                                context, bookmarks[index - 1], index - 1),
                       ),
               ),
             ],
@@ -219,19 +230,19 @@ class _BookmarkSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: const EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 24),
       children: [
         const SkeletonBox(height: 48, radius: kRadiusMd),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         for (var i = 0; i < 5; i++)
           Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: AppTheme.cardDecoration(),
+            margin: const EdgeInsets.only(bottom: kGap),
+            padding: const EdgeInsets.all(12),
+            decoration: AppTheme.cardDecoration(radius: 14),
             child: const Row(
               children: [
-                SkeletonBox(width: 44, height: 61, radius: kRadiusPaper),
-                SizedBox(width: 14),
+                SkeletonBox(width: 36, height: 50, radius: kRadiusPaper),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

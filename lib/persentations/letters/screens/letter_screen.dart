@@ -52,7 +52,8 @@ class _LetterScreenState extends State<LetterScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGap),
+                  padding:
+                      const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGap),
                   child: Text(
                     '${filtered.length} template',
                     style: kCaption.copyWith(

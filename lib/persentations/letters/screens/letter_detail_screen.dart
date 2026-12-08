@@ -271,8 +271,8 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: kGutter, vertical: 12),
+            padding:
+                const EdgeInsets.symmetric(horizontal: kGutter, vertical: 12),
             child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
               builder: (context, subState) {
                 final locked = isPremiumLetter && !subState.isPremium;
