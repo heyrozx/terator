@@ -5,19 +5,23 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 // Design tokens. Rationale and usage rules: docs/DESIGN.md.
 
-// Brand: blue ink, taken from the left stroke of the Terator logo.
-const Color kPrimary = Color(0xFF2F45D8);
-const Color kPrimaryDark = Color(0xFF2233A8);
-const Color kPrimarySoft = Color(0xFFECEFFD);
+// Brand: the blue of the Terator logo's T stroke; kViolet is its other end,
+// used only for small accents next to the logo.
+const Color kPrimary = Color(0xFF3B3FE6);
+const Color kPrimaryDark = Color(0xFF2A2DB8);
+const Color kPrimarySoft = Color(0xFFE7E8FD);
+const Color kViolet = Color(0xFF8B3DF5);
 
 // Neutrals, tinted toward the brand hue.
 const Color kInk = Color(0xFF161A2B);
 const Color kTextPrimary = kInk;
 const Color kTextSecondary = Color(0xFF4D5368);
 const Color kTextMuted = Color(0xFF6B7085);
-const Color kBorder = Color(0xFFE2E4EB);
-const Color kSurface = Color(0xFFF4F5F7);
-const Color kSurfaceVariant = Color(0xFFECEEF2);
+// No grey outlines: cards are white on a brand-tinted canvas. kBorder is only
+// for hairline dividers inside a card.
+const Color kBorder = Color(0xFFE9EAF3);
+const Color kSurface = Color(0xFFEEF0F8);
+const Color kSurfaceVariant = Color(0xFFE4E6F2);
 const Color kCardWhite = Color(0xFFFFFFFF);
 
 // Premium accent. Text on kPremium is kInk; on kPremiumSoft it is kPremiumText.
@@ -40,8 +44,12 @@ const double kRadiusLg = 16.0;
 const double kRadiusXl = 20.0;
 const double kRadiusFull = 50.0;
 
-const EdgeInsets kPaddingPage = EdgeInsets.symmetric(horizontal: 20);
-const EdgeInsets kPaddingCard = EdgeInsets.all(16);
+// 4pt grid. Page gutter 16, gap inside a group 8, between groups 20.
+const double kGutter = 16;
+const double kGap = 8;
+const double kSectionGap = 20;
+const EdgeInsets kPaddingPage = EdgeInsets.symmetric(horizontal: kGutter);
+const EdgeInsets kPaddingCard = EdgeInsets.all(14);
 
 // Only paper sheets and floating bars cast a shadow; cards use a border.
 const List<BoxShadow> kShadowPaper = [
@@ -59,7 +67,7 @@ const TextStyle kTitleLarge = TextStyle(
 const TextStyle kTitle = TextStyle(
     fontSize: 20, fontWeight: FontWeight.w700, color: kInk, height: 1.25);
 const TextStyle kSectionTitle = TextStyle(
-    fontSize: 16, fontWeight: FontWeight.w700, color: kInk, height: 1.3);
+    fontSize: 17, fontWeight: FontWeight.w700, color: kInk, height: 1.3);
 const TextStyle kBody =
     TextStyle(fontSize: 14, color: kTextSecondary, height: 1.45);
 const TextStyle kLabel = TextStyle(
@@ -72,7 +80,13 @@ class AppTheme {
       BoxDecoration(
         color: kCardWhite,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: kBorder),
+      );
+
+  /// Selected state: tint fill, never an outline.
+  static BoxDecoration selectedDecoration({double radius = kRadiusLg}) =>
+      BoxDecoration(
+        color: kPrimarySoft,
+        borderRadius: BorderRadius.circular(radius),
       );
 
   static InputDecoration inputDecoration({
@@ -95,11 +109,11 @@ class AppTheme {
         fillColor: kCardWhite,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: const BorderSide(color: kBorder),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: const BorderSide(color: kBorder),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
@@ -114,7 +128,7 @@ class AppTheme {
           borderSide: const BorderSide(color: kError, width: 1.5),
         ),
         contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       );
 
   /// The one primary action of a screen. [onTap] null renders it disabled.
@@ -126,7 +140,7 @@ class AppTheme {
   }) {
     return SizedBox(
       width: width,
-      height: 52,
+      height: 50,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
@@ -158,17 +172,16 @@ class AppTheme {
     required VoidCallback? onTap,
     IconData? icon,
     double? width = double.infinity,
-    Color color = kInk,
+    Color color = kPrimaryDark,
   }) {
     return SizedBox(
       width: width,
-      height: 52,
-      child: OutlinedButton(
+      height: 50,
+      child: TextButton(
         onPressed: onTap,
-        style: OutlinedButton.styleFrom(
+        style: TextButton.styleFrom(
           foregroundColor: color,
-          side: const BorderSide(color: kBorder),
-          backgroundColor: kCardWhite,
+          backgroundColor: kPrimarySoft,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(kRadiusMd)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -200,10 +213,10 @@ class AppTheme {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: centerTitle,
-      backgroundColor: kCardWhite,
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
       foregroundColor: kInk,
-      titleSpacing: showBack ? 0 : 20,
+      titleSpacing: showBack ? 0 : kGutter,
       title: Text(
         title,
         style: const TextStyle(
@@ -218,7 +231,6 @@ class AppTheme {
           : null,
       iconTheme: const IconThemeData(color: kInk),
       actions: actions,
-      shape: const Border(bottom: BorderSide(color: kBorder)),
       bottom: bottom,
     );
   }
@@ -236,7 +248,7 @@ class AppTheme {
           padding:
               EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, 20),
             decoration: const BoxDecoration(
               color: kCardWhite,
               borderRadius: BorderRadius.only(
@@ -252,7 +264,7 @@ class AppTheme {
                   Container(
                     width: 36,
                     height: 4,
-                    margin: const EdgeInsets.only(bottom: 20),
+                    margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
                       color: kBorder,
                       borderRadius: BorderRadius.circular(2),
@@ -311,7 +323,7 @@ class AppTheme {
   static Widget sectionHeader({
     required String title,
     String? subtitle,
-    EdgeInsetsGeometry padding = const EdgeInsets.only(bottom: 12),
+    EdgeInsetsGeometry padding = const EdgeInsets.only(bottom: 8),
   }) {
     return Padding(
       padding: padding,
@@ -400,7 +412,6 @@ class PaperThumbnail extends StatelessWidget {
       decoration: BoxDecoration(
         color: kCardWhite,
         borderRadius: BorderRadius.circular(kRadiusPaper * unit.clamp(0.6, 1)),
-        border: Border.all(color: kBorder, width: 0.8),
         boxShadow: kShadowPaper,
       ),
       child: ClipRect(
@@ -455,7 +466,7 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

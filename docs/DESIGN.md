@@ -7,10 +7,13 @@ dekorasi.
 
 ## Konsep
 
-**Kertas di atas meja.** Latar abu-abu hangat yang tenang, kartu putih
-bergaris tipis, dan surat yang tampil sebagai lembar kertas. Warna utama adalah
-biru tinta pena, warna tanda tangan di surat resmi, diambil dari goresan kiri
-logo Terator.
+**Kertas di atas meja.** Kanvas kebiruan yang tenang, kartu putih tanpa garis
+tepi, dan surat yang tampil sebagai lembar kertas. Warna utama adalah biru dari
+goresan huruf T di logo Terator (`assets/img/terator_mark.png`).
+
+Referensi pemisahan dan jarak: DESIGN.md Wise, Revolut dan Todoist
+(getdesign.md / awesome-design-md). Kartu putih di atas kanvas berwarna,
+pemisahan lewat kontras permukaan, state terpilih berupa tint, grid 4pt.
 
 **Elemen yang diingat:** template surat tampil sebagai lembar kertas mini
 (`PaperThumbnail`), bukan kotak ikon. Pengguna melihat "surat", bukan menu.
@@ -19,15 +22,16 @@ logo Terator.
 
 | Token | Hex | Peran |
 |---|---|---|
-| `kPrimary` | `#2F45D8` | Tombol utama, tautan, state aktif (biru tinta) |
-| `kPrimaryDark` | `#2233A8` | Teks di atas `kPrimarySoft`, pressed |
-| `kPrimarySoft` | `#ECEFFD` | Latar chip aktif, avatar, sorotan |
+| `kPrimary` | `#3B3FE6` | Tombol utama, kartu hero Beranda, state aktif |
+| `kPrimaryDark` | `#2A2DB8` | Teks di atas `kPrimarySoft` |
+| `kPrimarySoft` | `#E7E8FD` | State terpilih, kotak ikon, tombol sekunder |
+| `kViolet` | `#8B3DF5` | Ujung ungu logo; aksen kecil di dekat logo saja |
 | `kInk` / `kTextPrimary` | `#161A2B` | Teks utama |
 | `kTextSecondary` | `#4D5368` | Teks pendukung |
 | `kTextMuted` | `#6B7085` | Keterangan, ikon non-aktif (AA 4.9:1 di putih) |
-| `kBorder` | `#E2E4EB` | Garis kartu, pemisah |
-| `kSurface` | `#F4F5F7` | Latar scaffold ("meja") |
-| `kSurfaceVariant` | `#ECEEF2` | Isian input, skeleton |
+| `kBorder` | `#E9EAF3` | Hanya garis pemisah antar baris di dalam satu kartu |
+| `kSurface` | `#EEF0F8` | Kanvas scaffold dan app bar ("meja") |
+| `kSurfaceVariant` | `#E4E6F2` | Skeleton, track switch |
 | `kCardWhite` | `#FFFFFF` | Kartu, app bar, "kertas" |
 | `kPremium` | `#F2B200` | Lencana Premium (teks `kInk` di atasnya) |
 | `kPremiumSoft` / `kPremiumText` | `#FFF5D6` / `#7A5200` | Latar dan teks info Premium |
@@ -47,16 +51,19 @@ huruf serif dari HTML template.
 
 - Radius: 6 untuk lembar kertas, 8 chip/lencana, 12 input/tombol, 16 kartu dan
   bottom sheet.
-- Elevasi: kartu datar dengan garis 1px `kBorder`. Bayangan hanya untuk lembar
-  kertas (`kShadowPaper`) dan navigasi bawah.
-- Jarak: 20 di tepi layar, 12 di dalam grup, 24 sampai 28 antar grup.
+- Tanpa outline abu-abu. Kartu, input, chip dan baris adalah permukaan putih
+  di atas kanvas `kSurface`. State terpilih memakai isian `kPrimarySoft`.
+  Bayangan hanya untuk lembar kertas (`kShadowPaper`).
+- Jarak (grid 4pt): tepi layar 16, antar item 8, judul bagian ke isi 8, antar
+  bagian 20, padding baris 12 sampai 14.
 
 ## Komponen
 
-- App bar putih, judul rata kiri warna `kInk`, garis bawah 1px.
-- Navigasi bawah `NavigationBar` M3 dengan label lengkap.
-- Satu tombol utama per layar (`AppTheme.primaryButton`), sisanya outline atau
-  teks.
+- App bar sewarna kanvas tanpa garis bawah; Beranda menampilkan logo + "Terator".
+- Navigasi bawah `NavigationBar` M3 putih dengan label lengkap.
+- Satu tombol utama per layar (`AppTheme.primaryButton`), tombol sekunder
+  berupa isian tint (`AppTheme.secondaryButton`).
+- Ikon di baris daftar diletakkan di kotak 36x36 `kPrimarySoft`.
 - Ikon: Lucide (`lucide_icons_flutter`) saja.
 - Lencana Premium: `PremiumBadge`, kuning solid dengan teks gelap.
 - State kosong: `EmptyState` (ikon, judul, satu kalimat, satu aksi).
@@ -70,14 +77,14 @@ aplikasi tetap terang. Ini keputusan yang dicatat, bukan lupa.
 
 ```
 ┌────────────────────────────┐
-│ [logo]              [Pro]  │  app bar putih
-├────────────────────────────┤
-│ Selamat pagi               │
-│ Mau buat surat apa?        │
-│ [ Cari template surat... ] │
-│ ┌─ 12 surat ─┐┌─ 2 akun ──┐ │
-│ Kategori                   │
-│ (ikon) Sekolah  (ikon) ... │  daftar 2 kolom
+│ [T] Terator        [Prem]  │  app bar kanvas
+│ ┌ hero biru ─────── [kertas]┐
+│ │ Mau buat surat apa?       │
+│ │ [ Cari template...      ] │
+│ └───────────────────────────┘
+│ [4 surat dibuat][3 akun]   │
+│ Kategori surat             │
+│ (o)  (o)  (o)  (o)         │  grid 4 kolom
 │ Sering dipakai             │
 │ [kertas][kertas][kertas]   │  PaperThumbnail
 ├────────────────────────────┤
