@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_html_to_pdf/flutter_native_html_to_pdf.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:terator/core/platform/html_preview.dart';
 import 'package:terator/core/styles.dart';
@@ -40,7 +41,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
   final KopSuratRepository _kopRepo = KopSuratRepository();
   bool _isLoading = true;
   File? _pdfFile;
-  // Web has no native PDF renderer — the HTML is shown directly instead.
+  // Web has no native PDF renderer, so the HTML is shown directly instead.
   String? _webHtml;
   bool _kopEnabled = false;
   // The PDF preview is a native platform view; compositing the premium sheet
@@ -73,7 +74,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Defer until after first frame — the native PDF plugin's platform
+    // Defer until after first frame: the native PDF plugin's platform
     // channel can race with build on first open and leave the Future pending.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final enabled = await _kopRepo.enabledLetters();
@@ -109,7 +110,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
 
       final tempDir = await getTemporaryDirectory();
 
-      // Single fixed filename — overwritten each open, deleted on dispose,
+      // Single fixed filename, overwritten each open, deleted on dispose,
       // so only one preview file exists at a time for this screen.
       final generatedPdf = await HtmlToPdfConverter().convertHtmlToPdf(
         html: html,
@@ -147,7 +148,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
         if (!mounted) return;
         CustomSnackbar.show(context,
             type: SnackbarType.warning,
-            message: 'Atur kop surat terlebih dahulu');
+            message: 'Atur kop surat dulu sebelum memakainya');
         await Navigator.push(
             context, MaterialPageRoute(builder: (_) => const KopSuratScreen()));
         if (!(await _kopRepo.get()).isConfigured) return;
@@ -189,21 +190,21 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
     super.dispose();
   }
 
+  void _retryPreview() {
+    setState(() => _isLoading = true);
+    _generatePdf();
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isPremiumLetter = premiumLetterMap[widget.keyLetter] == true;
 
     return Scaffold(
       backgroundColor: kSurface,
-      appBar: AppBar(
-        title: Text(widget.title),
-        backgroundColor: kPrimary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
+      appBar: AppTheme.modernAppBar(
+        title: widget.title,
+        showBack: true,
+        context: context,
         actions: [
           BlocBuilder<BookmarkCubit, BookmarkState>(
             builder: (context, state) {
@@ -213,9 +214,10 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
                     isBookmarked ? 'Hapus dari bookmark' : 'Simpan ke bookmark',
                 icon: Icon(
                   isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_border_rounded,
-                  color: Colors.white,
+                      ? LucideIcons.bookmarkCheck
+                      : LucideIcons.bookmark,
+                  color: isBookmarked ? kPrimary : kInk,
+                  size: 22,
                 ),
                 onPressed: () async {
                   await context.read<BookmarkCubit>().toggle(
@@ -236,112 +238,86 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
               );
             },
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Preview label
-          // Padding(
-          //   padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          //   child: Row(
-          //     children: [
-          //       Container(
-          //         width: 4,
-          //         height: 18,
-          //         decoration: BoxDecoration(
-          //           gradient: const LinearGradient(
-          //             colors: kGradientPrimary,
-          //             begin: Alignment.topCenter,
-          //             end: Alignment.bottomCenter,
-          //           ),
-          //           borderRadius: BorderRadius.circular(2),
-          //         ),
-          //       ),
-          //       const SizedBox(width: 8),
-          //       const Text(
-          //         'Preview Template',
-          //         style: TextStyle(
-          //           fontSize: 16,
-          //           fontWeight: FontWeight.w700,
-          //           color: kTextPrimary,
-          //         ),
-          //       ),
-          //       const Spacer(),
-          //       const Icon(Icons.visibility_outlined,
-          //           color: kTextMuted, size: 18),
-          //     ],
-          //   ),
-          // ),
-          _buildKopSwitch(),
-
-          // PDF Preview (rendered from dummy account data)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: _buildKopSwitch(),
+          ),
           Expanded(
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              decoration: BoxDecoration(
-                color: kSurfaceVariant,
-                borderRadius: BorderRadius.circular(kRadiusLg),
-                boxShadow: kShadowSm,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(28, 20, 28, 20),
+              // A4 proportions, so the preview reads as a sheet of paper
+              // lying on the desk rather than a framed panel.
+              child: Center(
+                child: AspectRatio(
+                  aspectRatio: 1 / 1.414,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: kCardWhite,
+                      borderRadius: BorderRadius.circular(kRadiusPaper),
+                      border: Border.all(color: kBorder, width: 0.8),
+                      boxShadow: kShadowPaper,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _buildPreviewBody(),
+                  ),
+                ),
               ),
-              clipBehavior: Clip.antiAlias,
-              child: _buildPreviewBody(),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          decoration: BoxDecoration(
-            color: kCardWhite,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
-            builder: (context, subState) {
-              return Container(
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: kGradientPrimary),
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                  boxShadow: kShadowPrimary,
-                ),
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kRadiusMd),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: kCardWhite,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
+              builder: (context, subState) {
+                final locked = isPremiumLetter && !subState.isPremium;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (locked) ...[
+                      const Row(
+                        children: [
+                          PremiumBadge(compact: true),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Template ini khusus pengguna Premium',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: kCaption,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    AppTheme.primaryButton(
+                      label: 'Gunakan template ini',
+                      icon: locked ? LucideIcons.lock : LucideIcons.filePen,
+                      onTap: () {
+                        if (locked) {
+                          _showPremiumGate();
+                          return;
+                        }
+                        _useTemplate();
+                      },
                     ),
-                    minimumSize: const Size.fromHeight(52),
-                  ),
-                  icon: const Icon(Icons.edit_document, color: Colors.white),
-                  label: const Text(
-                    'Gunakan Template',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
-                      fontSize: 15,
-                    ),
-                  ),
-                  onPressed: () {
-                    if (isPremiumLetter && !subState.isPremium) {
-                      _showPremiumGate();
-                      return;
-                    }
-                    _useTemplate();
-                  },
-                ),
-              );
-            },
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -351,73 +327,55 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
   Widget _buildKopSwitch() {
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
       builder: (context, subState) {
-        return Container(
-          margin: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-          padding: const EdgeInsets.fromLTRB(14, 6, 8, 6),
-          decoration: AppTheme.cardDecoration(radius: kRadiusMd),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD97706).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                ),
-                child: const Icon(Icons.article_rounded,
-                    color: Color(0xFFD97706), size: 20),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+        final value = _kopEnabled && subState.isPremium;
+        return Material(
+          color: kCardWhite,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(kRadiusMd),
+            side: const BorderSide(color: kBorder),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _toggleKop(!value),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Gunakan Kop Surat',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                            color: kTextPrimary,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'Gunakan kop surat',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: kLabel.copyWith(fontSize: 14),
+                              ),
+                            ),
+                            if (!subState.isPremium) ...[
+                              const SizedBox(width: 8),
+                              const PremiumBadge(compact: true),
+                            ],
+                          ],
                         ),
-                        if (!subState.isPremium) ...[
-                          const SizedBox(width: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFD97706), Color(0xFFF59E0B)],
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Text(
-                              'PRO',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Tampilkan kop di bagian atas surat ini',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: kCaption,
+                        ),
                       ],
                     ),
-                    const Text(
-                      'Tampilkan kop surat di bagian atas surat ini',
-                      style: TextStyle(fontSize: 11, color: kTextSecondary),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  Switch(value: value, onChanged: _toggleKop),
+                ],
               ),
-              Switch(
-                value: _kopEnabled && subState.isPremium,
-                activeTrackColor: kPrimary,
-                onChanged: _toggleKop,
-              ),
-            ],
+            ),
           ),
         );
       },
@@ -425,56 +383,21 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
   }
 
   Widget _buildPreviewBody() {
-    if (_isLoading) {
-      return const Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CircularProgressIndicator(color: kPrimary),
-            SizedBox(height: 16),
-            Text(
-              'Memuat preview...',
-              style: TextStyle(color: kTextSecondary, fontSize: 14),
-            ),
-          ],
-        ),
-      );
-    }
+    if (_isLoading) return const _PaperSkeleton();
 
     if (kIsWeb && _webHtml != null) return HtmlPreview(html: _webHtml!);
 
     if (_pdfFile == null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: const BoxDecoration(
-                color: kCardWhite,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.error_outline_rounded,
-                color: kTextMuted,
-                size: 48,
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Gagal memuat preview',
-              style: TextStyle(
-                color: kTextPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Coba lagi nanti',
-              style: TextStyle(color: kTextMuted, fontSize: 13),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: EmptyState(
+            icon: LucideIcons.fileX,
+            iconColor: kError,
+            title: 'Pratinjau gagal dimuat',
+            message: 'Surat belum bisa ditampilkan. Coba muat ulang.',
+            actionLabel: 'Muat ulang',
+            onAction: _retryPreview,
+          ),
         ),
       );
     }
@@ -487,7 +410,45 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
         swipeHorizontal: true,
         autoSpacing: false,
         pageFling: false,
-        backgroundColor: Colors.transparent,
+        backgroundColor: kCardWhite,
+      ),
+    );
+  }
+}
+
+/// Placeholder lines inside the paper sheet while the preview renders.
+class _PaperSkeleton extends StatelessWidget {
+  const _PaperSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    const widths = [1.0, 0.94, 0.98, 0.62, 1.0, 0.9, 0.96, 0.5];
+    return Semantics(
+      label: 'Memuat pratinjau surat',
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child:
+                    SkeletonBox(width: constraints.maxWidth * 0.55, height: 12),
+              ),
+              const SizedBox(height: 24),
+              for (final w in widths) ...[
+                SkeletonBox(width: constraints.maxWidth * w, height: 8),
+                const SizedBox(height: 10),
+              ],
+              const Spacer(),
+              Align(
+                alignment: Alignment.centerRight,
+                child:
+                    SkeletonBox(width: constraints.maxWidth * 0.35, height: 8),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

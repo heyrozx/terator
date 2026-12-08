@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 import 'package:terator/models/account_model.dart';
 import 'package:terator/persentations/letters/screens/letter_editor_screen.dart';
@@ -23,279 +24,320 @@ class LetterChooseAccountScreen extends StatefulWidget {
 
 class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
   final AccountRepository _accountRepo = AccountRepository();
+  late Future<List<AccountModel>> _accountsFuture;
+  AccountModel? _selected;
+  bool _withSignature = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAccounts();
+  }
+
+  // Kept in a field: FutureBuilder would refetch on every selection change
+  // if the query ran inside build.
+  void _loadAccounts() {
+    _accountsFuture = _accountRepo.all().then((accounts) {
+      // With a single account there is nothing to choose.
+      if (accounts.length == 1) _select(accounts.first, rebuild: false);
+      return accounts;
+    });
+  }
+
+  void _select(AccountModel account, {bool rebuild = true}) {
+    void apply() {
+      _selected = account;
+      _withSignature = account.signatureImage != null;
+    }
+
+    rebuild ? setState(apply) : apply();
+  }
+
+  void _openEditor() {
+    final account = _selected;
+    if (account == null) return;
+    Navigator.push(context, MaterialPageRoute(builder: (builder) {
+      return LetterEditorScreen(
+        title: widget.title,
+        keyLetter: widget.keyLetter,
+        vars: widget.vars,
+        account: account,
+        withSignature: account.signatureImage != null && _withSignature,
+      );
+    }));
+  }
+
+  void _createAccount() {
+    Navigator.pushAndRemoveUntil<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) => const Navbar(selectedIndex: 2),
+      ),
+      ModalRoute.withName('/account-screen'),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppTheme.modernAppBar(
-        title: 'Surat Untuk Siapa?',
+        title: 'Pilih akun surat',
         showBack: true,
         context: context,
       ),
       backgroundColor: kSurface,
       body: FutureBuilder<List<AccountModel>>(
-        future: _accountRepo.all(),
+        future: _accountsFuture,
         builder: (context, snapshot) {
-          if (snapshot.hasData) {
-            if (snapshot.data!.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: kPrimary.withValues(alpha: 0.08),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.person_add_alt_1_rounded,
-                        size: 56,
-                        color: kPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'Belum Ada Akun Surat',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 18,
-                        color: kTextPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 40),
-                      child: Text(
-                        'Tambahkan akun terlebih dahulu untuk mulai membuat surat',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: kTextSecondary,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    AppTheme.gradientButton(
-                      label: 'Tambahkan Akun',
-                      icon: Icons.person_add_rounded,
-                      onTap: () {
-                        Navigator.pushAndRemoveUntil<void>(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (BuildContext context) => const Navbar(
-                              selectedIndex: 2,
-                            ),
-                          ),
-                          ModalRoute.withName('/account-screen'),
-                        );
-                      },
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 14, horizontal: 28),
-                    ),
-                  ],
+          if (snapshot.hasError) {
+            return Center(
+              child: SingleChildScrollView(
+                child: EmptyState(
+                  icon: LucideIcons.circleAlert,
+                  iconColor: kError,
+                  title: 'Akun surat gagal dimuat',
+                  message: 'Data akun tidak terbaca. Coba muat ulang.',
+                  actionLabel: 'Muat ulang',
+                  onAction: () => setState(_loadAccounts),
                 ),
-              );
-            }
-            return ListView.builder(
-              physics: const BouncingScrollPhysics(),
-              shrinkWrap: true,
-              itemCount: snapshot.data!.length,
-              padding: const EdgeInsets.only(top: 16),
-              itemBuilder: ((context, index) {
-                final account = snapshot.data![index];
-                return Container(
-                  margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  decoration: AppTheme.cardDecoration(),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(kRadiusLg),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(kRadiusLg),
-                      onTap: () {
-                        if (account.signatureImage != null) {
-                          _showSignatureOptionModal(account);
-                        } else {
-                          Navigator.push(context,
-                              MaterialPageRoute(builder: (builder) {
-                            return LetterEditorScreen(
-                              title: widget.title,
-                              keyLetter: widget.keyLetter,
-                              vars: widget.vars,
-                              account: account,
-                              withSignature: false,
-                            );
-                          }));
-                        }
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            AppTheme.avatarInitial(account.name ?? ''),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    account.name ?? '',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15,
-                                      color: kTextPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    account.address != null &&
-                                            account.address != ''
-                                        ? account.address!
-                                        : (account.telephone ?? ''),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: kTextSecondary,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Icon(Icons.arrow_forward_ios_rounded,
-                                color: kTextMuted, size: 16),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
+              ),
             );
           }
-          return const Center(
-            child: CircularProgressIndicator(color: kPrimary),
+          if (!snapshot.hasData) return const _AccountListSkeleton();
+
+          final accounts = snapshot.data!;
+          if (accounts.isEmpty) {
+            return Center(
+              child: SingleChildScrollView(
+                child: EmptyState(
+                  icon: LucideIcons.userPlus,
+                  title: 'Belum ada akun surat',
+                  message: 'Akun surat menyimpan data diri yang dipakai '
+                      'untuk mengisi surat ini.',
+                  actionLabel: 'Buat akun surat',
+                  onAction: _createAccount,
+                ),
+              ),
+            );
+          }
+
+          final selected = _selected;
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        'Data akun yang dipilih akan mengisi surat ini.',
+                        style: kBody,
+                      ),
+                    ),
+                    for (final account in accounts)
+                      _AccountRow(
+                        account: account,
+                        selected: selected?.id == account.id,
+                        onTap: () => _select(account),
+                      ),
+                    if (selected != null &&
+                        selected.signatureImage != null) ...[
+                      const SizedBox(height: 12),
+                      _buildSignatureSwitch(selected),
+                    ],
+                  ],
+                ),
+              ),
+              Container(
+                decoration: const BoxDecoration(
+                  color: kCardWhite,
+                  border: Border(top: BorderSide(color: kBorder)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                    child: AppTheme.primaryButton(
+                      label: 'Buka editor surat',
+                      icon: LucideIcons.filePen,
+                      onTap: selected == null ? null : _openEditor,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
     );
   }
 
-  Future<void> _showSignatureOptionModal(AccountModel account) {
-    return AppTheme.showModernBottomSheet(
-      context: context,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+  Widget _buildSignatureSwitch(AccountModel account) {
+    return Material(
+      color: kCardWhite,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        side: const BorderSide(color: kBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => setState(() => _withSignature = !_withSignature),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: kPrimary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                ),
-                child:
-                    const Icon(Icons.draw_rounded, color: kPrimary, size: 22),
-              ),
+              const Icon(LucideIcons.signature, color: kTextMuted, size: 20),
               const SizedBox(width: 12),
-              const Text(
-                'Tanda Tangan',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: kTextPrimary,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Pakai tanda tangan',
+                        style: kLabel.copyWith(fontSize: 14)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tanda tangan ${account.name ?? ''} ditempel di surat',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: kCaption,
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              Switch(
+                value: _withSignature,
+                onChanged: (v) => setState(() => _withSignature = v),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            'Apakah kamu ingin menggunakan tanda tangan ${account.name}?',
-            style: const TextStyle(
-              fontSize: 14,
-              color: kTextSecondary,
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountRow extends StatelessWidget {
+  final AccountModel account;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _AccountRow({
+    required this.account,
+    required this.selected,
+    required this.onTap,
+  });
+
+  String get _detail {
+    final parts = [account.position, account.telephone]
+        .where((v) => v != null && v.trim().isNotEmpty)
+        .cast<String>()
+        .toList();
+    if (parts.isNotEmpty) return parts.join(' · ');
+    return account.address ?? '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = _detail;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: selected ? kPrimarySoft : kCardWhite,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusLg),
+          side: BorderSide(
+            color: selected ? kPrimary : kBorder,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Semantics(
+            selected: selected,
+            inMutuallyExclusiveGroup: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
+              child: Row(
+                children: [
+                  AppTheme.avatarInitial(account.name ?? ''),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          account.name ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: kLabel.copyWith(fontSize: 15),
+                        ),
+                        if (detail.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            detail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: kCaption,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(
+                    selected ? LucideIcons.circleCheck : LucideIcons.circle,
+                    color: selected ? kPrimary : kTextMuted,
+                    size: 22,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.grey.shade300),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kRadiusMd),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text(
-                    'Tidak',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: kTextSecondary,
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.push(context,
-                        MaterialPageRoute(builder: (builder) {
-                      return LetterEditorScreen(
-                        title: widget.title,
-                        keyLetter: widget.keyLetter,
-                        vars: widget.vars,
-                        account: account,
-                        withSignature: false,
-                      );
-                    }));
-                  },
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: kGradientPrimary),
-                    borderRadius: BorderRadius.circular(kRadiusMd),
-                  ),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kRadiusMd),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: const Text(
-                      'Ya, Gunakan',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.push(context,
-                          MaterialPageRoute(builder: (builder) {
-                        return LetterEditorScreen(
-                          title: widget.title,
-                          keyLetter: widget.keyLetter,
-                          vars: widget.vars,
-                          account: account,
-                          withSignature: true,
-                        );
-                      }));
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _AccountListSkeleton extends StatelessWidget {
+  const _AccountListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      children: [
+        const SkeletonBox(width: 240, height: 14),
+        const SizedBox(height: 16),
+        for (var i = 0; i < 4; i++)
+          Container(
+            margin: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: AppTheme.cardDecoration(),
+            child: const Row(
+              children: [
+                SkeletonBox(width: 44, height: 44, radius: 22),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SkeletonBox(width: 140, height: 12),
+                      SizedBox(height: 8),
+                      SkeletonBox(width: 200, height: 10),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

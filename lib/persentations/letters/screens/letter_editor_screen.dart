@@ -9,6 +9,7 @@ import 'package:flutter_file_saver/flutter_file_saver.dart';
 import 'package:flutter_native_html_to_pdf/flutter_native_html_to_pdf.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:terator/core/date_setting.dart';
 import 'package:terator/core/generator.dart';
@@ -80,10 +81,15 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
       );
 
       CustomSnackbar.show(context,
-          type: SnackbarType.success, message: "Surat berhasil di generate");
+          type: SnackbarType.success, message: "Surat tersimpan");
     } catch (e) {
       if (kDebugMode) print('error $e');
       LoadingOverlay.hide();
+      if (!mounted) return;
+      CustomSnackbar.show(context,
+          type: SnackbarType.failure,
+          message:
+              "Surat gagal disimpan. Isi editor masih ada, coba simpan lagi.");
     }
   }
 
@@ -161,7 +167,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
                 textDirection: false, lineHeight: false, caseConverter: false)
           ]),
           htmlEditorOptions: const HtmlEditorOptions(
-            hint: "Tulis surat disini...",
+            hint: "Tulis isi surat di sini",
             // The Scaffold already shrinks the body above the keyboard; the
             // package's own keyboard resize would shrink it a second time.
             adjustHeightForKeyboard: false,
@@ -171,24 +177,20 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: AppTheme.gradientButton(
-            label: 'Simpan Surat',
-            icon: Icons.save_rounded,
-            onTap: _showSubmitModal,
-            padding: const EdgeInsets.symmetric(vertical: 15),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: kCardWhite,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: AppTheme.primaryButton(
+              label: 'Simpan surat',
+              icon: LucideIcons.save,
+              onTap: _showSubmitModal,
+            ),
           ),
         ),
       ),
@@ -205,38 +207,24 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: kPrimary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                ),
-                child: const Icon(Icons.save_alt_rounded,
-                    color: kPrimary, size: 22),
-              ),
-              const SizedBox(width: 12),
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Simpan Surat',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: kTextPrimary,
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Simpan surat', style: kTitle),
+                    SizedBox(height: 4),
+                    Text(
+                      'Surat disimpan ke File Saya dan diunduh sebagai PDF.',
+                      style: kBody,
                     ),
-                  ),
-                  Text(
-                    'Beri nama file yang akan kamu generate',
-                    style: TextStyle(fontSize: 12, color: kTextSecondary),
-                  ),
-                ],
+                  ],
+                ),
               ),
-              const Spacer(),
               IconButton(
                 tooltip: 'Tutup',
-                icon: const Icon(Icons.close_rounded, color: kTextMuted),
+                icon: const Icon(LucideIcons.x, color: kTextMuted, size: 22),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -244,51 +232,26 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
           const SizedBox(height: 20),
           TextFormField(
             controller: _titleController,
+            textCapitalization: TextCapitalization.sentences,
             decoration: AppTheme.inputDecoration(
-              label: 'Nama File',
-              hint: 'Contoh: Surat Izin Sakit - Budi',
-              prefixIcon: Icons.insert_drive_file_outlined,
+              label: 'Nama file',
+              hint: 'Contoh: Surat izin sakit Budi',
             ),
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            width: MediaQuery.of(context).size.width,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: kGradientPrimary),
-                borderRadius: BorderRadius.circular(kRadiusMd),
-                boxShadow: kShadowPrimary,
-              ),
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(kRadiusMd),
-                  ),
-                ),
-                icon: const Icon(Icons.download_rounded, color: Colors.white),
-                label: const Text(
-                  'SIMPAN & DOWNLOAD',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-                onPressed: () async {
-                  if (_titleController.text == '') {
-                    Fluttertoast.showToast(msg: "Nama file tidak boleh kosong");
-                    return;
-                  }
-                  Navigator.pop(context);
+          AppTheme.primaryButton(
+            label: 'Simpan dan unduh PDF',
+            icon: LucideIcons.fileDown,
+            onTap: () async {
+              if (_titleController.text == '') {
+                Fluttertoast.showToast(msg: "Isi nama file dulu");
+                return;
+              }
+              Navigator.pop(context);
 
-                  String data = await controller.getText();
-                  convert(data, _titleController.text);
-                },
-              ),
-            ),
+              String data = await controller.getText();
+              convert(data, _titleController.text);
+            },
           ),
         ],
       ),

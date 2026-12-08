@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 import 'package:terator/models/letter_variable.dart';
 import 'package:terator/persentations/letters/screens/letter_choose_account_screen.dart';
@@ -80,7 +81,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       appBar: AppTheme.modernAppBar(
-        title: 'Isi Data Surat',
+        title: 'Isi data surat',
         showBack: true,
         context: context,
       ),
@@ -88,44 +89,12 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
         physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: kBgLavender,
-              borderRadius: BorderRadius.circular(kRadiusMd),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.edit_note_rounded, color: kPrimary, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: kTextPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Semua isian bersifat opsional. Isian yang dikosongkan '
-                        'akan tetap menjadi teks tebal yang bisa kamu edit di '
-                        'editor.',
-                        style: TextStyle(
-                            fontSize: 12, color: kTextSecondary, height: 1.4),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          AppTheme.sectionHeader(
+            title: widget.title,
+            subtitle: 'Semua isian opsional. Isian yang kosong tetap jadi '
+                'teks tebal di surat dan bisa diubah di editor.',
+            padding: const EdgeInsets.only(bottom: 16),
           ),
-          const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
             decoration: AppTheme.cardDecoration(),
@@ -135,54 +104,43 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          decoration: BoxDecoration(
-            color: kCardWhite,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          // Fixed height so the outlined and gradient buttons match.
-          child: SizedBox(
-            height: 52,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: kCardWhite,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 20, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: Colors.grey.shade300),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kRadiusMd),
-                      ),
-                    ),
-                    onPressed: () => _next(skip: true),
-                    child: const Text(
-                      'Lewati',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: kTextSecondary,
-                      ),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+                  child: Text(
+                    '$filled dari ${widget.variables.length} isian terisi',
+                    style: kCaption,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: AppTheme.gradientButton(
-                    label: filled > 0
-                        ? 'Lanjut ($filled/${widget.variables.length})'
-                        : 'Lanjut',
-                    icon: Icons.arrow_forward_rounded,
-                    padding: EdgeInsets.zero,
-                    onTap: () => _next(skip: false),
-                  ),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => _next(skip: true),
+                      style:
+                          TextButton.styleFrom(foregroundColor: kTextSecondary),
+                      child: const Text('Lewati'),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppTheme.primaryButton(
+                        label: 'Lanjut pilih akun',
+                        icon: LucideIcons.arrowRight,
+                        onTap: () => _next(skip: false),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -201,7 +159,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           isExpanded: true,
           decoration: AppTheme.inputDecoration(
             label: v.label,
-            prefixIcon: Icons.list_rounded,
+            prefixIcon: LucideIcons.listChecks,
           ),
           items: v.options
               .map((o) => DropdownMenuItem(value: o, child: Text(o)))
@@ -224,12 +182,14 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           decoration: AppTheme.inputDecoration(
             label: v.label,
             hint: 'Pilih tanggal',
-            prefixIcon: Icons.calendar_today_rounded,
+            prefixIcon: LucideIcons.calendar,
           ).copyWith(
             suffixIcon: _controllers[v.key]!.text.isEmpty
                 ? null
                 : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18),
+                    tooltip: 'Hapus tanggal',
+                    icon:
+                        const Icon(LucideIcons.x, size: 18, color: kTextMuted),
                     onPressed: () =>
                         setState(() => _controllers[v.key]!.clear()),
                   ),
@@ -245,8 +205,10 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           decoration: AppTheme.inputDecoration(
             label: v.label,
             hint: v.hint ?? 'Contoh: 1.500.000',
-            prefixIcon: Icons.payments_outlined,
-          ).copyWith(prefixText: 'Rp '),
+          ).copyWith(
+            prefixText: 'Rp ',
+            helperText: 'Ketik angka saja, titik ribuan otomatis',
+          ),
         );
         break;
       case LetterVariableType.number:
@@ -258,7 +220,6 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           decoration: AppTheme.inputDecoration(
             label: v.label,
             hint: v.hint,
-            prefixIcon: Icons.numbers_rounded,
           ),
         );
         break;
@@ -276,7 +237,6 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
           decoration: AppTheme.inputDecoration(
             label: v.label,
             hint: v.hint,
-            prefixIcon: multiline ? Icons.notes_rounded : Icons.edit_outlined,
           ),
         );
         break;
@@ -288,7 +248,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
   }
 }
 
-/// Formats digits as Indonesian thousands ("1500000" → "1.500.000").
+/// Formats digits as Indonesian thousands ("1500000" to "1.500.000").
 class _ThousandsFormatter extends TextInputFormatter {
   final NumberFormat _format = NumberFormat.decimalPattern('id_ID');
 
