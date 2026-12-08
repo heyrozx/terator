@@ -10,6 +10,18 @@ class DisclaimerScreen extends StatefulWidget {
 }
 
 class _DisclaimerScreenState extends State<DisclaimerScreen> {
+  static const List<String> _paragraphs = [
+    'Terator hanya membantu proses pembuatan surat sesuai kategori yang '
+        'dipilih. Kami tidak bertanggung jawab atas segala hal yang '
+        'berhubungan dengan legalitas atau sanksi apabila terjadi kesalahan '
+        'apa pun, termasuk kesalahan yang berkaitan dengan hukum.',
+    'Template surat yang kami sediakan masih memiliki kekurangan, sehingga '
+        'Anda memiliki akses penuh untuk mengubah semua teks dari template '
+        'surat.',
+    'Dengan menggunakan aplikasi ini, Anda menyetujui disclaimer ini beserta '
+        'segala ketentuannya.',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -19,124 +31,37 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
         context: context,
       ),
       backgroundColor: kSurface,
-      body: ListView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.all(20),
-        children: [
-          // ─── Icon Header ───
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: kWarning.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.gavel_rounded,
-                    size: 40,
-                    color: kWarning,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Disclaimer',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: kTextPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Harap baca dengan seksama',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: kTextSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          BannerAdWidget(
-            margin: EdgeInsets.only(top: 16),
-            placement: BannerPlacement.disclaimerPage,
-          ),
-
-          const SizedBox(height: 16),
-
-          // ─── Content ───
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration(),
-            child: Column(
-              children: [
-                _disclaimerItem(
-                  number: '1',
-                  text:
-                      'Kami hanya membantu proses pembuatan surat sesuai kategori yang dipilih, dan kami tidak bertanggung jawab atas segala sesuatu yang berhubungan dengan legalitas atau sanksi apabila terjadi suatu kesalahan apapun dan termasuk kesalahan yang kaitannya dengan hukum.',
-                ),
-                const SizedBox(height: 16),
-                _disclaimerItem(
-                  number: '2',
-                  text:
-                      'Surat yang kami sediakan masih memiliki banyak kekurangan, sehingga pengguna memiliki akses penuh untuk merubah semua text dari template surat.',
-                ),
-                const SizedBox(height: 16),
-                _disclaimerItem(
-                  number: '3',
-                  text:
-                      'Dengan menggunakan aplikasi kami, Anda dengan ini menyetujui Disclaimer kami dan menyetujui segala ketentuannya.',
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-
-  Widget _disclaimerItem({required String number, required String text}) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 28,
-          height: 28,
-          margin: const EdgeInsets.only(top: 2),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: kGradientPrimary),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Center(
-            child: Text(
-              number,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+      body: Align(
+        alignment: Alignment.topCenter,
+        // Keeps prose lines at a readable length on tablets.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            children: [
+              const Text('Ketentuan penggunaan', style: kTitle),
+              const SizedBox(height: 6),
+              const Text(
+                'Baca ketentuan ini sebelum memakai surat dari Terator.',
+                style: kBody,
               ),
-            ),
+              const BannerAdWidget(
+                margin: EdgeInsets.only(top: 16),
+                placement: BannerPlacement.disclaimerPage,
+              ),
+              const SizedBox(height: 20),
+              for (final text in _paragraphs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    text,
+                    style: kBody.copyWith(fontSize: 15, height: 1.6),
+                  ),
+                ),
+            ],
           ),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: kTextSecondary,
-              fontSize: 14,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.justify,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

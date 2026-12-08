@@ -20,105 +20,79 @@ class _FaqScreenState extends State<FaqScreen> {
         context: context,
       ),
       backgroundColor: kSurface,
-      body: ListView(
-        physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics()),
-        padding: const EdgeInsets.all(20),
-        children: [
-          BannerAdWidget(
-            margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
-            placement: BannerPlacement.settingPage,
+      body: Align(
+        alignment: Alignment.topCenter,
+        // Keeps answers at a readable line length on tablets.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            children: [
+              BannerAdWidget(
+                margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
+                placement: BannerPlacement.settingPage,
+              ),
+              const Text('Pertanyaan umum', style: kTitle),
+              const SizedBox(height: 6),
+              const Text(
+                'Jawaban untuk pertanyaan yang paling sering kami terima '
+                'tentang Terator.',
+                style: kBody,
+              ),
+              const SizedBox(height: 20),
+              const FaqItem(
+                title: 'Apakah membuat surat di Terator gratis?',
+                description:
+                    'Ya, Anda bisa membuat surat di Terator secara gratis. '
+                    'Untuk memakai fitur lengkap, Anda bisa berlangganan '
+                    'sesuai paket yang tersedia.',
+              ),
+              const FaqItem(
+                title: 'Apakah surat bisa diunduh?',
+                description:
+                    'Bisa. Surat yang sudah dibuat bisa diunduh sebagai PDF '
+                    'dan dibagikan ke teman, saudara, atau keluarga.',
+              ),
+              const FaqItem(
+                title: 'Apa maksud multi akun?',
+                description:
+                    'Anda bisa menyimpan beberapa Akun Surat, sehingga bisa '
+                    'membuat surat untuk beberapa orang dalam satu aplikasi.',
+              ),
+              const FaqItem(
+                title: 'Apakah saya bisa mengusulkan surat untuk dijadikan '
+                    'template di Terator?',
+                description:
+                    'Bisa. Kirim surat Anda ke kami untuk dijadikan template. '
+                    'Buka menu Tentang aplikasi, lalu ketuk tombol Hubungi '
+                    'kami.',
+              ),
+              const FaqItem(
+                title: 'Berapa lama proses membuat surat?',
+                description:
+                    'Hanya beberapa langkah: pilih template, tentukan untuk '
+                    'siapa suratnya, sunting seperlunya, lalu simpan.',
+              ),
+              const FaqItem(
+                title: 'Apakah template surat akan terus diperbarui?',
+                description:
+                    'Kami terus memperbarui dan menambah template surat agar '
+                    'Anda lebih mudah membuat surat sesuai kebutuhan.',
+              ),
+              const FaqItem(
+                title:
+                    'Saya sudah membeli paket Premium, tapi status di aplikasi '
+                    'masih gratis. Apa yang harus dilakukan?',
+                description:
+                    'Buka Pengaturan, lalu ketuk Pulihkan pembelian. Pastikan '
+                    'Anda memakai akun Google Play yang sama saat membeli.\n\n'
+                    'Jika status masih gratis, hubungi kami lewat menu Tentang '
+                    'aplikasi, lalu ketuk tombol Hubungi kami.',
+              ),
+            ],
           ),
-
-          // ─── Header ───
-          Container(
-            padding: const EdgeInsets.all(20),
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: AppTheme.gradientCard(kGradientPrimary),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(kRadiusSm),
-                  ),
-                  child: const Icon(Icons.quiz_rounded,
-                      color: Colors.white, size: 24),
-                ),
-                const SizedBox(width: 14),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Pertanyaan Umum',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Temukan jawaban untuk pertanyaan yang sering diajukan',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const FaqItem(
-            number: 1,
-            title: "Apakah membuat surat di terator gratis?",
-            description:
-                "Iya benar, anda dapat membuat surat pada Aplikasi Terator secara gratis. Namun, untuk dapat menikmati fitur secara lengkap, anda dapat berlangganan sesuai paket yang tersedia.",
-          ),
-          const FaqItem(
-            number: 2,
-            title: "Apakah surat dapat di Download?",
-            description:
-                "Anda dapat mendownload dan membagikan surat yang sudah anda generate dengan mudah ke teman, saudara, maupun keluarga anda.",
-          ),
-          const FaqItem(
-            number: 3,
-            title: "Apa maksudnya multiple account?",
-            description:
-                "Artinya, anda dapat membuat surat untuk beberapa orang sekaligus dalam satu aplikasi.",
-          ),
-          const FaqItem(
-            number: 4,
-            title:
-                "Apakah saya bisa merekomendasikan surat agar menjadi template di terator?",
-            description:
-                "Tentu, anda dapat mengirimkan surat anda sendiri ke kami untuk dijadikan sebagai template surat, silahkan masuk ke menu tentang aplikasi lalu klik tombol Hubungi Kami.",
-          ),
-          const FaqItem(
-            number: 5,
-            title: "Berapa lama proses pembuatan surat?",
-            description:
-                "Anda dapat membuat surat hanya dengan 1 menit saja, pilih template, tentukan untuk siapa suratnya, edit sesuai keinginan, lalu tinggal generate dan simpan.",
-          ),
-          const FaqItem(
-            number: 6,
-            title: "Apakah template surat akan selalu terupdate?",
-            description:
-                "Kami akan berusaha semaksimal mungkin untuk selalu memperbarui template surat agar anda semakin mudah membuat surat sesuai keinginan.",
-          ),
-          const FaqItem(
-            number: 7,
-            title:
-                "Bagaimana jika saya sudah membeli paket premium tapi status di aplikasi masih menunjukkan gratis?",
-            description:
-                "Jika anda sudah membeli paket premium namun status di aplikasi masih menunjukkan gratis, anda dapat mencoba melakukan Kembalikan Pembelian (Restore), tombol ini tersedia pada halaman pengaturan.\n\nAtau silahkan hubungi kami melalui menu tentang aplikasi lalu klik tombol hubungi kami.",
-          ),
-        ],
+        ),
       ),
     );
   }

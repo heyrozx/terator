@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 import 'package:terator/data/kop_surat_designs.dart';
 import 'package:terator/models/kop_surat_model.dart';
@@ -26,7 +27,7 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
     await _kopRepo.save(saved.copyWith(designId: _designId));
     if (!mounted) return;
     CustomSnackbar.show(context,
-        type: SnackbarType.success, message: 'Desain kop surat disimpan');
+        type: SnackbarType.success, message: 'Desain kop surat tersimpan');
     Navigator.pop(context, _designId);
   }
 
@@ -35,31 +36,33 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       appBar: AppTheme.modernAppBar(
-        title: 'Desain Kop Surat',
+        title: 'Desain kop surat',
         showBack: true,
         context: context,
       ),
       body: ListView(
-        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
           const Text(
-            'Pilih desain yang akan dipakai sebagai default. Kotak abu-abu '
+            'Pilih desain yang dipakai sebagai default. Kotak abu-abu '
             'menunjukkan posisi logo yang belum diunggah.',
-            style: TextStyle(fontSize: 13, color: kTextSecondary),
+            style: kBody,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           ...KopSuratDesigns.all.map(_buildDesignCard),
         ],
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: AppTheme.gradientButton(
-            label: 'Simpan Desain',
-            icon: Icons.check_rounded,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          decoration: const BoxDecoration(
+            color: kCardWhite,
+            border: Border(top: BorderSide(color: kBorder)),
+          ),
+          child: AppTheme.primaryButton(
+            label: 'Simpan desain',
+            icon: LucideIcons.check,
             onTap: _save,
-            padding: const EdgeInsets.symmetric(vertical: 16),
           ),
         ),
       ),
@@ -68,79 +71,71 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
 
   Widget _buildDesignCard(KopSuratDesign design) {
     final bool selected = _designId == design.id;
-    return GestureDetector(
-      onTap: () => setState(() => _designId = design.id),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-          color: kCardWhite,
-          borderRadius: BorderRadius.circular(kRadiusLg),
-          border: Border.all(
-            color: selected ? kPrimary : Colors.grey.shade200,
-            width: selected ? 2 : 1,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+          color: selected ? kPrimarySoft : kCardWhite,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(kRadiusMd),
+            side: BorderSide(
+              color: selected ? kPrimary : kBorder,
+              width: selected ? 1.5 : 1,
+            ),
           ),
-          boxShadow: kShadowSm,
-        ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-              child: KopDesignPreview(
-                kop: widget.kop,
-                designId: design.id,
-                showBothLogos: true,
-              ),
-            ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 12, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          design.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                            color: kTextPrimary,
-                          ),
-                        ),
-                        Text(
-                          design.description,
-                          style: const TextStyle(
-                              fontSize: 11, color: kTextSecondary),
-                        ),
-                      ],
-                    ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => setState(() => _designId = design.id),
+            child: Column(
+              children: [
+                // The preview stays on white so it reads as the letter paper.
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: kCardWhite,
+                    borderRadius: BorderRadius.circular(kRadiusPaper),
+                    border: Border.all(color: kBorder),
                   ),
-                  const SizedBox(width: 8),
-                  selected
-                      ? Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            gradient:
-                                const LinearGradient(colors: kGradientPrimary),
-                            borderRadius: BorderRadius.circular(kRadiusSm),
-                          ),
-                          child: const Text(
-                            'Default',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
+                  child: KopDesignPreview(
+                    kop: widget.kop,
+                    designId: design.id,
+                    showBothLogos: true,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              design.name,
+                              style: kLabel.copyWith(
+                                  color: selected ? kPrimaryDark : kInk),
                             ),
-                          ),
-                        )
-                      : const Icon(Icons.radio_button_unchecked_rounded,
-                          color: kTextMuted, size: 20),
-                ],
-              ),
+                            const SizedBox(height: 2),
+                            Text(design.description, style: kCaption),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        selected ? LucideIcons.circleCheck : LucideIcons.circle,
+                        color: selected ? kPrimary : kTextMuted,
+                        size: 22,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:terator/core/styles.dart';
 
 enum SnackbarType { success, warning, failure }
 
@@ -9,57 +11,46 @@ class CustomSnackbar {
       SnackbarType? type,
       Duration? duration}) {
     final snackBar = SnackBar(
-      behavior: SnackBarBehavior.fixed,
-      backgroundColor: Colors.transparent,
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: kInk,
       elevation: 0,
-      content: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 4,
-              offset: Offset(0, 2),
-              spreadRadius: 1,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+      ),
+      content: Row(
+        crossAxisAlignment: title == null || message == null
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          Icon(_icon(type), color: _color(type), size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (title != null)
+                  Text(title,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          height: 1.35)),
+                if (title != null && message != null) const SizedBox(height: 2),
+                if (message != null)
+                  Text(message,
+                      style: TextStyle(
+                          color: title == null
+                              ? Colors.white
+                              : Colors.white.withValues(alpha: 0.85),
+                          fontSize: 13,
+                          height: 1.4)),
+              ],
             ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: title == null || message == null
-              ? CrossAxisAlignment.center
-              : CrossAxisAlignment.start,
-          children: [
-            Icon(
-                type == SnackbarType.success
-                    ? Icons.check_circle
-                    : type == SnackbarType.warning
-                        ? Icons.info
-                        : Icons.error_outline,
-                color: _color(type)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                // spacing: 4,
-                children: [
-                  if (title != null)
-                    Text(title,
-                        style: const TextStyle(
-                            color: Colors.black87,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14)),
-                  if (message != null)
-                    Text(message,
-                        style: const TextStyle(
-                            color: Colors.black87, fontSize: 12)),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
       duration: duration ?? const Duration(seconds: 3),
     );
@@ -70,58 +61,27 @@ class CustomSnackbar {
   }
 }
 
-Color _color(SnackbarType? type) {
-  return type == SnackbarType.success
-      ? Colors.green.shade700
-      : type == SnackbarType.warning
-          ? Colors.orange
-          : Colors.red.shade700;
+IconData _icon(SnackbarType? type) {
+  switch (type) {
+    case SnackbarType.success:
+      return LucideIcons.circleCheck;
+    case SnackbarType.warning:
+      return LucideIcons.triangleAlert;
+    case SnackbarType.failure:
+    case null:
+      return LucideIcons.circleAlert;
+  }
 }
 
-// class CustomSnackbar {
-//   static flushbar(BuildContext context,
-//       {String? message,
-//       SnackbarType? type,
-//       FlushbarPosition? position,
-//       Widget? mainButton}) {
-//     return Flushbar(
-//       backgroundColor: Colors.white,
-//       // boxShadows: [],
-//       boxShadows: [
-//         BoxShadow(
-//           color: Colors.black.withValues(alpha: 0.2),
-//           blurRadius: 7,
-//           offset: const Offset(1, 3),
-//         )
-//       ],
-//       margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-//       flushbarPosition: position ?? FlushbarPosition.TOP,
-//       borderRadius: BorderRadius.circular(10),
-//       flushbarStyle: FlushbarStyle.FLOATING,
-//       messageColor: Theme.of(context).textTheme.titleLarge?.color,
-//       titleColor: Colors.black,
-//       mainButton: mainButton,
-//       // title: type == SnackbarType.success
-//       //     ? 'Berhasil!'
-//       //     : type == SnackbarType.warning
-//       //         ? 'Peringatan!'
-//       //         : 'Oops!',
-//       message: message ?? '',
-//       icon: Icon(
-//         type == SnackbarType.success
-//             ? Icons.check_circle_outline
-//             : type == SnackbarType.warning
-//                 ? Icons.info_outline
-//                 : Icons.error_outline,
-//         size: 28.0,
-//         color: type == SnackbarType.success
-//             ? Colors.green.shade700
-//             : Colors.red.shade700,
-//       ),
-//       duration: const Duration(seconds: 3),
-//       // leftBarIndicatorColor: type == SnackbarType.success
-//       //     ? Colors.green.shade700
-//       //     : Colors.red.shade700,
-//     )..show(context);
-//   }
-// }
+// Status colours are the light "soft" tints because the snackbar is dark.
+Color _color(SnackbarType? type) {
+  switch (type) {
+    case SnackbarType.success:
+      return kSuccessSoft;
+    case SnackbarType.warning:
+      return kPremium;
+    case SnackbarType.failure:
+    case null:
+      return kErrorSoft;
+  }
+}

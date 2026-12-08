@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 import 'package:terator/persentations/ads/widgets/banner_ad_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,191 +24,128 @@ class _AboutScreenState extends State<AboutScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppTheme.modernAppBar(
-        title: 'Tentang Aplikasi',
+        title: 'Tentang aplikasi',
         showBack: true,
         context: context,
       ),
       backgroundColor: kSurface,
-      body: ListView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.all(20),
-        children: [
-          // ─── Logo Section ───
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: kPrimary.withValues(alpha: 0.05),
-                    shape: BoxShape.circle,
+      body: Align(
+        alignment: Alignment.topCenter,
+        // Keeps prose lines at a readable length on tablets.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            children: [
+              Row(
+                children: [
+                  Image.asset('assets/img/terator_logo.png', height: 48),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Terator', style: kTitle),
+                        SizedBox(height: 2),
+                        Text('Template Surat Generator', style: kCaption),
+                      ],
+                    ),
                   ),
-                  child: Image.asset(
-                    'assets/img/terator_logo.png',
-                    height: 64,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'TERATOR',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: kTextPrimary,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Template Surat Generator',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: kTextSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          BannerAdWidget(
-            margin: EdgeInsets.only(top: 16),
-            placement: BannerPlacement.aboutPage,
-          ),
-
-          const SizedBox(height: 16),
-
-          // ─── Description ───
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _featureItem(
-                  icon: Icons.bolt_rounded,
-                  color: kWarning,
-                  title: 'Cepat & Mudah',
-                  desc:
-                      'Buat surat sesuai kebutuhan hanya dengan satu klik saja.',
-                ),
-                const SizedBox(height: 16),
-                _featureItem(
-                  icon: Icons.draw_rounded,
-                  color: kPrimary,
-                  title: 'Tanda Tangan Digital',
-                  desc:
-                      'Tambahkan tanda tangan digital di surat dengan elegan.',
-                ),
-                const SizedBox(height: 16),
-                _featureItem(
-                  icon: Icons.group_rounded,
-                  color: kViolet,
-                  title: 'Multi Akun',
-                  desc:
-                      'Buat surat untuk orang lain dengan fitur multiple akun.',
-                ),
-                const SizedBox(height: 16),
-                _featureItem(
-                  icon: Icons.share_rounded,
-                  color: kSuccess,
-                  title: 'Bagikan',
-                  desc: 'Download dan bagikan surat kamu ke semua orang!',
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          // ─── Powered By ───
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: AppTheme.cardDecoration(),
-            child: Column(
-              children: [
-                const Text(
-                  'Powered by',
-                  style: TextStyle(
-                    color: kTextSecondary,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () => _launchUrl(nexadream),
-                  child: ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: kGradientPrimary,
-                    ).createShader(bounds),
-                    child: const Text(
-                      'PT Nexadream\nInovasi Digital',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        color: Colors.white,
-                      ),
+                ],
+              ),
+              const BannerAdWidget(
+                margin: EdgeInsets.only(top: 16),
+                placement: BannerPlacement.aboutPage,
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Terator membantu Anda membuat surat resmi berbahasa Indonesia '
+                'dari template, seperti surat izin sakit, surat lamaran '
+                'pekerjaan atau surat keterangan domisili. Pilih template, '
+                'pilih Akun Surat yang berisi data diri, sunting isinya, lalu '
+                'simpan sebagai PDF.',
+                style: kBody,
+              ),
+              const SizedBox(height: 24),
+              const Text('Yang bisa Anda lakukan', style: kSectionTitle),
+              const SizedBox(height: 12),
+              _featureItem(
+                icon: LucideIcons.signature,
+                title: 'Tanda tangan digital',
+                desc: 'Simpan tanda tangan di Akun Surat dan tempelkan ke '
+                    'surat.',
+              ),
+              _featureItem(
+                icon: LucideIcons.users,
+                title: 'Beberapa Akun Surat',
+                desc: 'Buat surat untuk orang lain tanpa mengetik ulang data '
+                    'mereka.',
+              ),
+              _featureItem(
+                icon: LucideIcons.share2,
+                title: 'Simpan dan bagikan',
+                desc: 'Unduh surat sebagai PDF lalu kirim ke siapa saja.',
+              ),
+              const SizedBox(height: 12),
+              const Divider(height: 1, color: kBorder),
+              const SizedBox(height: 20),
+              const Text('Dibuat oleh', style: kCaption),
+              const SizedBox(height: 4),
+              InkWell(
+                onTap: () => _launchUrl(nexadream),
+                borderRadius: BorderRadius.circular(kRadiusSm),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    'PT Nexadream Inovasi Digital',
+                    style: TextStyle(
+                      color: kPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                Container(
-                    margin: EdgeInsets.only(top: 16),
-                    width: double.infinity,
-                    child: OutlinedButton(
-                        onPressed: () {}, child: Text('Hubungi Kami')))
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              AppTheme.secondaryButton(
+                label: 'Hubungi kami',
+                icon: LucideIcons.mail,
+                onTap: () {},
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-        ],
+        ),
       ),
     );
   }
 
   Widget _featureItem({
     required IconData icon,
-    required Color color,
     required String title,
     required String desc,
   }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(kRadiusSm),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Icon(icon, color: kTextSecondary, size: 20),
           ),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                  color: kTextPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                desc,
-                style: const TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 13,
-                ),
-              ),
-            ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: kLabel),
+                const SizedBox(height: 2),
+                Text(desc, style: kBody),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

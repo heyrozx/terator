@@ -1,86 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 
-class FaqItem extends StatelessWidget {
+class FaqItem extends StatefulWidget {
   final String title;
   final String description;
-  final int number;
 
   const FaqItem({
     super.key,
     required this.title,
     required this.description,
-    this.number = 0,
   });
 
   @override
+  State<FaqItem> createState() => _FaqItemState();
+}
+
+class _FaqItemState extends State<FaqItem> {
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: AppTheme.cardDecoration(),
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          dividerColor: Colors.transparent,
-        ),
+      margin: const EdgeInsets.only(bottom: 10),
+      clipBehavior: Clip.antiAlias,
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      child: Material(
+        color: Colors.transparent,
         child: ExpansionTile(
+          shape: const Border(),
+          collapsedShape: const Border(),
+          minTileHeight: 56,
           tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding:
-              const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          leading: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: kGradientPrimary),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: Text(
-                '$number',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 14,
-                ),
-              ),
-            ),
+          expansionAnimationStyle: AnimationStyle(duration: duration),
+          onExpansionChanged: (value) => setState(() => _expanded = value),
+          trailing: AnimatedRotation(
+            turns: _expanded ? 0.5 : 0,
+            duration: duration,
+            child: Icon(LucideIcons.chevronDown,
+                color: _expanded ? kPrimary : kTextMuted, size: 20),
           ),
-          iconColor: kPrimary,
-          collapsedIconColor: kTextMuted,
           title: Text(
-            title,
+            widget.title,
             style: const TextStyle(
-              color: kTextPrimary,
-              fontSize: 14,
+              color: kInk,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
+              height: 1.35,
             ),
           ),
           children: [
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: kBgLavender,
-                borderRadius: BorderRadius.circular(kRadiusSm),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.lightbulb_rounded,
-                      color: kPrimary, size: 18),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      description,
-                      style: const TextStyle(
-                        color: kTextSecondary,
-                        fontSize: 13,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Text(widget.description, style: kBody),
           ],
         ),
       ),

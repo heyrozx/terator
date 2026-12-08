@@ -7,7 +7,7 @@ import 'package:terator/persentations/subscription/widgets/subscription_terms.da
 import 'package:terator/utils/custom_snackbar.dart';
 
 /// Reusable premium gate modal.
-/// Shows a lock screen with upgrade CTA when user is not premium.
+/// Shows what Premium includes and opens the paywall.
 class PremiumGate {
   /// Show premium gate bottom sheet.
   /// Returns true if user upgraded successfully.
@@ -22,135 +22,67 @@ class PremiumGate {
         ),
         child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ─── Lock Icon ───
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      kPrimary.withValues(alpha: 0.1),
-                      kViolet.withValues(alpha: 0.1),
-                    ],
-                  ),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.lock_rounded,
-                  size: 40,
-                  color: kPrimary,
-                ),
+              const PremiumBadge(),
+              const SizedBox(height: 12),
+              const Text('Buka fitur Premium', style: kTitle),
+              const SizedBox(height: 6),
+              const Text(
+                'Berlangganan Premium untuk membuka fitur berikut.',
+                style: kBody,
               ),
               const SizedBox(height: 20),
-
-              // ─── Title ───
-              const Text(
-                'Fitur Premium 👑',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: kTextPrimary,
-                ),
-              ),
+              const PremiumBenefitList(),
               const SizedBox(height: 8),
-              const Text(
-                'Upgrade ke Premium untuk mengakses\nsemua fitur tanpa batas!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 24),
 
-              // ─── Benefits ───
-              _buildBenefit(
-                Icons.block_rounded,
-                'Tanpa Iklan',
-                'Nikmati aplikasi tanpa gangguan iklan',
-              ),
-              const SizedBox(height: 12),
-              _buildBenefit(
-                Icons.all_inclusive_rounded,
-                'Semua Fitur Premium',
-                'Akses penuh ke seluruh fitur aplikasi',
-              ),
-              const SizedBox(height: 12),
-              _buildBenefit(
-                Icons.support_agent_rounded,
-                'Prioritas Support',
-                'Dapatkan bantuan prioritas dari tim kami',
-              ),
-              const SizedBox(height: 16),
-
-              // ─── Subscription terms link (Google Play Subscriptions policy) ───
+              // Google Play Subscriptions policy: terms before the paywall.
               const SubscriptionTerms(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
 
-              // ─── Upgrade Button ───
               Builder(builder: (ctx) {
-                return Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: kGradientPrimary),
-                    borderRadius: BorderRadius.circular(kRadiusMd),
-                    boxShadow: kShadowPrimary,
-                  ),
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kRadiusMd),
-                      ),
-                    ),
-                    icon: const Icon(LucideIcons.crown, color: Colors.white),
-                    label: const Text(
-                      'Upgrade ke Premium',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
-                    ),
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      final result =
-                          await context.read<SubscriptionCubit>().showPaywall();
-                      upgraded = result;
-                    },
-                  ),
+                return AppTheme.primaryButton(
+                  label: 'Lihat paket Premium',
+                  icon: LucideIcons.crown,
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final result =
+                        await context.read<SubscriptionCubit>().showPaywall();
+                    upgraded = result;
+                  },
                 );
               }),
-              const SizedBox(height: 12),
-
-              // ─── Restore button ───
-              TextButton(
-                onPressed: () async {
-                  final result = await context
-                      .read<SubscriptionCubit>()
-                      .restorePurchases();
-                  upgraded = result;
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    if (result) {
-                      CustomSnackbar.show(context,
-                          message: "Pembelian berhasil di-restore! 🎉",
-                          type: SnackbarType.success);
-                    } else {
-                      CustomSnackbar.show(context,
-                          message: "Tidak ditemukan pembelian sebelumnya",
-                          type: SnackbarType.warning);
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: kTextSecondary,
+                    minimumSize: const Size(48, 48),
+                  ),
+                  onPressed: () async {
+                    final result = await context
+                        .read<SubscriptionCubit>()
+                        .restorePurchases();
+                    upgraded = result;
+                    if (context.mounted) {
+                      Navigator.pop(context);
+                      if (result) {
+                        CustomSnackbar.show(context,
+                            message: 'Pembelian dipulihkan, Premium aktif',
+                            type: SnackbarType.success);
+                      } else {
+                        CustomSnackbar.show(context,
+                            message: 'Pembelian Premium tidak ditemukan. '
+                                'Pastikan Anda memakai akun Google Play yang '
+                                'sama saat membeli.',
+                            type: SnackbarType.warning);
+                      }
                     }
-                  }
-                },
-                child: const Text(
-                  'Restore Pembelian',
-                  style: TextStyle(
-                    color: kTextSecondary,
-                    fontWeight: FontWeight.w500,
+                  },
+                  child: const Text(
+                    'Pulihkan pembelian',
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -162,41 +94,62 @@ class PremiumGate {
 
     return upgraded;
   }
+}
 
-  static Widget _buildBenefit(IconData icon, String title, String desc) {
-    return Row(
+/// What Premium unlocks. Every row maps to a check in the code: premium
+/// templates (`premiumLetterMap`), kop surat on letters, the Akun Surat limit
+/// in `AccountScreen` (free users stop at 4) and `BannerAdWidget`.
+class PremiumBenefitList extends StatelessWidget {
+  const PremiumBenefitList({super.key});
+
+  static const List<(String, String)> _benefits = [
+    (
+      'Template surat Premium',
+      'Semua template bertanda Premium bisa dipakai.',
+    ),
+    (
+      'Kop surat di surat',
+      'Pasang kop instansi Anda di surat yang dibuat.',
+    ),
+    (
+      'Lebih dari 4 Akun Surat',
+      'Simpan data lebih banyak orang untuk dibuatkan surat.',
+    ),
+    (
+      'Tanpa iklan',
+      'Banner iklan tidak tampil lagi di aplikasi.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: kPrimary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(kRadiusSm),
-          ),
-          child: Icon(icon, color: kPrimary, size: 20),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                  color: kTextPrimary,
+        for (final (title, desc) in _benefits)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(LucideIcons.check, color: kPrimary, size: 18),
                 ),
-              ),
-              Text(
-                desc,
-                style: const TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 12,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: kLabel),
+                      const SizedBox(height: 2),
+                      Text(desc, style: kBody.copyWith(fontSize: 13)),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

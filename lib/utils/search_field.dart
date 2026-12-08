@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 
 /// Search box used at the top of list screens (File Saya, Akun Surat,
@@ -52,7 +53,7 @@ class _SearchFieldState extends State<SearchField> {
   Widget build(BuildContext context) {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(kRadiusMd),
-      borderSide: BorderSide(color: Colors.grey.shade200),
+      borderSide: const BorderSide(color: kBorder),
     );
     return Padding(
       padding: widget.padding,
@@ -60,23 +61,23 @@ class _SearchFieldState extends State<SearchField> {
         controller: _controller,
         onChanged: _onChanged,
         textInputAction: TextInputAction.search,
-        style: const TextStyle(fontSize: 14),
+        style: const TextStyle(fontSize: 14, color: kInk),
         decoration: InputDecoration(
           hintText: widget.hint,
           hintStyle: const TextStyle(color: kTextMuted, fontSize: 14),
           prefixIcon:
-              const Icon(Icons.search_rounded, color: kTextMuted, size: 22),
+              const Icon(LucideIcons.search, color: kTextMuted, size: 20),
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.close_rounded,
-                      color: kTextMuted, size: 20),
+                  tooltip: 'Hapus pencarian',
+                  icon: const Icon(LucideIcons.x, color: kTextMuted, size: 20),
                   onPressed: _clear,
                 ),
           filled: true,
           fillColor: kCardWhite,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
           border: border,
           enabledBorder: border,
           focusedBorder: OutlineInputBorder(

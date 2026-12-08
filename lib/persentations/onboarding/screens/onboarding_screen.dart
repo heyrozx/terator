@@ -42,12 +42,9 @@ class OnboardingScreen extends StatefulWidget {
 
 class _StepInfo {
   final String label;
-  final IconData icon;
-  final List<Color> gradient;
   final String title;
   final String description;
-  const _StepInfo(
-      this.label, this.icon, this.gradient, this.title, this.description);
+  const _StepInfo(this.label, this.title, this.description);
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
@@ -58,27 +55,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   static const List<_StepInfo> _steps = [
     _StepInfo(
       'Akun',
-      Icons.person_add_alt_1_rounded,
-      kGradientSekolah,
       'Buat Akun Surat',
-      'Simpan data diri seperti nama, alamat, pendidikan, dan tanda tangan. '
-          'Cukup sekali, otomatis terisi di semua surat.',
+      'Simpan nama, alamat, pendidikan, dan tanda tangan sekali. Data ini '
+          'terisi otomatis di setiap surat.',
     ),
     _StepInfo(
       'Kop',
-      Icons.article_rounded,
-      [Color(0xFFD97706), Color(0xFFF59E0B)],
-      'Atur Kop Surat',
-      'Tambahkan kop dengan logo dan identitas instansi. Langkah ini '
+      'Atur kop surat',
+      'Tambahkan kop berisi logo dan identitas instansi. Langkah ini '
           'opsional dan khusus pengguna Premium.',
     ),
     _StepInfo(
       'Template',
-      Icons.description_rounded,
-      kGradientPekerjaan,
-      'Pilih Template & Buat Surat',
-      'Pilih kategori, buka template, isi data surat, lalu simpan sebagai '
-          'PDF. Surat tersimpan otomatis di menu File Saya.',
+      'Pilih template dan buat surat',
+      'Pilih kategori dan template, isi data surat, pilih Akun Surat, lalu '
+          'simpan sebagai PDF. Hasilnya tersimpan di File Saya.',
     ),
   ];
 
@@ -92,6 +83,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   bool get _isLast => _step == _steps.length - 1;
   bool get _hasAccount => _accountCount > 0;
+
+  // While the current step still has its own job to do (no account yet, no
+  // kop yet), that in-page button is the screen's one primary action and the
+  // bottom "next" button steps back to an outline.
+  bool get _stepActionIsPrimary =>
+      (_step == _stepAccount && !_hasAccount) ||
+      (_step == _stepKop && !_kopConfigured);
 
   @override
   void initState() {
@@ -129,7 +127,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_step == _stepAccount && !_hasAccount) {
       CustomSnackbar.show(context,
           type: SnackbarType.warning,
-          message: 'Buat Akun Surat terlebih dahulu');
+          message: 'Buat Akun Surat dulu sebelum lanjut.');
       return;
     }
     if (_isLast) {
@@ -192,6 +190,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
+  Duration _motion(BuildContext context, int ms) =>
+      MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : Duration(milliseconds: ms);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -201,16 +204,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             _buildHeader(),
             _buildStepIndicator(),
+            const Divider(height: 1, thickness: 1, color: kBorder),
             Expanded(
               child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: kPrimary))
+                  ? _buildLoading()
                   : AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
+                      duration: _motion(context, 200),
                       child: SingleChildScrollView(
                         key: ValueKey(_step),
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                         child: _buildStepContent(),
                       ),
                     ),
@@ -222,47 +224,54 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  Widget _buildLoading() {
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(20, 24, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 90, height: 12),
+          SizedBox(height: 10),
+          SkeletonBox(width: 220, height: 24),
+          SizedBox(height: 14),
+          SkeletonBox(height: 14),
+          SizedBox(height: 8),
+          SkeletonBox(width: 240, height: 14),
+          SizedBox(height: 24),
+          SkeletonBox(height: 52, radius: kRadiusMd),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 8, 4),
+      padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
       child: Row(
         children: [
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Panduan Memulai',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    color: kTextPrimary,
-                  ),
-                ),
+                Text('Panduan memulai', style: kTitle),
                 SizedBox(height: 2),
                 Text(
-                  'Ikuti langkah berikut untuk membuat surat pertamamu',
-                  style: TextStyle(fontSize: 12, color: kTextSecondary),
+                  'Tiga langkah sampai surat pertama jadi PDF',
+                  style: kCaption,
                 ),
               ],
             ),
           ),
           TextButton(
             onPressed: _finish,
-            child: const Text(
-              'Lewati',
-              style: TextStyle(
-                color: kTextSecondary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            style: TextButton.styleFrom(foregroundColor: kTextSecondary),
+            child: const Text('Lewati'),
           ),
         ],
       ),
     );
   }
 
-  // ─── Horizontal stepper: numbered circles joined by lines ───
   Widget _buildStepIndicator() {
     final children = <Widget>[];
     for (int i = 0; i < _steps.length; i++) {
@@ -272,14 +281,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Container(
             height: 2,
             margin: const EdgeInsets.only(bottom: 22),
-            color: reached ? kPrimary : Colors.grey.shade300,
+            color: reached ? kPrimary : kBorder,
           ),
         ));
       }
       children.add(_buildStepDot(i));
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
       child: Row(children: children),
     );
   }
@@ -288,48 +297,48 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final active = i == _step;
     final done = _isStepDone(i) && !active;
     final reached = i <= _step || done;
-    return GestureDetector(
+    return InkWell(
+      borderRadius: BorderRadius.circular(kRadiusSm),
       // Jumping ahead still requires an Akun Surat.
       onTap: () => i > _stepAccount && !_hasAccount ? _next() : _goTo(i),
-      child: Column(
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: reached
-                  ? const LinearGradient(colors: kGradientPrimary)
-                  : null,
-              color: reached ? null : kCardWhite,
-              border: reached ? null : Border.all(color: Colors.grey.shade300),
-              boxShadow: active ? kShadowPrimary : null,
-            ),
-            child: Center(
-              child: done
-                  ? const Icon(Icons.check_rounded,
-                      color: Colors.white, size: 18)
-                  : Text(
-                      '${i + 1}',
-                      style: TextStyle(
-                        color: reached ? Colors.white : kTextMuted,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
+      child: SizedBox(
+        width: 72,
+        child: Column(
+          children: [
+            AnimatedContainer(
+              duration: _motion(context, 200),
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: reached ? kPrimary : kCardWhite,
+                border: Border.all(color: reached ? kPrimary : kBorder),
+              ),
+              child: Center(
+                child: done
+                    ? const Icon(LucideIcons.check,
+                        color: Colors.white, size: 16)
+                    : Text(
+                        '${i + 1}',
+                        style: TextStyle(
+                          color: reached ? Colors.white : kTextMuted,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _steps[i].label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              color: active ? kPrimary : kTextSecondary,
+            const SizedBox(height: 6),
+            Text(
+              _steps[i].label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? kInk : kTextMuted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -339,62 +348,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: AppTheme.cardDecoration(),
-          child: Row(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                  gradient: LinearGradient(
-                    colors: step.gradient,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Icon(step.icon, color: Colors.white, size: 28),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Langkah ${_step + 1} dari ${_steps.length}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: kPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      step.title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: kTextPrimary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         Text(
-          step.description,
-          style: const TextStyle(
-            fontSize: 13,
-            color: kTextSecondary,
-            height: 1.5,
-          ),
+          'Langkah ${_step + 1} dari ${_steps.length}',
+          style: kCaption.copyWith(color: kPrimaryDark),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 6),
+        Text(step.title, style: kTitle),
+        const SizedBox(height: 8),
+        Text(step.description, style: kBody),
+        const SizedBox(height: 24),
         _buildStepAction(),
       ],
     );
@@ -414,26 +376,26 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildAccountAction() {
     if (!_hasAccount) {
-      return AppTheme.gradientButton(
+      return AppTheme.primaryButton(
         label: 'Buat Akun Surat',
-        width: double.infinity,
-        icon: Icons.person_add_rounded,
+        icon: LucideIcons.userPlus,
         onTap: _createAccount,
       );
     }
     return Column(
       children: [
         _statusCard(
-          icon: Icons.check_circle_rounded,
-          color: kSuccess,
+          icon: LucideIcons.circleCheck,
+          iconColor: kSuccess,
+          background: kSuccessSoft,
           title: 'Akun Surat siap',
           subtitle: '$_accountCount akun tersimpan dan bisa dipilih saat '
               'membuat surat.',
         ),
         const SizedBox(height: 12),
-        _outlinedButton(
-          label: 'Tambah Akun Lain',
-          icon: Icons.add_rounded,
+        AppTheme.secondaryButton(
+          label: 'Tambah akun lain',
+          icon: LucideIcons.plus,
           onTap: _createAccount,
         ),
       ],
@@ -445,27 +407,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       builder: (context, state) {
         if (!state.isPremium) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _statusCard(
                 icon: LucideIcons.crown,
-                color: const Color(0xFFD97706),
+                iconColor: kPremiumText,
+                background: kPremiumSoft,
                 title: 'Fitur Premium',
-                subtitle: 'Kamu bisa mengatur kop surat sekarang, tapi '
-                    'memakainya di surat perlu upgrade ke Premium. Kamu juga '
-                    'bisa melewati langkah ini.',
+                subtitle: 'Kop surat bisa diatur sekarang, tapi baru tampil '
+                    'di surat setelah upgrade ke Premium. Langkah ini boleh '
+                    'dilewati.',
               ),
               const SizedBox(height: 12),
-              AppTheme.gradientButton(
-                label: _kopConfigured ? 'Ubah Kop Surat' : 'Atur Kop Surat',
-                width: double.infinity,
-                icon: Icons.article_rounded,
-                onTap: _setupKop,
-              ),
-              const SizedBox(height: 10),
-              _outlinedButton(
-                label: 'Lihat Premium',
-                icon: LucideIcons.crown,
-                onTap: () => PremiumGate.show(context),
+              _kopConfigured
+                  ? AppTheme.secondaryButton(
+                      label: 'Ubah kop surat',
+                      icon: LucideIcons.pencil,
+                      onTap: _setupKop,
+                    )
+                  : AppTheme.primaryButton(
+                      label: 'Atur kop surat',
+                      icon: LucideIcons.fileText,
+                      onTap: _setupKop,
+                    ),
+              const SizedBox(height: 4),
+              TextButton.icon(
+                onPressed: () => PremiumGate.show(context),
+                icon: const Icon(LucideIcons.crown, size: 18),
+                label: const Text('Lihat paket Premium'),
               ),
             ],
           );
@@ -474,25 +443,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           return Column(
             children: [
               _statusCard(
-                icon: Icons.check_circle_rounded,
-                color: kSuccess,
+                icon: LucideIcons.circleCheck,
+                iconColor: kSuccess,
+                background: kSuccessSoft,
                 title: 'Kop surat siap',
                 subtitle: 'Aktifkan "Gunakan Kop Surat" di halaman detail '
                     'template untuk memakainya.',
               ),
               const SizedBox(height: 12),
-              _outlinedButton(
-                label: 'Ubah Kop Surat',
-                icon: Icons.edit_rounded,
+              AppTheme.secondaryButton(
+                label: 'Ubah kop surat',
+                icon: LucideIcons.pencil,
                 onTap: _setupKop,
               ),
             ],
           );
         }
-        return AppTheme.gradientButton(
-          label: 'Atur Kop Surat',
-          width: double.infinity,
-          icon: Icons.article_rounded,
+        return AppTheme.primaryButton(
+          label: 'Atur kop surat',
+          icon: LucideIcons.fileText,
           onTap: _setupKop,
         );
       },
@@ -503,14 +472,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Pilih kategori surat',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: kTextPrimary,
-          ),
-        ),
+        const Text('Pilih kategori surat', style: kSectionTitle),
         const SizedBox(height: 12),
         GridView.builder(
           shrinkWrap: true,
@@ -518,74 +480,41 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: EdgeInsets.zero,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 0.85,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
+            mainAxisExtent: 84,
           ),
           itemCount: letterCategories.length,
           itemBuilder: (context, i) {
             final cat = letterCategories[i];
-            return GestureDetector(
+            return InkWell(
+              borderRadius: BorderRadius.circular(kRadiusMd),
               onTap: () => _openCategory(cat),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: kCardWhite,
-                  borderRadius: BorderRadius.circular(kRadiusLg),
-                  boxShadow: kShadowSm,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: cat['gradient'],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(kRadiusSm),
-                      ),
-                      child: Icon(cat['icon'], color: Colors.white, size: 22),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: const BoxDecoration(
+                      color: kPrimarySoft,
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      cat['label'],
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: kTextPrimary,
-                      ),
-                    ),
-                  ],
-                ),
+                    child: Icon(cat['icon'] as IconData,
+                        color: kPrimary, size: 22),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    cat['label'],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: kCaption.copyWith(
+                        color: kInk, fontWeight: FontWeight.w600),
+                  ),
+                ],
               ),
             );
           },
-        ),
-        const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: kBgLavender,
-            borderRadius: BorderRadius.circular(kRadiusMd),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline_rounded, color: kPrimary, size: 20),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Buka template → "Gunakan Template" → isi data surat → '
-                  'pilih Akun Surat → simpan PDF. Setelah disimpan kamu akan '
-                  'diarahkan ke File Saya.',
-                  style:
-                      TextStyle(fontSize: 12, color: kTextPrimary, height: 1.4),
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );
@@ -593,39 +522,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _statusCard({
     required IconData icon,
-    required Color color,
+    required Color iconColor,
+    required Color background,
     required String title,
     required String subtitle,
   }) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: background,
         borderRadius: BorderRadius.circular(kRadiusMd),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
+          Icon(icon, color: iconColor, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: kTextPrimary,
-                  ),
-                ),
+                Text(title, style: kLabel),
                 const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                      fontSize: 12, color: kTextSecondary, height: 1.4),
-                ),
+                Text(subtitle, style: kCaption.copyWith(color: kTextSecondary)),
               ],
             ),
           ),
@@ -634,90 +553,42 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Widget _outlinedButton({
-    required String label,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Colors.grey.shade300),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-        ),
-        onPressed: onTap,
-        icon: Icon(icon, color: kPrimary, size: 20),
-        label: Text(
-          label,
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            color: kPrimary,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildBottomBar() {
     final String nextLabel;
     if (_isLast) {
-      nextLabel = 'Selesai';
+      nextLabel = widget.fromSettings ? 'Tutup panduan' : 'Mulai buat surat';
     } else if (_step == _stepKop && !_kopConfigured) {
-      nextLabel = 'Lewati Langkah Ini';
+      nextLabel = 'Lewati langkah ini';
     } else {
       nextLabel = 'Lanjut';
     }
-    final bool blocked = _step == _stepAccount && !_hasAccount;
+    final bool nextIsPrimary = !_isLoading && !_stepActionIsPrimary;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      // Fixed height so the outlined and gradient buttons match.
-      child: SizedBox(
-        height: 52,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_step > 0) ...[
-              Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.grey.shade300),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kRadiusMd),
-                    ),
-                  ),
-                  onPressed: () => _goTo(_step - 1),
-                  child: const Text(
-                    'Kembali',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: kTextSecondary,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-            ],
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+      decoration: const BoxDecoration(
+        color: kCardWhite,
+        border: Border(top: BorderSide(color: kBorder)),
+      ),
+      child: Row(
+        children: [
+          if (_step > 0) ...[
             Expanded(
-              flex: 2,
-              child: Opacity(
-                opacity: blocked ? 0.5 : 1,
-                child: AppTheme.gradientButton(
-                  label: nextLabel,
-                  icon: _isLast
-                      ? Icons.check_rounded
-                      : Icons.arrow_forward_rounded,
-                  padding: EdgeInsets.zero,
-                  onTap: _next,
-                ),
+              child: AppTheme.secondaryButton(
+                label: 'Kembali',
+                color: kTextSecondary,
+                onTap: () => _goTo(_step - 1),
               ),
             ),
+            const SizedBox(width: 12),
           ],
-        ),
+          Expanded(
+            flex: 2,
+            child: nextIsPrimary
+                ? AppTheme.primaryButton(label: nextLabel, onTap: _next)
+                : AppTheme.secondaryButton(label: nextLabel, onTap: _next),
+          ),
+        ],
       ),
     );
   }

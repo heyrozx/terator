@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const String _urlManageSubscriptions =
     'https://play.google.com/store/account/subscriptions?package=com.caraguna.terator';
 
-/// Tautan "Ketentuan Langganan" yang ditampilkan sebelum pengguna membuka
+/// Tautan "Lihat ketentuan langganan" yang ditampilkan sebelum pengguna membuka
 /// paywall. Saat diketuk membuka modal berisi ketentuan lengkap (Kebijakan
 /// Langganan Google Play). Paket Premium berupa base plan prabayar, jadi
 /// modal menjelaskan masa berlaku, bahwa paket tidak diperpanjang otomatis,
@@ -23,27 +24,21 @@ class SubscriptionTerms extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(kRadiusSm),
-        onTap: () => showDetails(context),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.info_outline_rounded, size: 16, color: kPrimary),
-              SizedBox(width: 6),
-              Text(
-                'Lihat Ketentuan Langganan',
-                style: TextStyle(
-                  color: kPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  decoration: TextDecoration.underline,
-                  decorationColor: kPrimary,
-                ),
-              ),
-            ],
+      child: TextButton.icon(
+        onPressed: () => showDetails(context),
+        style: TextButton.styleFrom(
+          foregroundColor: kPrimary,
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+        ),
+        icon: const Icon(LucideIcons.info, size: 16),
+        label: const Text(
+          'Lihat ketentuan langganan',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            decoration: TextDecoration.underline,
+            decorationColor: kPrimary,
           ),
         ),
       ),
@@ -58,18 +53,14 @@ class _SubscriptionTermsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: kCardWhite,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusLg),
       ),
       title: const Text(
-        'Ketentuan Langganan',
-        style: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          color: kTextPrimary,
-        ),
+        'Ketentuan langganan',
+        style: kSectionTitle,
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -96,17 +87,22 @@ class _SubscriptionTermsDialog extends StatelessWidget {
               'Langganan tidak wajib. Template surat gratis dan fitur dasar '
               'tetap dapat digunakan tanpa berlangganan.',
             ),
-            const SizedBox(height: 4),
-            GestureDetector(
-              onTap: () => launchUrl(
+            TextButton.icon(
+              onPressed: () => launchUrl(
                 Uri.parse(_urlManageSubscriptions),
                 mode: LaunchMode.externalApplication,
               ),
-              child: const Text(
+              style: TextButton.styleFrom(
+                foregroundColor: kPrimary,
+                minimumSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+              ),
+              icon: const Icon(LucideIcons.externalLink, size: 14),
+              label: const Text(
                 'Kelola langganan di Google Play',
                 style: TextStyle(
-                  color: kPrimary,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.underline,
                   decorationColor: kPrimary,
@@ -119,9 +115,10 @@ class _SubscriptionTermsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
+          style: TextButton.styleFrom(foregroundColor: kPrimary),
           child: const Text(
             'Tutup',
-            style: TextStyle(color: kPrimary, fontWeight: FontWeight.w600),
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -130,22 +127,12 @@ class _SubscriptionTermsDialog extends StatelessWidget {
 
   static Widget _term(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('•  ',
-              style: TextStyle(fontSize: 12, color: kTextSecondary)),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 12,
-                color: kTextSecondary,
-                height: 1.4,
-              ),
-            ),
-          ),
+          const Text('•  ', style: kBody),
+          Expanded(child: Text(text, style: kBody.copyWith(fontSize: 13))),
         ],
       ),
     );

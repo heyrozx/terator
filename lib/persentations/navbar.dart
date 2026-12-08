@@ -34,6 +34,13 @@ class _NavbarState extends State<Navbar> {
     SettingScreen(),
   ];
 
+  static const List<String> _titles = [
+    'Beranda',
+    'File Saya',
+    'Akun Surat',
+    'Pengaturan',
+  ];
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -48,224 +55,118 @@ class _NavbarState extends State<Navbar> {
     super.initState();
   }
 
-  String _getTitle() {
-    switch (_selectedIndex) {
-      case 1:
-        return 'File Saya';
-      case 2:
-        return 'Akun Surat';
-      case 3:
-        return 'Pengaturan';
-      default:
-        return '';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBody: true,
       appBar: _selectedIndex == 0
           ? AppBar(
-              elevation: 0,
-              backgroundColor: Colors.transparent,
-              flexibleSpace: Container(
-                decoration: AppTheme.gradientAppBar,
-              ),
-              title: Row(
-                children: [
-                  Image.asset(
-                    'assets/img/terator-logo-white.png',
-                    height: 36,
-                  ),
-                ],
-              ),
-              actions: [
-                // ─── Subscription Button ───
-                _buildSubscriptionButton(),
-              ],
-            )
-          : AppBar(
-              elevation: 0,
-              backgroundColor: Colors.transparent,
-              flexibleSpace: Container(
-                decoration: AppTheme.gradientAppBar,
-              ),
-              title: Text(
-                _getTitle(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18,
+              titleSpacing: 20,
+              title: Semantics(
+                label: 'Terator',
+                image: true,
+                child: Image.asset(
+                  'assets/img/terator_logo.png',
+                  height: 32,
+                  fit: BoxFit.contain,
                 ),
               ),
-              centerTitle: true,
-              actions: [
-                // ─── Subscription Button ───
-                _buildSubscriptionButton(),
-              ],
+              actions: [_buildSubscriptionAction()],
+            )
+          : AppTheme.modernAppBar(
+              title: _titles[_selectedIndex],
+              actions: [_buildSubscriptionAction()],
             ),
       body: _widgetOptions.elementAt(_selectedIndex),
-      bottomNavigationBar: Container(
-        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(kRadiusXl),
-          boxShadow: kShadowLg,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: kBorder)),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(kRadiusXl),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _buildNavItem(
-                  index: 0,
-                  icon: Icons.dashboard_rounded,
-                  label: 'Beranda',
-                ),
-                _buildNavItem(
-                  index: 1,
-                  icon: Icons.folder_rounded,
-                  label: 'File Saya',
-                ),
-                _buildNavItem(
-                  index: 2,
-                  icon: Icons.person_rounded,
-                  label: 'Akun',
-                ),
-                _buildNavItem(
-                  index: 3,
-                  icon: Icons.settings_rounded,
-                  label: 'Pengaturan',
-                ),
-              ],
+        child: NavigationBar(
+          selectedIndex: _selectedIndex,
+          onDestinationSelected: _onItemTapped,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(LucideIcons.house),
+              label: 'Beranda',
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ─── Subscription AppBar Button ───
-  Widget _buildSubscriptionButton() {
-    return BlocBuilder<SubscriptionCubit, SubscriptionState>(
-      builder: (context, state) {
-        return Container(
-          width: 36,
-          height: 36,
-          margin: const EdgeInsets.only(right: 14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFD97706), Color(0xFFFBBF24)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+            NavigationDestination(
+              icon: Icon(LucideIcons.folder),
+              selectedIcon: Icon(LucideIcons.folderOpen),
+              label: 'File Saya',
             ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFD97706).withValues(alpha: 0.25),
-                blurRadius: 3,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            fit: StackFit.expand,
-            children: [
-              // Not an IconButton: its 48px minimum size would overflow the
-              // 36px circle and push the icon off-center.
-              Material(
-                type: MaterialType.transparency,
-                shape: const CircleBorder(),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () {
-                    if (state.isPremium) {
-                      CustomSnackbar.show(context,
-                          message:
-                              "🎉 Selamat! Kamu memiliki akses penuh ke fitur premium!",
-                          type: SnackbarType.success);
-                    } else {
-                      PremiumGate.show(context);
-                    }
-                  },
-                  child: Center(
-                    child: Icon(
-                      LucideIcons.crown,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
-                ),
-              ),
-              // Premium: dot on the top-right edge.
-              if (state.isPremium)
-                const Positioned(
-                  top: 0,
-                  right: 0,
-                  child: SizedBox(
-                    width: 8,
-                    height: 8,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildNavItem({
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
-    final isSelected = _selectedIndex == index;
-    return GestureDetector(
-      onTap: () => _onItemTapped(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 16 : 12,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color:
-              isSelected ? kPrimary.withValues(alpha: 0.1) : Colors.transparent,
-          borderRadius: BorderRadius.circular(kRadiusFull),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 22,
-              color: isSelected ? kPrimary : kTextMuted,
+            NavigationDestination(
+              icon: Icon(LucideIcons.idCard),
+              label: 'Akun Surat',
             ),
-            if (isSelected) ...[
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: kPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
-                ),
-              ),
-            ],
+            NavigationDestination(
+              icon: Icon(LucideIcons.settings),
+              label: 'Pengaturan',
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildSubscriptionAction() {
+    return BlocBuilder<SubscriptionCubit, SubscriptionState>(
+      builder: (context, state) {
+        final isPremium = state.isPremium;
+        void onTap() {
+          if (isPremium) {
+            CustomSnackbar.show(context,
+                message:
+                    'Akun Premium aktif. Semua template dan kop surat bisa dipakai.',
+                type: SnackbarType.success);
+          } else {
+            PremiumGate.show(context);
+          }
+        }
+
+        final Widget visual = isPremium
+            ? const PremiumBadge()
+            : Container(
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: kPremiumSoft,
+                  borderRadius: BorderRadius.circular(kRadiusSm),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.crown, size: 16, color: kPremiumText),
+                    SizedBox(width: 6),
+                    Text(
+                      'Premium',
+                      style: TextStyle(
+                        color: kPremiumText,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+
+        // The chip is drawn small, but the tappable area keeps the 48dp
+        // minimum height of the app bar action slot.
+        return Semantics(
+          button: true,
+          label: isPremium ? 'Status Premium' : 'Lihat paket Premium',
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(kRadiusSm),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              child: visual,
+            ),
+          ),
+        );
+      },
     );
   }
 }

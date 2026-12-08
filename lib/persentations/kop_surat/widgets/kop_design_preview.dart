@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:terator/core/styles.dart';
 import 'package:terator/data/kop_surat_designs.dart';
 import 'package:terator/models/kop_surat_model.dart';
 import 'package:terator/repositories/kop_surat_repository.dart';
@@ -61,11 +63,10 @@ class KopDesignPreview extends StatelessWidget {
       width: s,
       height: s,
       decoration: BoxDecoration(
-        color: Colors.grey.shade200,
+        color: kSurfaceVariant,
         borderRadius: BorderRadius.circular(6 * scale),
       ),
-      child: Icon(Icons.image_outlined,
-          color: Colors.grey.shade400, size: s * 0.5),
+      child: Icon(LucideIcons.image, color: kTextMuted, size: s * 0.5),
     );
   }
 

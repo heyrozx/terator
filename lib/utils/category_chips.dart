@@ -18,23 +18,19 @@ class CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 52,
+      height: 56,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         children: [
           _chip(
             label: 'Semua',
-            icon: Icons.apps_rounded,
-            color: kPrimary,
             selected: selectedIndex == null,
             onTap: () => onSelected(null),
           ),
           for (final cat in letterCategories)
             _chip(
               label: cat['label'],
-              icon: cat['icon'],
-              color: (cat['gradient'] as List<Color>).first,
               selected: selectedIndex == cat['index'],
               onTap: () => onSelected(cat['index']),
             ),
@@ -45,37 +41,37 @@ class CategoryChips extends StatelessWidget {
 
   Widget _chip({
     required String label,
-    required IconData icon,
-    required Color color,
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(kRadiusSm),
+      side: BorderSide(color: selected ? kInk : kBorder),
+    );
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: selected ? color : kCardWhite,
-            borderRadius: BorderRadius.circular(kRadiusFull),
-            border: Border.all(color: selected ? color : Colors.grey.shade200),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: selected ? Colors.white : color),
-              const SizedBox(width: 6),
-              Text(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? kInk : kCardWhite,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : kTextPrimary,
+                  color: selected ? Colors.white : kInk,
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

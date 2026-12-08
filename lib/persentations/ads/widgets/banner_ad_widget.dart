@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:terator/core/styles.dart';
 import 'package:terator/persentations/subscription/cubit/subscription_cubit.dart';
 
 enum StatusAd { initial, loaded }
@@ -95,7 +96,7 @@ class _BannerAdWidgetUIState extends State<BannerAdWidgetUI> {
             width: myBanner!.size.width.toDouble(),
             height: myBanner!.size.height.toDouble(),
             child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(kRadiusSm),
                 child: AdWidget(ad: myBanner!)),
           )
         : const SizedBox();
