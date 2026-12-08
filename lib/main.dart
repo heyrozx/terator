@@ -19,7 +19,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
+    statusBarIconBrightness: Brightness.dark,
   ));
   if (!kIsWeb) MobileAds.instance.initialize();
   await initializeDateFormatting('id_ID', null);
@@ -49,73 +49,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'Terator',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: kPrimary,
-            primary: kPrimary,
-            secondary: kViolet,
-            surface: kSurface,
-            error: kError,
-          ),
-          scaffoldBackgroundColor: kSurface,
-          textTheme: GoogleFonts.poppinsTextTheme(
-            Theme.of(context).textTheme,
-          ),
-          appBarTheme: AppBarTheme(
-            elevation: 0,
-            centerTitle: true,
-            backgroundColor: Colors.transparent,
-            foregroundColor: Colors.white,
-            titleTextStyle: GoogleFonts.poppins(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 18,
-            ),
-          ),
-          floatingActionButtonTheme: const FloatingActionButtonThemeData(
-            backgroundColor: kPrimary,
-            foregroundColor: Colors.white,
-            elevation: 4,
-          ),
-          cardTheme: CardThemeData(
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(kRadiusLg),
-            ),
-            color: kCardWhite,
-          ),
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: kSurfaceVariant,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(kRadiusMd),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          ),
-          elevatedButtonTheme: ElevatedButtonThemeData(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: kPrimary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(kRadiusMd),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-              textStyle: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
-            ),
-          ),
-          dividerTheme: DividerThemeData(
-            color: Colors.grey.shade100,
-            thickness: 1,
-            space: 0,
-          ),
-        ),
+        theme: _buildTheme(),
         debugShowCheckedModeBanner: false,
         // App hanya mendukung Bahasa Indonesia: kunci locale agar teks bawaan
         // Material (dialog, tooltip, dll.) tidak tampil dalam bahasa perangkat.
@@ -135,4 +69,200 @@ class MyApp extends StatelessWidget {
       ),
     );
   }
+}
+
+ThemeData _buildTheme() {
+  final base = ThemeData(useMaterial3: true);
+  final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+    bodyColor: kInk,
+    displayColor: kInk,
+  );
+  return base.copyWith(
+    colorScheme: const ColorScheme.light(
+      primary: kPrimary,
+      onPrimary: Colors.white,
+      primaryContainer: kPrimarySoft,
+      onPrimaryContainer: kPrimaryDark,
+      secondary: kPrimaryDark,
+      onSecondary: Colors.white,
+      surface: kCardWhite,
+      onSurface: kInk,
+      onSurfaceVariant: kTextSecondary,
+      surfaceContainerHighest: kSurfaceVariant,
+      outline: kBorder,
+      outlineVariant: kBorder,
+      error: kError,
+      onError: Colors.white,
+    ),
+    scaffoldBackgroundColor: kSurface,
+    textTheme: textTheme,
+    appBarTheme: AppBarTheme(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: false,
+      backgroundColor: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: kInk,
+      titleTextStyle: GoogleFonts.plusJakartaSans(
+        color: kInk,
+        fontWeight: FontWeight.w700,
+        fontSize: 18,
+      ),
+      shape: const Border(bottom: BorderSide(color: kBorder)),
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusLg),
+        side: const BorderSide(color: kBorder),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: kCardWhite,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderSide: const BorderSide(color: kBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderSide: const BorderSide(color: kBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: kPrimary,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusMd),
+        ),
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: kPrimary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        minimumSize: const Size(48, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusMd),
+        ),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: kInk,
+        minimumSize: const Size(48, 48),
+        side: const BorderSide(color: kBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kRadiusMd),
+        ),
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w600, fontSize: 15),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: kPrimary,
+        minimumSize: const Size(48, 48),
+        textStyle: GoogleFonts.plusJakartaSans(
+            fontWeight: FontWeight.w600, fontSize: 14),
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: kPrimary,
+      foregroundColor: Colors.white,
+      elevation: 2,
+      highlightElevation: 4,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: kPrimarySoft,
+      elevation: 0,
+      height: 68,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => GoogleFonts.plusJakartaSans(
+          fontSize: 12,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w700
+              : FontWeight.w500,
+          color: states.contains(WidgetState.selected) ? kInk : kTextMuted,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: 22,
+          color: states.contains(WidgetState.selected)
+              ? kPrimaryDark
+              : kTextMuted,
+        ),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: kCardWhite,
+      selectedColor: kInk,
+      side: const BorderSide(color: kBorder),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusFull),
+      ),
+      labelStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 13, fontWeight: FontWeight.w600, color: kInk),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? Colors.white : kTextMuted),
+      trackColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? kPrimary : kSurfaceVariant),
+      trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
+          states.contains(WidgetState.selected) ? kPrimary : kBorder),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusLg),
+      ),
+      titleTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 18, fontWeight: FontWeight.w700, color: kInk),
+      contentTextStyle: GoogleFonts.plusJakartaSans(
+          fontSize: 14, color: kTextSecondary, height: 1.45),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: kTextSecondary,
+      minVerticalPadding: 12,
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: kPrimary,
+      linearTrackColor: kSurfaceVariant,
+    ),
+    dividerTheme: const DividerThemeData(
+      color: kBorder,
+      thickness: 1,
+      space: 0,
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: kPrimary,
+      selectionColor: kPrimary.withValues(alpha: 0.2),
+      selectionHandleColor: kPrimary,
+    ),
+  );
 }

@@ -1,69 +1,39 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
-// ═══════════════════════════════════════════════════
-// Legacy Bootstrap Colors (kept for compatibility)
-// ═══════════════════════════════════════════════════
-const Color bPrimary = Color(0xFF0D6EFD);
-const Color bDanger = Color(0xFFDC3545);
-const Color bSuccess = Color(0xFF198754);
-const Color bWarning = Color(0xFFFFC107);
-const Color bSecondary = Color(0xFF6C757D);
-const Color bInfo = Color(0xFF0DCAF0);
-const Color bDark = Color(0xFF343A40);
+// Design tokens. Rationale and usage rules: docs/DESIGN.md.
 
-// Legacy App Colors (kept for compatibility)
-const Color appLight = Color(0xFFF9FAFE);
-const Color appBlue = Color(0xFF156abb);
-const Color appBlueLight = Color(0xFF71b5f6);
-const Color appSecondary = Color(0xFFf16752);
-const Color appSecondaryLight = Color(0xFFf9aa4c);
-const Color appPurple = Color(0xFFAD7FFB);
-const Color appRed = Color(0xFFF594B7);
-const Color appLightPurple = Color(0xFFCCD0F6);
-const Color appDark = Color(0xFF0a0f0d);
+// Brand: blue ink, taken from the left stroke of the Terator logo.
+const Color kPrimary = Color(0xFF2F45D8);
+const Color kPrimaryDark = Color(0xFF2233A8);
+const Color kPrimarySoft = Color(0xFFECEFFD);
 
-// ═══════════════════════════════════════════════════
-// New Modern Design System
-// ═══════════════════════════════════════════════════
-
-// Primary Palette — Indigo → Violet
-const Color kPrimary = Color(0xFF4F46E5);
-const Color kPrimaryLight = Color(0xFF818CF8);
-const Color kPrimaryDark = Color(0xFF3730A3);
-const Color kViolet = Color(0xFF7C3AED);
-const Color kVioletLight = Color(0xFFA78BFA);
-
-// Neutral / Surface
-const Color kSurface = Color(0xFFF8FAFC);
-const Color kSurfaceVariant = Color(0xFFF1F5F9);
+// Neutrals, tinted toward the brand hue.
+const Color kInk = Color(0xFF161A2B);
+const Color kTextPrimary = kInk;
+const Color kTextSecondary = Color(0xFF4D5368);
+const Color kTextMuted = Color(0xFF6B7085);
+const Color kBorder = Color(0xFFE2E4EB);
+const Color kSurface = Color(0xFFF4F5F7);
+const Color kSurfaceVariant = Color(0xFFECEEF2);
 const Color kCardWhite = Color(0xFFFFFFFF);
-const Color kBgLavender = Color(0xFFEEF2FF);
 
-// Text
-const Color kTextPrimary = Color(0xFF1E293B);
-const Color kTextSecondary = Color(0xFF64748B);
-const Color kTextMuted = Color(0xFF94A3B8);
+// Premium accent. Text on kPremium is kInk; on kPremiumSoft it is kPremiumText.
+const Color kPremium = Color(0xFFF2B200);
+const Color kPremiumSoft = Color(0xFFFFF5D6);
+const Color kPremiumText = Color(0xFF7A5200);
 
-// Semantic
-const Color kSuccess = Color(0xFF10B981);
-const Color kError = Color(0xFFEF4444);
-const Color kWarning = Color(0xFFF59E0B);
-const Color kInfoBlue = Color(0xFF3B82F6);
+// Status.
+const Color kSuccess = Color(0xFF12805C);
+const Color kSuccessSoft = Color(0xFFE3F4EC);
+const Color kError = Color(0xFFC8322B);
+const Color kErrorSoft = Color(0xFFFCE9E8);
+const Color kWarning = Color(0xFF9A5B00);
 
-// Category Gradients
-const List<Color> kGradientPrimary = [Color(0xFF4F46E5), Color(0xFF7C3AED)];
-const List<Color> kGradientSekolah = [Color(0xFF3B82F6), Color(0xFF06B6D4)];
-const List<Color> kGradientPekerjaan = [Color(0xFFF59E0B), Color(0xFFF97316)];
-const List<Color> kGradientDesa = [Color(0xFF10B981), Color(0xFF34D399)];
-const List<Color> kGradientBisnis = [Color(0xFF8B5CF6), Color(0xFFA78BFA)];
-const List<Color> kGradientUmum = [Color(0xFFEC4899), Color(0xFFF472B6)];
-const List<Color> kGradientKeuangan = [Color(0xFF14B8A6), Color(0xFF5EEAD4)];
-const List<Color> kGradientPribadi = [Color(0xFF6366F1), Color(0xFF818CF8)];
-const List<Color> kGradientKesehatan = [Color(0xFFEF4444), Color(0xFFF87171)];
-
-// Design Tokens
+// Radii vary by role: paper sheets are almost square, cards are softer.
+const double kRadiusPaper = 6.0;
 const double kRadiusSm = 8.0;
 const double kRadiusMd = 12.0;
 const double kRadiusLg = 16.0;
@@ -73,81 +43,38 @@ const double kRadiusFull = 50.0;
 const EdgeInsets kPaddingPage = EdgeInsets.symmetric(horizontal: 20);
 const EdgeInsets kPaddingCard = EdgeInsets.all(16);
 
-// Box Shadows
-List<BoxShadow> kShadowSm = [
-  BoxShadow(
-    color: Colors.black.withValues(alpha: 0.04),
-    blurRadius: 8,
-    offset: const Offset(0, 2),
-  ),
+// Only paper sheets and floating bars cast a shadow; cards use a border.
+const List<BoxShadow> kShadowPaper = [
+  BoxShadow(color: Color(0x14161A2B), blurRadius: 10, offset: Offset(0, 3)),
+  BoxShadow(color: Color(0x0A161A2B), blurRadius: 1, offset: Offset(0, 1)),
 ];
 
-List<BoxShadow> kShadowMd = [
-  BoxShadow(
-    color: Colors.black.withValues(alpha: 0.06),
-    blurRadius: 16,
-    offset: const Offset(0, 4),
-  ),
+const List<BoxShadow> kShadowFloating = [
+  BoxShadow(color: Color(0x1F161A2B), blurRadius: 24, offset: Offset(0, 8)),
 ];
 
-List<BoxShadow> kShadowLg = [
-  BoxShadow(
-    color: Colors.black.withValues(alpha: 0.08),
-    blurRadius: 24,
-    offset: const Offset(0, 8),
-  ),
-];
-
-List<BoxShadow> kShadowPrimary = [
-  BoxShadow(
-    color: kPrimary.withValues(alpha: 0.3),
-    blurRadius: 16,
-    offset: const Offset(0, 6),
-  ),
-];
-
-// ═══════════════════════════════════════════════════
-// Reusable Widgets / Theme Helpers
-// ═══════════════════════════════════════════════════
+// Text styles (font family comes from the app theme).
+const TextStyle kTitleLarge = TextStyle(
+    fontSize: 26, fontWeight: FontWeight.w700, color: kInk, height: 1.2);
+const TextStyle kTitle = TextStyle(
+    fontSize: 20, fontWeight: FontWeight.w700, color: kInk, height: 1.25);
+const TextStyle kSectionTitle = TextStyle(
+    fontSize: 16, fontWeight: FontWeight.w700, color: kInk, height: 1.3);
+const TextStyle kBody =
+    TextStyle(fontSize: 14, color: kTextSecondary, height: 1.45);
+const TextStyle kLabel = TextStyle(
+    fontSize: 13, fontWeight: FontWeight.w600, color: kInk, height: 1.3);
+const TextStyle kCaption = TextStyle(
+    fontSize: 12, fontWeight: FontWeight.w500, color: kTextMuted, height: 1.35);
 
 class AppTheme {
-  // Gradient AppBar Decoration
-  static BoxDecoration get gradientAppBar => const BoxDecoration(
-        gradient: LinearGradient(
-          colors: kGradientPrimary,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      );
-
-  // Modern card decoration
   static BoxDecoration cardDecoration({double radius = kRadiusLg}) =>
       BoxDecoration(
         color: kCardWhite,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: kShadowSm,
+        border: Border.all(color: kBorder),
       );
 
-  // Gradient card decoration
-  static BoxDecoration gradientCard(List<Color> colors,
-          {double radius = kRadiusLg}) =>
-      BoxDecoration(
-        gradient: LinearGradient(
-          colors: colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: colors[0].withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      );
-
-  // Modern input decoration
   static InputDecoration inputDecoration({
     required String label,
     String? hint,
@@ -158,19 +85,21 @@ class AppTheme {
         labelText: isRequired ? '$label *' : label,
         hintText: hint,
         labelStyle: const TextStyle(color: kTextSecondary, fontSize: 14),
+        floatingLabelStyle: const TextStyle(
+            color: kPrimary, fontSize: 14, fontWeight: FontWeight.w600),
         hintStyle: const TextStyle(color: kTextMuted, fontSize: 14),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: kPrimary, size: 20)
+            ? Icon(prefixIcon, color: kTextMuted, size: 20)
             : null,
         filled: true,
-        fillColor: kSurfaceVariant,
+        fillColor: kCardWhite,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: BorderSide.none,
+          borderSide: const BorderSide(color: kBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: BorderSide(color: Colors.grey.shade200),
+          borderSide: const BorderSide(color: kBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
@@ -188,87 +117,112 @@ class AppTheme {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       );
 
-  // Gradient button
-  static Widget gradientButton({
+  /// The one primary action of a screen. [onTap] null renders it disabled.
+  static Widget primaryButton({
     required String label,
-    required VoidCallback onTap,
-    List<Color>? colors,
-    double? width,
-    EdgeInsets? padding,
+    required VoidCallback? onTap,
     IconData? icon,
+    double? width = double.infinity,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        padding: padding ?? const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: colors ?? kGradientPrimary,
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          boxShadow: kShadowPrimary,
+    return SizedBox(
+      width: width,
+      height: 52,
+      child: FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: kPrimary,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: kSurfaceVariant,
+          disabledForegroundColor: kTextMuted,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(kRadiusMd)),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, color: Colors.white, size: 20),
+              Icon(icon, size: 20),
               const SizedBox(width: 8),
             ],
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
-            ),
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
           ],
         ),
       ),
     );
   }
 
-  // Modern AppBar
-  static PreferredSizeWidget modernAppBar({
-    required String title,
-    List<Widget>? actions,
-    bool centerTitle = true,
-    bool showBack = false,
-    BuildContext? context,
+  /// Secondary action next to or below a [primaryButton].
+  static Widget secondaryButton({
+    required String label,
+    required VoidCallback? onTap,
+    IconData? icon,
+    double? width = double.infinity,
+    Color color = kInk,
   }) {
-    return AppBar(
-      elevation: 0,
-      centerTitle: centerTitle,
-      backgroundColor: Colors.transparent,
-      flexibleSpace: Container(
-        decoration: gradientAppBar,
-      ),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-          fontSize: 18,
+    return SizedBox(
+      width: width,
+      height: 52,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: color,
+          side: const BorderSide(color: kBorder),
+          backgroundColor: kCardWhite,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(kRadiusMd)),
+          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20),
+              const SizedBox(width: 8),
+            ],
+            Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+          ],
         ),
       ),
-      leading: showBack && context != null
-          ? IconButton(
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white, size: 20),
-            )
-          : null,
-      iconTheme: const IconThemeData(color: Colors.white),
-      actions: actions,
     );
   }
 
-  // Modern Bottom Sheet
+  /// White app bar with a left-aligned ink title and a hairline bottom border.
+  static PreferredSizeWidget modernAppBar({
+    required String title,
+    List<Widget>? actions,
+    bool centerTitle = false,
+    bool showBack = false,
+    BuildContext? context,
+    PreferredSizeWidget? bottom,
+  }) {
+    return AppBar(
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      centerTitle: centerTitle,
+      backgroundColor: kCardWhite,
+      surfaceTintColor: Colors.transparent,
+      foregroundColor: kInk,
+      titleSpacing: showBack ? 0 : 20,
+      title: Text(
+        title,
+        style: const TextStyle(
+            color: kInk, fontWeight: FontWeight.w700, fontSize: 18),
+      ),
+      leading: showBack && context != null
+          ? IconButton(
+              tooltip: 'Kembali',
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(LucideIcons.arrowLeft, color: kInk, size: 22),
+            )
+          : null,
+      iconTheme: const IconThemeData(color: kInk),
+      actions: actions,
+      shape: const Border(bottom: BorderSide(color: kBorder)),
+      bottom: bottom,
+    );
+  }
+
   static Future<void> showModernBottomSheet({
     required BuildContext context,
     required Widget child,
@@ -282,29 +236,31 @@ class AppTheme {
           padding:
               EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
           child: Container(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: kCardWhite,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(24),
-                topRight: Radius.circular(24),
+                topLeft: Radius.circular(kRadiusXl),
+                topRight: Radius.circular(kRadiusXl),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Handle bar
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 20),
+                    decoration: BoxDecoration(
+                      color: kBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
-                ),
-                child,
-              ],
+                  child,
+                ],
+              ),
             ),
           ),
         );
@@ -330,69 +286,219 @@ class AppTheme {
     );
   }
 
-  // Avatar with initial
-  static Widget avatarInitial(String name,
-      {double size = 44, List<Color>? gradient}) {
-    String initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
+  static Widget avatarInitial(String name, {double size = 44}) {
+    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: gradient ?? kGradientPrimary,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(size / 2),
+      decoration: const BoxDecoration(
+        color: kPrimarySoft,
+        shape: BoxShape.circle,
       ),
-      child: Center(
-        child: Text(
-          initial,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: size * 0.4,
-          ),
+      alignment: Alignment.center,
+      child: Text(
+        initial,
+        style: TextStyle(
+          color: kPrimaryDark,
+          fontWeight: FontWeight.w700,
+          fontSize: size * 0.4,
         ),
       ),
     );
   }
 
-  // Section header
+  /// Heading for a group of form fields or settings.
   static Widget sectionHeader({
-    required IconData icon,
     required String title,
-    required String subtitle,
-    List<Color>? gradient,
+    String? subtitle,
+    EdgeInsetsGeometry padding = const EdgeInsets.only(bottom: 12),
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: gradient ?? kGradientPrimary,
-              ),
-              borderRadius: BorderRadius.circular(kRadiusSm),
+          Text(title, style: kSectionTitle),
+          if (subtitle != null) ...[
+            const SizedBox(height: 2),
+            Text(subtitle, style: kCaption),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Solid "Premium" label for premium templates and features.
+class PremiumBadge extends StatelessWidget {
+  final bool compact;
+  const PremiumBadge({super.key, this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: compact ? 6 : 8, vertical: compact ? 2 : 3),
+      decoration: BoxDecoration(
+        color: kPremium,
+        borderRadius: BorderRadius.circular(kRadiusSm - 2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.crown, size: compact ? 10 : 12, color: kInk),
+          const SizedBox(width: 4),
+          Text(
+            'Premium',
+            style: TextStyle(
+              color: kInk,
+              fontSize: compact ? 10 : 11,
+              fontWeight: FontWeight.w700,
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                      color: kTextPrimary)),
-              Text(subtitle,
-                  style: const TextStyle(fontSize: 12, color: kTextSecondary)),
-            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A miniature letter sheet: the visual stand-in for a template or a saved
+/// letter. [lines] varies the "body text" so neighbouring sheets differ.
+class PaperThumbnail extends StatelessWidget {
+  final double width;
+  final int seed;
+  final bool withKop;
+  const PaperThumbnail({
+    super.key,
+    this.width = 56,
+    this.seed = 0,
+    this.withKop = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final height = width * 1.38;
+    final unit = width / 56;
+    const lengths = [1.0, 0.92, 0.97, 0.6, 1.0, 0.85, 0.95, 0.5];
+    Widget line(double f, {double h = 2.2, Color c = const Color(0xFFCDD1DB)}) =>
+        FractionallySizedBox(
+          widthFactor: f,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            height: h * unit,
+            margin: EdgeInsets.only(bottom: 3 * unit),
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(1),
+            ),
+          ),
+        );
+    return Container(
+      width: width,
+      height: height,
+      padding: EdgeInsets.fromLTRB(7 * unit, 8 * unit, 7 * unit, 6 * unit),
+      decoration: BoxDecoration(
+        color: kCardWhite,
+        borderRadius: BorderRadius.circular(kRadiusPaper * unit.clamp(0.6, 1)),
+        border: Border.all(color: kBorder, width: 0.8),
+        boxShadow: kShadowPaper,
+      ),
+      child: ClipRect(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (withKop) ...[
+              Center(child: line(0.7, h: 3, c: kInk.withValues(alpha: 0.55))),
+              Container(
+                  height: 1 * unit,
+                  color: kInk.withValues(alpha: 0.55),
+                  margin: EdgeInsets.only(bottom: 4 * unit)),
+            ] else
+              Center(child: line(0.55, h: 3, c: kInk.withValues(alpha: 0.55))),
+            SizedBox(height: 2 * unit),
+            for (var i = 0; i < 6; i++)
+              line(lengths[(i + seed) % lengths.length]),
+            const Spacer(),
+            Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: width * 0.3,
+                child: line(1, c: kPrimary.withValues(alpha: 0.55)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Empty or error state for a list: icon, title, one sentence, one action.
+class EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Color iconColor;
+
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.iconColor = kPrimary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: iconColor == kError ? kErrorSoft : kPrimarySoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: iconColor, size: 28),
+          ),
+          const SizedBox(height: 16),
+          Text(title, style: kSectionTitle, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(message, style: kBody, textAlign: TextAlign.center),
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: 20),
+            AppTheme.primaryButton(
+                label: actionLabel!, onTap: onAction, width: null),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Grey placeholder block for skeleton loading states.
+class SkeletonBox extends StatelessWidget {
+  final double? width;
+  final double height;
+  final double radius;
+  const SkeletonBox(
+      {super.key, this.width, required this.height, this.radius = kRadiusSm});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: kSurfaceVariant,
+        borderRadius: BorderRadius.circular(radius),
       ),
     );
   }
