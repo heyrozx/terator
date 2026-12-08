@@ -102,23 +102,15 @@ class PremiumGate {
 class PremiumBenefitList extends StatelessWidget {
   const PremiumBenefitList({super.key});
 
-  static const List<(String, String)> _benefits = [
-    (
-      'Template surat Premium',
-      'Semua template bertanda Premium bisa dipakai.',
-    ),
-    (
-      'Kop surat di surat',
-      'Pasang kop instansi Anda di surat yang dibuat.',
-    ),
-    (
+  /// Title and description pairs.
+  static const List<List<String>> _benefits = [
+    ['Template surat Premium', 'Semua template bertanda Premium bisa dipakai.'],
+    ['Kop surat di surat', 'Pasang kop instansi Anda di surat yang dibuat.'],
+    [
       'Lebih dari 4 Akun Surat',
       'Simpan data lebih banyak orang untuk dibuatkan surat.',
-    ),
-    (
-      'Tanpa iklan',
-      'Banner iklan tidak tampil lagi di aplikasi.',
-    ),
+    ],
+    ['Tanpa iklan', 'Banner iklan tidak tampil lagi di aplikasi.'],
   ];
 
   @override
@@ -126,7 +118,7 @@ class PremiumBenefitList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final (title, desc) in _benefits)
+        for (final benefit in _benefits)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(
@@ -141,9 +133,9 @@ class PremiumBenefitList extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: kLabel),
+                      Text(benefit[0], style: kLabel),
                       const SizedBox(height: 2),
-                      Text(desc, style: kBody.copyWith(fontSize: 13)),
+                      Text(benefit[1], style: kBody.copyWith(fontSize: 13)),
                     ],
                   ),
                 ),
