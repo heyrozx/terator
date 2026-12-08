@@ -8,6 +8,7 @@ import 'package:flutter_file_saver/flutter_file_saver.dart';
 import 'package:flutter_native_html_to_pdf/flutter_native_html_to_pdf.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:terator/core/generator.dart';
@@ -16,6 +17,7 @@ import 'package:terator/core/styles.dart';
 import 'package:terator/data/letter_data.dart';
 import 'package:terator/models/letter_model.dart';
 import 'package:terator/persentations/ads/widgets/banner_ad_widget.dart';
+import 'package:terator/persentations/navbar.dart';
 import 'package:terator/persentations/my_files/cubits/file_cubit/file_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:terator/persentations/my_files/screens/letter_preview_screen.dart';
@@ -67,7 +69,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
       Navigator.pop(context);
       CustomSnackbar.show(context,
           type: SnackbarType.warning,
-          message: "Export PDF tidak tersedia di web");
+          message: "Ekspor PDF tidak tersedia di web");
       return;
     }
     LoadingOverlay.show(context);
@@ -87,7 +89,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
     Navigator.pop(context);
 
     CustomSnackbar.show(context,
-        type: SnackbarType.success, message: "Surat kamu berhasil di download");
+        type: SnackbarType.success, message: "PDF tersimpan");
   }
 
   Future<void> shareFile(String htmlData, String name) async {
@@ -95,7 +97,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
       Navigator.pop(context);
       CustomSnackbar.show(context,
           type: SnackbarType.warning,
-          message: "Export PDF tidak tersedia di web");
+          message: "Ekspor PDF tidak tersedia di web");
       return;
     }
     LoadingOverlay.show(context);
@@ -148,17 +150,21 @@ class _MyFileScreenState extends State<MyFileScreen> {
     LoadingOverlay.hide();
 
     CustomSnackbar.show(context,
-        type: SnackbarType.success, message: "Surat berhasil dihapus");
+        type: SnackbarType.success, message: "Surat dihapus");
   }
 
-  DateFormat format = DateFormat("yyyy-MM-dd hh:mm:ss");
-  String diffHumanDate(String date) {
-    String dateDiffHuman =
-        DateFormat("d MMMM yyyy hh:mm:ss", "id_ID").format(format.parse(date));
-    return dateDiffHuman;
-  }
+  final DateFormat _storedFormat = DateFormat("yyyy-MM-dd hh:mm:ss");
+  final DateFormat _shownFormat = DateFormat("d MMM yyyy", "id_ID");
 
-  StatusAd statusAd = StatusAd.initial;
+  String _formatDate(String? date) {
+    if (date == null || date.isEmpty) return '';
+    try {
+      return _shownFormat.format(_storedFormat.parse(date));
+    } catch (_) {
+      // An unparseable timestamp should not break the whole list.
+      return '';
+    }
+  }
 
   @override
   void initState() {
@@ -175,12 +181,14 @@ class _MyFileScreenState extends State<MyFileScreen> {
     super.dispose();
   }
 
+  void _openLetterTemplates() => Navbar.switchTab(context, 0);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kSurface,
       body: RefreshIndicator(
-        backgroundColor: Colors.white,
+        backgroundColor: kCardWhite,
         color: kPrimary,
         displacement: 20,
         onRefresh: () => _refresh(),
@@ -191,7 +199,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
           slivers: [
             SliverToBoxAdapter(
               child: SearchField(
-                hint: 'Cari nama file atau jenis surat...',
+                hint: 'Cari nama file atau jenis surat',
                 onSearch: (q) {
                   setState(() => _query = q);
                   _applyFilter();
@@ -212,172 +220,63 @@ class _MyFileScreenState extends State<MyFileScreen> {
             SliverToBoxAdapter(
               child: BlocBuilder<FileCubit, FileState>(
                 builder: (context, state) {
-                  if (state.status == FileStatusCubit.success) {
-                    if (state.letters!.isEmpty) {
-                      return SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.5,
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  color: kViolet.withValues(alpha: 0.08),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  _isFiltering
-                                      ? Icons.search_off_rounded
-                                      : Icons.folder_open_rounded,
-                                  size: 56,
-                                  color: kViolet,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              Text(
-                                _isFiltering
-                                    ? 'Surat Tidak Ditemukan'
-                                    : 'Belum Ada File',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 18,
-                                  color: kTextPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _isFiltering
-                                    ? 'Coba kata kunci atau kategori lain'
-                                    : 'Generate surat pertamamu\ndi menu Beranda!',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: kTextSecondary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                    return ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(top: 12),
-                      itemCount: state.hasReachMax
-                          ? state.letters!.length
-                          : state.letters!.length + 1,
-                      itemBuilder: (context, index) {
-                        if (index < state.letters!.length) {
-                          final letter = state.letters![index];
-                          return Container(
-                            margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                            decoration: AppTheme.cardDecoration(),
-                            child: Material(
-                              color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(kRadiusLg),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(kRadiusLg),
-                                onTap: () {
-                                  _showDetailFileModal(letter);
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(10),
-                                        decoration: BoxDecoration(
-                                          color: kError.withValues(alpha: 0.1),
-                                          borderRadius:
-                                              BorderRadius.circular(kRadiusSm),
-                                        ),
-                                        child: const Icon(
-                                          Icons.picture_as_pdf_rounded,
-                                          color: kError,
-                                          size: 22,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              letter.title ?? '',
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 14,
-                                                color: kTextPrimary,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              letter.name ?? '',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: kTextSecondary,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                const Icon(
-                                                  Icons.access_time_rounded,
-                                                  size: 12,
-                                                  color: kTextMuted,
-                                                ),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  diffHumanDate(
-                                                      letter.createdAt ?? ''),
-                                                  style: const TextStyle(
-                                                    fontSize: 11,
-                                                    color: kTextMuted,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.more_vert_rounded,
-                                        color: kTextMuted,
-                                        size: 20,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        } else {
-                          return const Padding(
-                            padding: EdgeInsets.all(15.0),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: kPrimary,
-                              ),
-                            ),
-                          );
-                        }
-                      },
+                  if (state.status == FileStatusCubit.failure) {
+                    return EmptyState(
+                      icon: LucideIcons.circleAlert,
+                      iconColor: kError,
+                      title: 'Surat gagal dimuat',
+                      message:
+                          'Daftar surat tidak bisa dibaca dari penyimpanan. Coba muat ulang.',
+                      actionLabel: 'Muat ulang',
+                      onAction: _refresh,
                     );
-                  } else {
-                    return SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.65,
-                      child: const Center(
-                        child: CircularProgressIndicator(color: kPrimary),
+                  }
+                  if (state.status != FileStatusCubit.success) {
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Column(
+                        children:
+                            List.generate(5, (_) => const _FileRowSkeleton()),
                       ),
                     );
                   }
+                  final letters = state.letters ?? [];
+                  if (letters.isEmpty) {
+                    if (_isFiltering) {
+                      return const EmptyState(
+                        icon: LucideIcons.searchX,
+                        title: 'Surat tidak ditemukan',
+                        message: 'Coba kata kunci atau kategori lain.',
+                      );
+                    }
+                    return EmptyState(
+                      icon: LucideIcons.fileText,
+                      title: 'Belum ada surat',
+                      message:
+                          'Surat yang Anda buat dan simpan akan muncul di sini.',
+                      actionLabel: 'Buat surat',
+                      onAction: _openLetterTemplates,
+                    );
+                  }
+                  return ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    padding: const EdgeInsets.only(top: 12),
+                    itemCount:
+                        state.hasReachMax ? letters.length : letters.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index >= letters.length) {
+                        return const _FileRowSkeleton();
+                      }
+                      final letter = letters[index];
+                      return _FileRow(
+                        letter: letter,
+                        seed: index,
+                        date: _formatDate(letter.createdAt),
+                        onTap: () => _showDetailFileModal(letter),
+                      );
+                    },
+                  );
                 },
               ),
             ),
@@ -402,7 +301,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
       if (kop.isEmpty) {
         CustomSnackbar.show(context,
             type: SnackbarType.warning,
-            message: 'Atur kop surat dulu di Pengaturan → Kop Surat');
+            message: 'Atur kop surat dulu di Pengaturan, menu Kop Surat');
         return false;
       }
     }
@@ -416,37 +315,25 @@ class _MyFileScreenState extends State<MyFileScreen> {
     final enabled = KopSuratRepository.hasKop(letter.html ?? '');
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-      decoration: BoxDecoration(
-        color: kBgLavender,
-        borderRadius: BorderRadius.circular(kRadiusMd),
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
       child: Row(
         children: [
-          const Icon(Icons.article_rounded, color: kPrimary, size: 20),
-          const SizedBox(width: 10),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text('Gunakan kop surat', style: kLabel),
+                SizedBox(height: 2),
                 Text(
-                  'Gunakan Kop Surat',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: kTextPrimary,
-                  ),
-                ),
-                Text(
-                  'Berlaku untuk preview, edit, berbagi & download',
-                  style: TextStyle(fontSize: 11, color: kTextSecondary),
+                  'Berlaku untuk pratinjau, edit, bagikan, dan unduh',
+                  style: kCaption,
                 ),
               ],
             ),
           ),
           Switch(
             value: enabled,
-            activeTrackColor: kPrimary,
             onChanged: (value) async {
               if (await _setKop(letter, value)) setSheetState(() {});
             },
@@ -464,41 +351,38 @@ class _MyFileScreenState extends State<MyFileScreen> {
         children: <Widget>[
           Text(
             letter.title ?? '',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: kTextPrimary,
-            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: kSectionTitle,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
             letter.name ?? '',
-            style: const TextStyle(color: kTextSecondary, fontSize: 13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: kCaption,
           ),
           const SizedBox(height: 16),
           StatefulBuilder(
             builder: (context, setSheetState) =>
                 _buildKopSwitch(letter, setSheetState),
           ),
-          const SizedBox(height: 4),
           _buildActionTile(
-            icon: Icons.visibility_rounded,
-            color: kViolet,
-            title: 'Preview Surat',
+            icon: LucideIcons.eye,
+            title: 'Lihat surat',
             onTap: () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (builder) {
                 return LetterPreviewScreen(
                   htmlContent: letter.html ?? '',
-                  title: letter.title ?? 'Preview',
+                  title: letter.title ?? 'Pratinjau',
                 );
               }));
             },
           ),
           _buildActionTile(
-            icon: Icons.edit_rounded,
-            color: kInfoBlue,
-            title: 'Edit Surat',
+            icon: LucideIcons.squarePen,
+            title: 'Edit isi surat',
             onTap: () {
               Navigator.pop(context);
               Navigator.push(context, MaterialPageRoute(builder: (builder) {
@@ -511,34 +395,32 @@ class _MyFileScreenState extends State<MyFileScreen> {
             },
           ),
           _buildActionTile(
-            icon: Icons.drive_file_rename_outline_rounded,
-            color: kWarning,
-            title: 'Ubah Nama',
+            icon: LucideIcons.pencilLine,
+            title: 'Ubah nama',
             onTap: () {
               Navigator.pop(context);
               _showRenameModal(letter);
             },
           ),
           _buildActionTile(
-            icon: Icons.share_rounded,
-            color: kSuccess,
-            title: 'Berbagi',
+            icon: LucideIcons.share2,
+            title: 'Bagikan PDF',
             onTap: () async {
               shareFile(letter.html ?? '', letter.title ?? '');
             },
           ),
           _buildActionTile(
-            icon: Icons.download_rounded,
-            color: kPrimary,
-            title: 'Download',
+            icon: LucideIcons.download,
+            title: 'Unduh PDF',
             onTap: () async {
               convert(letter.html ?? '', letter.title ?? '');
             },
           ),
+          const Divider(height: 8, color: kBorder),
           _buildActionTile(
-            icon: Icons.delete_rounded,
-            color: kError,
+            icon: LucideIcons.trash2,
             title: 'Hapus',
+            color: kError,
             onTap: () {
               Navigator.pop(context);
               _showDeleteDialog(letter);
@@ -551,43 +433,26 @@ class _MyFileScreenState extends State<MyFileScreen> {
 
   Widget _buildActionTile({
     required IconData icon,
-    required Color color,
     required String title,
     required VoidCallback onTap,
+    Color color = kInk,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      minTileHeight: 52,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusMd),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(width: 14),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 15,
-                  color: kTextPrimary,
-                ),
-              ),
-              const Spacer(),
-              const Icon(Icons.arrow_forward_ios_rounded,
-                  color: kTextMuted, size: 14),
-            ],
-          ),
+      ),
+      leading: Icon(icon, color: color == kInk ? kTextSecondary : color),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: color,
         ),
       ),
+      onTap: onTap,
     );
   }
 
@@ -597,7 +462,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
     LoadingOverlay.hide();
     _refresh();
     CustomSnackbar.show(context,
-        type: SnackbarType.success, message: "Nama surat berhasil diubah");
+        type: SnackbarType.success, message: "Nama surat diubah");
   }
 
   Future<void> _showRenameModal(LetterModel letter) async {
@@ -607,18 +472,13 @@ class _MyFileScreenState extends State<MyFileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const Text(
-            'Ubah Nama Surat',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: kTextPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
+          const Text('Ubah nama surat', style: kSectionTitle),
+          const SizedBox(height: 2),
           Text(
             letter.name ?? '',
-            style: const TextStyle(color: kTextSecondary, fontSize: 13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: kCaption,
           ),
           const SizedBox(height: 20),
           TextFormField(
@@ -626,22 +486,18 @@ class _MyFileScreenState extends State<MyFileScreen> {
             autofocus: true,
             textInputAction: TextInputAction.done,
             decoration: AppTheme.inputDecoration(
-              label: 'Nama File',
-              hint: 'Contoh: Surat Izin Sakit - Budi',
-              prefixIcon: Icons.insert_drive_file_outlined,
+              label: 'Nama file',
+              hint: 'Contoh: Surat izin sakit Budi',
             ),
           ),
           const SizedBox(height: 20),
           Builder(
-            builder: (sheetContext) => AppTheme.gradientButton(
-              label: 'Simpan',
-              icon: Icons.save_rounded,
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 15),
+            builder: (sheetContext) => AppTheme.primaryButton(
+              label: 'Simpan nama',
               onTap: () {
                 final title = controller.text.trim();
                 if (title.isEmpty) {
-                  Fluttertoast.showToast(msg: "Nama file tidak boleh kosong");
+                  Fluttertoast.showToast(msg: "Isi nama file dulu");
                   return;
                 }
                 Navigator.pop(sheetContext);
@@ -661,53 +517,136 @@ class _MyFileScreenState extends State<MyFileScreen> {
       barrierDismissible: true,
       builder: (BuildContext context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusLg),
-          ),
-          title: const Text(
-            'Hapus Surat?',
-            style: TextStyle(fontWeight: FontWeight.w600, color: kTextPrimary),
-          ),
-          content: Text(
-            'Apakah kamu yakin ingin menghapus "${letter.title}"?',
-            style: const TextStyle(color: kTextSecondary),
+          title: const Text('Hapus surat ini?'),
+          content: const Text(
+            'Surat yang dihapus tidak bisa dikembalikan.',
+            style: kBody,
           ),
           actions: <Widget>[
             TextButton(
-              child: const Text(
-                'Batal',
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              style: TextButton.styleFrom(foregroundColor: kTextSecondary),
+              child: const Text('Batal'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
             ),
-            Container(
-              decoration: BoxDecoration(
-                gradient:
-                    const LinearGradient(colors: [kError, Color(0xFFF87171)]),
-                borderRadius: BorderRadius.circular(kRadiusSm),
-              ),
-              child: TextButton(
-                child: const Text(
-                  'Hapus',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  delete(letter);
-                },
-              ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: kError),
+              child: const Text('Hapus'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                delete(letter);
+              },
             ),
           ],
         );
       },
+    );
+  }
+}
+
+class _FileRow extends StatelessWidget {
+  final LetterModel letter;
+  final int seed;
+  final String date;
+  final VoidCallback onTap;
+
+  const _FileRow({
+    required this.letter,
+    required this.seed,
+    required this.date,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+            child: Row(
+              children: [
+                PaperThumbnail(
+                  width: 40,
+                  seed: seed,
+                  withKop: KopSuratRepository.hasKop(letter.html ?? ''),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        letter.title ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: kLabel,
+                      ),
+                      if ((letter.name ?? '').isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          letter.name!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: kCaption.copyWith(color: kTextSecondary),
+                        ),
+                      ],
+                      if (date.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(date, style: kCaption),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Opsi',
+                  onPressed: onTap,
+                  icon: const Icon(LucideIcons.moreVertical,
+                      color: kTextMuted, size: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FileRowSkeleton extends StatelessWidget {
+  const _FileRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      padding: const EdgeInsets.all(14),
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      child: const Row(
+        children: [
+          SkeletonBox(width: 40, height: 55, radius: kRadiusPaper),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 12, width: 180),
+                SizedBox(height: 8),
+                SkeletonBox(height: 10, width: 120),
+                SizedBox(height: 6),
+                SkeletonBox(height: 10, width: 72),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

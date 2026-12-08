@@ -51,7 +51,7 @@ class _AccountScreenState extends State<AccountScreen> {
     _refresh();
     LoadingOverlay.hide();
     CustomSnackbar.show(context,
-        type: SnackbarType.success, message: "Akun berhasil dihapus");
+        type: SnackbarType.success, message: "Akun dihapus");
   }
 
   @override
@@ -63,249 +63,158 @@ class _AccountScreenState extends State<AccountScreen> {
     super.initState();
   }
 
+  void _openCreate({required bool isPremium, required int accountCount}) {
+    if (!isPremium && accountCount > 3) {
+      PremiumGate.show(context);
+      return;
+    }
+
+    Navigator.push(context, MaterialPageRoute(builder: (builder) {
+      return const AccountCreateScreen();
+    })).then((value) {
+      if (value == true) {
+        _refresh();
+      }
+    });
+  }
+
+  void _openUpdate(AccountModel account) {
+    Navigator.push(context, MaterialPageRoute(builder: (builder) {
+      return AccountUpdateScreen(account: account);
+    })).then((value) {
+      if (value == true) {
+        _refresh();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kSurface,
-      body: RefreshIndicator(
-        backgroundColor: Colors.white,
-        color: kPrimary,
-        displacement: 20,
-        onRefresh: () => _refresh(),
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics()),
-          slivers: [
-            SliverToBoxAdapter(
-              child: SearchField(
-                hint: 'Cari nama, alamat, telepon, atau email...',
-                onSearch: (q) {
-                  setState(() => _query = q);
-                  context.read<AccountCubit>().applyFilter(query: q);
-                },
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: BannerAdWidget(
-                placement: BannerPlacement.accountPage,
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: BlocBuilder<AccountCubit, AccountState>(
-                builder: (context, state) {
-                  if (state.status == AccountStatusCubit.success) {
-                    if (state.accounts!.isEmpty) {
-                      return SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.5,
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  color: kPrimary.withValues(alpha: 0.08),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  _query.trim().isNotEmpty
-                                      ? Icons.search_off_rounded
-                                      : Icons.person_add_alt_1_rounded,
-                                  size: 56,
-                                  color: kPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 20),
-                              Text(
-                                _query.trim().isNotEmpty
-                                    ? 'Akun Tidak Ditemukan'
-                                    : 'Belum Ada Akun',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 18,
-                                  color: kTextPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _query.trim().isNotEmpty
-                                    ? 'Coba kata kunci lain'
-                                    : 'Tambahkan akun surat dengan\nmenekan tombol + di bawah',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: kTextSecondary,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    return ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      padding: const EdgeInsets.only(top: 12),
-                      itemCount: state.hasReachMax
-                          ? state.accounts!.length
-                          : state.accounts!.length + 1,
-                      itemBuilder: (context, index) {
-                        if (index < state.accounts!.length) {
-                          final account = state.accounts![index];
-                          return Container(
-                            margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                            decoration: AppTheme.cardDecoration(),
-                            child: Material(
-                              color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(kRadiusLg),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(kRadiusLg),
-                                onTap: () {
-                                  Navigator.push(context,
-                                      MaterialPageRoute(builder: (builder) {
-                                    return AccountUpdateScreen(
-                                        account: account);
-                                  })).then((value) {
-                                    if (value == true) {
-                                      _refresh();
-                                    }
-                                  });
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Row(
-                                    children: [
-                                      AppTheme.avatarInitial(
-                                        account.name ?? '',
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              account.name ?? '',
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 15,
-                                                color: kTextPrimary,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              account.address != null &&
-                                                      account.address != ''
-                                                  ? account.address!
-                                                  : (account.telephone ?? ''),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: kTextSecondary,
-                                                fontSize: 13,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      IconButton(
-                                        onPressed: () =>
-                                            _showDeleteModal(account),
-                                        icon: Icon(
-                                          Icons.delete_outline_rounded,
-                                          color: kError.withValues(alpha: 0.6),
-                                          size: 22,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        } else {
-                          return const Padding(
-                            padding: EdgeInsets.all(15.0),
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: kPrimary,
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  } else {
-                    return SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.65,
-                      child: const Center(
-                        child: CircularProgressIndicator(color: kPrimary),
+    return BlocBuilder<AccountCubit, AccountState>(
+      builder: (context, stateAccount) {
+        int accountCount = 0;
+        if (stateAccount.status == AccountStatusCubit.success) {
+          // Unfiltered total, so searching can't bypass the free limit.
+          accountCount = stateAccount.total;
+        }
+        return BlocBuilder<SubscriptionCubit, SubscriptionState>(
+          builder: (context, subscription) {
+            void openCreate() => _openCreate(
+                isPremium: subscription.isPremium, accountCount: accountCount);
+            return Scaffold(
+              backgroundColor: kSurface,
+              body: RefreshIndicator(
+                backgroundColor: kCardWhite,
+                color: kPrimary,
+                displacement: 20,
+                onRefresh: () => _refresh(),
+                child: CustomScrollView(
+                  controller: _scrollController,
+                  physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics()),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: SearchField(
+                        hint: 'Cari nama, alamat, telepon, atau email',
+                        onSearch: (q) {
+                          setState(() => _query = q);
+                          context.read<AccountCubit>().applyFilter(query: q);
+                        },
                       ),
-                    );
-                  }
-                },
+                    ),
+                    SliverToBoxAdapter(
+                      child: BannerAdWidget(
+                        placement: BannerPlacement.accountPage,
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: _buildList(stateAccount, openCreate),
+                    ),
+                    // Room for the FAB, which sits above the navigation bar.
+                    const SliverToBoxAdapter(child: SizedBox(height: 160)),
+                  ],
+                ),
               ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 80)),
-          ],
-        ),
-      ),
-      floatingActionButton: BlocBuilder<AccountCubit, AccountState>(
-        builder: (context, stateAccount) {
-          int accountCount = 0;
-          if (stateAccount.status == AccountStatusCubit.success) {
-            // Unfiltered total, so searching can't bypass the free limit.
-            accountCount = stateAccount.total;
-          }
-          return BlocBuilder<SubscriptionCubit, SubscriptionState>(
-            builder: (context, state) {
-              return Container(
-                margin: EdgeInsets.only(bottom: 84),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: kGradientPrimary),
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                  boxShadow: kShadowPrimary,
-                ),
+              floatingActionButton: Padding(
+                padding: const EdgeInsets.only(bottom: 84),
                 child: Badge(
-                  isLabelVisible: !state.isPremium && accountCount > 3,
+                  isLabelVisible: !subscription.isPremium && accountCount > 3,
                   alignment: Alignment.topLeft,
-                  backgroundColor: Color(0xFFF59E0B),
-                  label: Icon(
-                    LucideIcons.crown,
-                    size: 14,
-                    color: Colors.white,
-                  ),
-                  child: FloatingActionButton(
-                    onPressed: () {
-                      if (!state.isPremium && accountCount > 3) {
-                        PremiumGate.show(context);
-                        return;
-                      }
-
-                      Navigator.push(context,
-                          MaterialPageRoute(builder: (builder) {
-                        return const AccountCreateScreen();
-                      })).then((value) {
-                        if (value == true) {
-                          _refresh();
-                        }
-                      });
-                    },
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    child: const Icon(Icons.person_add_rounded,
-                        color: Colors.white),
+                  backgroundColor: kPremium,
+                  label: const Icon(LucideIcons.crown, size: 12, color: kInk),
+                  child: FloatingActionButton.extended(
+                    onPressed: openCreate,
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(kRadiusMd),
+                    ),
+                    icon: const Icon(LucideIcons.userPlus, size: 20),
+                    label: const Text(
+                      'Tambah akun',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
-              );
-            },
-          );
-        },
-      ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildList(AccountState state, VoidCallback openCreate) {
+    if (state.status == AccountStatusCubit.failure) {
+      return EmptyState(
+        icon: LucideIcons.circleAlert,
+        iconColor: kError,
+        title: 'Akun surat gagal dimuat',
+        message:
+            'Daftar akun tidak bisa dibaca dari penyimpanan. Coba muat ulang.',
+        actionLabel: 'Muat ulang',
+        onAction: _refresh,
+      );
+    }
+    if (state.status != AccountStatusCubit.success) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Column(
+          children: List.generate(5, (_) => const _AccountRowSkeleton()),
+        ),
+      );
+    }
+    final accounts = state.accounts ?? [];
+    if (accounts.isEmpty) {
+      if (_query.trim().isNotEmpty) {
+        return const EmptyState(
+          icon: LucideIcons.searchX,
+          title: 'Akun tidak ditemukan',
+          message: 'Coba kata kunci lain.',
+        );
+      }
+      return EmptyState(
+        icon: LucideIcons.userPlus,
+        title: 'Belum ada akun surat',
+        message:
+            'Akun surat menyimpan data diri Anda, lalu otomatis mengisi surat yang Anda buat.',
+        actionLabel: 'Buat akun surat',
+        onAction: openCreate,
+      );
+    }
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      padding: const EdgeInsets.only(top: 12),
+      itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
+      itemBuilder: (context, index) {
+        if (index >= accounts.length) return const _AccountRowSkeleton();
+        final account = accounts[index];
+        return _AccountRow(
+          account: account,
+          onTap: () => _openUpdate(account),
+          onDelete: () => _showDeleteModal(account),
+        );
+      },
     );
   }
 
@@ -315,84 +224,31 @@ class _AccountScreenState extends State<AccountScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: kError.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                ),
-                child:
-                    const Icon(Icons.warning_rounded, color: kError, size: 22),
-              ),
-              const SizedBox(width: 12),
-              const Text(
-                'Hapus Akun?',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: kTextPrimary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
+          const Text('Hapus akun ini?', style: kSectionTitle),
+          const SizedBox(height: 8),
           Text(
-            'Apakah kamu yakin ingin menghapus akun "${account.name}"?',
-            style: const TextStyle(
-              fontSize: 14,
-              color: kTextSecondary,
-            ),
+            'Akun "${account.name}" akan dihapus. Surat yang sudah tersimpan tidak ikut terhapus.',
+            style: kBody,
           ),
           const SizedBox(height: 24),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.grey.shade300),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(kRadiusMd),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text(
-                    'Batal',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: kTextSecondary,
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
+                child: AppTheme.secondaryButton(
+                  label: 'Batal',
+                  onTap: () => Navigator.pop(context),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                        colors: [kError, Color(0xFFF87171)]),
-                    borderRadius: BorderRadius.circular(kRadiusMd),
-                  ),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(kRadiusMd),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                child: SizedBox(
+                  height: 52,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kError,
+                      foregroundColor: Colors.white,
                     ),
-                    child: const Text(
-                      'Hapus',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
+                    child: const Text('Hapus akun'),
                     onPressed: () {
                       Navigator.pop(context);
                       delete(account);
@@ -401,6 +257,109 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountRow extends StatelessWidget {
+  final AccountModel account;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  const _AccountRow({
+    required this.account,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  String get _caption {
+    final position = account.position?.trim() ?? '';
+    if (position.isNotEmpty) return position;
+    final address = account.address?.trim() ?? '';
+    if (address.isNotEmpty) return address;
+    return account.telephone ?? '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final caption = _caption;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(kRadiusMd),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+            child: Row(
+              children: [
+                AppTheme.avatarInitial(account.name ?? '', size: 40),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        account.name ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: kLabel.copyWith(fontSize: 14),
+                      ),
+                      if (caption.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          caption,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: kCaption,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Hapus akun',
+                  onPressed: onDelete,
+                  icon: const Icon(LucideIcons.trash2,
+                      color: kTextMuted, size: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountRowSkeleton extends StatelessWidget {
+  const _AccountRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      padding: const EdgeInsets.all(14),
+      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      child: const Row(
+        children: [
+          SkeletonBox(width: 40, height: 40, radius: 20),
+          SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(height: 12, width: 150),
+                SizedBox(height: 8),
+                SkeletonBox(height: 10, width: 100),
+              ],
+            ),
           ),
         ],
       ),

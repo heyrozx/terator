@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_html_to_pdf/flutter_native_html_to_pdf.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:terator/core/platform/html_preview.dart';
 import 'package:terator/core/styles.dart';
@@ -30,7 +31,7 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
   @override
   void initState() {
     super.initState();
-    // Web has no native PDF renderer — the HTML is shown directly instead.
+    // Web has no native PDF renderer, so the HTML is shown directly instead.
     if (kIsWeb) {
       _isLoading = false;
       return;
@@ -72,11 +73,15 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
 
   @override
   void dispose() {
-    // Cleanup temp file
     if (_pdfFile != null && _pdfFile!.existsSync()) {
       _pdfFile!.delete().catchError((_) => _pdfFile!);
     }
     super.dispose();
+  }
+
+  void _retry() {
+    setState(() => _isLoading = true);
+    _generatePdf();
   }
 
   @override
@@ -87,72 +92,50 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
         showBack: true,
         context: context,
       ),
-      backgroundColor: const Color.fromARGB(255, 176, 181, 185),
+      backgroundColor: kSurface,
       body: _isLoading
-          ? const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(color: Colors.white),
-                  SizedBox(height: 16),
-                  Text(
-                    'Memuat preview...',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
-            )
+          ? const _PreviewLoading()
           : kIsWeb
-              ? HtmlPreview(
+              ? _paperSheet(HtmlPreview(
                   html:
-                      '<div style="margin: 105px 90px">${widget.htmlContent}</div>')
+                      '<div style="margin: 105px 90px">${widget.htmlContent}</div>'))
               : _pdfBytes == null
                   ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.error_outline_rounded,
-                              color: Colors.white70,
-                              size: 48,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Gagal memuat preview',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Coba lagi nanti',
-                            style: TextStyle(
-                              color: Colors.white54,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
+                      child: SingleChildScrollView(
+                        child: EmptyState(
+                          icon: LucideIcons.fileX,
+                          iconColor: kError,
+                          title: 'Pratinjau gagal dibuat',
+                          message:
+                              'Surat belum bisa diubah menjadi PDF. Coba buat ulang pratinjau.',
+                          actionLabel: 'Coba lagi',
+                          onAction: _retry,
+                        ),
                       ),
                     )
                   : _buildPdfViewer(),
     );
   }
 
+  Widget _paperSheet(Widget child) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: kCardWhite,
+          borderRadius: BorderRadius.circular(kRadiusPaper),
+          border: Border.all(color: kBorder),
+          boxShadow: kShadowPaper,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: child,
+      ),
+    );
+  }
+
   Widget _buildPdfViewer() {
-    // Display the HTML content in a WebView-like scrollable card
-    // Since we already have the HTML, we render it as a styled preview
+    // PDFView draws each page as white paper; the transparent background
+    // lets the kSurface "desk" show around the pages.
     return PDFView(
       filePath: _pdfFile?.path,
       enableSwipe: true,
@@ -160,6 +143,28 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
       autoSpacing: false,
       pageFling: false,
       backgroundColor: Colors.transparent,
+    );
+  }
+}
+
+class _PreviewLoading extends StatelessWidget {
+  const _PreviewLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(strokeWidth: 2.5, color: kPrimary),
+          ),
+          SizedBox(height: 16),
+          Text('Menyiapkan pratinjau surat', style: kBody),
+        ],
+      ),
     );
   }
 }

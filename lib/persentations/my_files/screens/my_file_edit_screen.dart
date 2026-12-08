@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_file_saver/flutter_file_saver.dart';
 import 'package:flutter_native_html_to_pdf/flutter_native_html_to_pdf.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:terator/core/date_setting.dart';
 import 'package:terator/core/generator.dart';
@@ -58,7 +59,7 @@ class _MyFileEditScreenState extends State<MyFileEditScreen> {
       Navigator.pop(context, isRefreshBack);
 
       CustomSnackbar.show(context,
-          type: SnackbarType.success, message: "Surat berhasil di Update");
+          type: SnackbarType.success, message: "Perubahan surat tersimpan");
     } catch (e) {
       LoadingOverlay.hide();
       if (kDebugMode) print(e.toString());
@@ -88,11 +89,6 @@ class _MyFileEditScreenState extends State<MyFileEditScreen> {
   }
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void dispose() {
     LoadingOverlay.hide();
     super.dispose();
@@ -119,7 +115,7 @@ class _MyFileEditScreenState extends State<MyFileEditScreen> {
           htmlToolbarOptions:
               const HtmlToolbarOptions(toolbarPosition: ToolbarPosition.custom),
           htmlEditorOptions: const HtmlEditorOptions(
-            hint: "Your text here...",
+            hint: "Tulis isi surat di sini",
             // The Scaffold already shrinks the body above the keyboard; the
             // package's own keyboard resize would shrink it a second time.
             adjustHeightForKeyboard: false,
@@ -129,27 +125,21 @@ class _MyFileEditScreenState extends State<MyFileEditScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 12,
-                offset: const Offset(0, -2),
-              ),
-            ],
-          ),
-          child: AppTheme.gradientButton(
-            label: 'Simpan Surat',
-            icon: Icons.save_rounded,
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        decoration: const BoxDecoration(
+          color: kCardWhite,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: AppTheme.primaryButton(
+            label: 'Simpan surat',
+            icon: LucideIcons.save,
             onTap: () async {
               String data = await controller.getText();
               convert(data, widget.letter.title ?? '');
             },
-            padding: const EdgeInsets.symmetric(vertical: 15),
           ),
         ),
       ),
