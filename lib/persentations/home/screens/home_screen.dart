@@ -119,19 +119,17 @@ class _HomeScreenState extends State<HomeScreen> {
       body: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverToBoxAdapter(child: _buildIntro()),
+          SliverToBoxAdapter(child: _buildHero()),
           SliverToBoxAdapter(child: _buildQuickStats()),
           SliverToBoxAdapter(
             child: BannerAdWidget(
-              margin: const EdgeInsets.only(left: 20, right: 20, top: 20),
+              margin: const EdgeInsets.only(
+                  left: kGutter, right: kGutter, top: kGutter),
               placement: BannerPlacement.homePage,
             ),
           ),
-          SliverToBoxAdapter(
-            child: _sectionHeader('Kategori surat',
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 12)),
-          ),
-          SliverToBoxAdapter(child: _buildCategoryList(context)),
+          SliverToBoxAdapter(child: _sectionHeader('Kategori surat')),
+          SliverToBoxAdapter(child: _buildCategoryGrid(context)),
           SliverToBoxAdapter(child: _buildPopularSection(context)),
           SliverToBoxAdapter(child: _buildBookmarkSection(context)),
           SliverToBoxAdapter(child: _buildTutorialRow()),
@@ -144,7 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _sectionHeader(
     String title, {
     Widget? trailing,
-    EdgeInsets padding = const EdgeInsets.fromLTRB(20, 28, 20, 12),
+    EdgeInsets padding =
+        const EdgeInsets.fromLTRB(kGutter, kSectionGap, kGutter, kGap),
   }) {
     return Padding(
       padding: padding,
@@ -157,25 +156,96 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildIntro() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  /// Primary-blue card with the greeting, search, and two letter sheets
+  /// peeking out of the right edge: the one picture of what the app makes.
+  Widget _buildHero() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0),
+      decoration: BoxDecoration(
+        color: kPrimary,
+        borderRadius: BorderRadius.circular(kRadiusXl),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Text(_greeting, style: kBody.copyWith(fontWeight: FontWeight.w500)),
-          const SizedBox(height: 4),
-          const Text('Mau buat surat apa hari ini?', style: kTitleLarge),
-          const SizedBox(height: 6),
-          Text('$_templateCount template surat resmi siap diisi', style: kBody),
-          const SizedBox(height: 16),
-          _buildSearchField(),
+          Positioned(
+            top: 34,
+            right: 46,
+            child: Transform.rotate(
+              angle: -0.08,
+              child: const ExcludeSemantics(
+                child: PaperThumbnail(width: 56, seed: 3),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 12,
+            right: -10,
+            child: Transform.rotate(
+              angle: 0.08,
+              child: const ExcludeSemantics(
+                child: PaperThumbnail(width: 64, seed: 1, withKop: true),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(kGutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  // Keeps the copy clear of the paper sheets.
+                  padding: const EdgeInsets.only(right: 96),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _greeting,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Mau buat surat apa hari ini?',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$_templateCount template surat resmi siap diisi',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: kGutter),
+                _buildSearchField(),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildSearchField() {
+    const noBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
+      borderSide: BorderSide.none,
+    );
     // TypeAheadField wraps the whole box so the results dropdown is as wide
     // as the search bar, not just the text input.
     return TypeAheadField<Map<String, dynamic>>(
@@ -186,26 +256,18 @@ class _HomeScreenState extends State<HomeScreen> {
           autofocus: false,
           textInputAction: TextInputAction.search,
           style: const TextStyle(fontSize: 14, color: kInk),
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
             hintText: 'Cari template, misalnya surat izin',
-            hintStyle: const TextStyle(color: kTextMuted, fontSize: 14),
-            prefixIcon:
-                const Icon(LucideIcons.search, color: kTextMuted, size: 20),
+            hintStyle: TextStyle(color: kTextMuted, fontSize: 14),
+            prefixIcon: Icon(LucideIcons.search, color: kTextMuted, size: 20),
             filled: true,
             fillColor: kCardWhite,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(kRadiusMd),
-              borderSide: const BorderSide(color: kBorder),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(kRadiusMd),
-              borderSide: const BorderSide(color: kBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(kRadiusMd),
-              borderSide: const BorderSide(color: kPrimary, width: 1.5),
-            ),
+            isDense: true,
+            constraints: BoxConstraints(minHeight: 48),
+            contentPadding: EdgeInsets.symmetric(vertical: 14),
+            border: noBorder,
+            enabledBorder: noBorder,
+            focusedBorder: noBorder,
           ),
         );
       },
@@ -217,15 +279,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Material(
           color: kCardWhite,
           clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            side: const BorderSide(color: kBorder),
-          ),
+          borderRadius: BorderRadius.circular(kRadiusMd),
           child: child,
         ),
       ),
       emptyBuilder: (context) => const Padding(
-        padding: EdgeInsets.all(16),
+        padding: EdgeInsets.all(kGutter),
         child: Text(
           'Template tidak ditemukan. Coba kata lain, misalnya "izin" atau "lamaran".',
           style: kBody,
@@ -238,7 +297,8 @@ class _HomeScreenState extends State<HomeScreen> {
         final bool isPremiumLetter =
             premiumLetterMap[suggestion['key']] == true;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding:
+              const EdgeInsets.symmetric(horizontal: kGutter, vertical: 10),
           child: Row(
             children: [
               const PaperThumbnail(width: 28),
@@ -268,19 +328,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildQuickStats() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
       child: Row(
         children: [
           Expanded(
             child: _statTile(
+              icon: LucideIcons.fileText,
               value: _letterCount,
               label: 'Surat dibuat',
               onTap: () => Navbar.switchTab(context, 1),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: kGap),
           Expanded(
             child: _statTile(
+              icon: LucideIcons.idCard,
               value: _accountCount,
               label: 'Akun Surat',
               onTap: () => Navbar.switchTab(context, 2),
@@ -291,44 +353,63 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _iconSquare(IconData icon) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: kPrimarySoft,
+        borderRadius: BorderRadius.circular(kRadiusSm + 2),
+      ),
+      child: Icon(icon, color: kPrimary, size: 18),
+    );
+  }
+
   Widget _statTile({
+    required IconData icon,
     required int? value,
     required String label,
     required VoidCallback onTap,
   }) {
     return Material(
       color: kCardWhite,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        side: const BorderSide(color: kBorder),
-      ),
+      borderRadius: BorderRadius.circular(kRadiusLg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.all(14),
+          child: Row(
             children: [
-              SizedBox(
-                height: 26,
-                child: value == null
-                    ? const Align(
-                        alignment: Alignment.centerLeft,
-                        child: SkeletonBox(width: 32, height: 20),
-                      )
-                    : Text(
-                        '$value',
-                        style: kTitle.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
+              _iconSquare(icon),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: 25,
+                      child: value == null
+                          ? const Align(
+                              alignment: Alignment.centerLeft,
+                              child: SkeletonBox(width: 28, height: 18),
+                            )
+                          : Text(
+                              '$value',
+                              style: kTitle.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                              ),
+                            ),
+                    ),
+                    Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: kCaption),
+                  ],
+                ),
               ),
-              const SizedBox(height: 2),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: kCaption),
             ],
           ),
         ),
@@ -336,16 +417,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildCategoryList(BuildContext context) {
+  Widget _buildCategoryGrid(BuildContext context) {
     return GridView.builder(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: kPaddingPage,
       shrinkWrap: true,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        mainAxisExtent: 56,
+        crossAxisCount: 4,
+        crossAxisSpacing: kGap,
+        mainAxisSpacing: kGap,
+        childAspectRatio: 0.92,
       ),
       itemCount: letterCategories.length,
       itemBuilder: (context, i) {
@@ -354,10 +435,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final int count = (category['letters'] as List).length;
         return Material(
           color: kCardWhite,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            side: const BorderSide(color: kBorder),
-          ),
+          borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
@@ -369,21 +447,41 @@ class _HomeScreenState extends State<HomeScreen> {
               }));
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(cat['icon'] as IconData, color: kPrimary, size: 20),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      cat['label'],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: kLabel,
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: kPrimarySoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(cat['icon'] as IconData,
+                        color: kPrimary, size: 20),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    cat['label'],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: kInk,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  Text('$count', style: kCaption),
+                  Text(
+                    '$count template',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: kTextMuted,
+                      fontSize: 11,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -394,41 +492,57 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildPopularSection(BuildContext context) {
-    const double paperWidth = 72;
-    const double itemWidth = 96;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionHeader('Sering dipakai'),
         SizedBox(
-          height: 160,
+          height: 164,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+            padding: kPaddingPage,
             itemCount: _popularItems.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, __) => const SizedBox(width: kGap),
             itemBuilder: (context, i) {
               final item = _popularItems[i];
               return SizedBox(
-                width: itemWidth,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                  onTap: () => _openTemplate(item['key']!, item['title']!),
-                  child: Column(
-                    children: [
-                      PaperThumbnail(width: paperWidth, seed: i * 2),
-                      const SizedBox(height: 8),
-                      Text(
-                        item['title']!,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: kCaption.copyWith(
-                          color: kInk,
-                          fontWeight: FontWeight.w600,
-                        ),
+                width: 132,
+                child: Material(
+                  color: kCardWhite,
+                  borderRadius: BorderRadius.circular(14),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _openTemplate(item['key']!, item['title']!),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 96,
+                            width: double.infinity,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: kSurface,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: PaperThumbnail(width: 56, seed: i * 2),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            item['title']!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: kInk,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               );
@@ -451,8 +565,13 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _sectionHeader(
               'Surat tersimpan',
-              padding: const EdgeInsets.fromLTRB(20, 20, 8, 4),
+              // The 48dp button adds its own space above and below.
+              padding: const EdgeInsets.fromLTRB(kGutter, kGap, 4, 0),
               trailing: TextButton(
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -465,8 +584,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+              margin: kPaddingPage,
+              decoration: AppTheme.cardDecoration(),
               clipBehavior: Clip.antiAlias,
               child: Material(
                 type: MaterialType.transparency,
@@ -474,7 +593,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     for (var i = 0; i < items.length; i++) ...[
                       if (i > 0)
-                        const Divider(height: 1, thickness: 1, color: kBorder),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: kBorder,
+                          indent: 58,
+                        ),
                       _bookmarkRow(context, items[i], i),
                     ],
                   ],
@@ -503,8 +627,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
             PaperThumbnail(width: 32, seed: i + 1),
@@ -529,23 +654,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildTutorialRow() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+      padding: const EdgeInsets.fromLTRB(kGutter, kSectionGap, kGutter, 0),
       child: Material(
         color: kCardWhite,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          side: const BorderSide(color: kBorder),
-        ),
+        borderRadius: BorderRadius.circular(kRadiusLg),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _launchUrl(_youtubeUrl),
-          child: const Padding(
-            padding: EdgeInsets.all(14),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                Icon(LucideIcons.circlePlay, color: kPrimary, size: 24),
-                SizedBox(width: 12),
-                Expanded(
+                _iconSquare(LucideIcons.circlePlay),
+                const SizedBox(width: 12),
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -558,8 +680,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-                SizedBox(width: 8),
-                Icon(LucideIcons.externalLink, color: kTextMuted, size: 18),
+                const SizedBox(width: 8),
+                const Icon(LucideIcons.externalLink,
+                    color: kTextMuted, size: 18),
               ],
             ),
           ),

@@ -24,17 +24,13 @@ class PremiumGate {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const PremiumBadge(),
-              const SizedBox(height: 12),
-              const Text('Buka fitur Premium', style: kTitle),
-              const SizedBox(height: 6),
-              const Text(
-                'Berlangganan Premium untuk membuka fitur berikut.',
-                style: kBody,
+              const PremiumHeader(
+                title: 'Buka fitur Premium',
+                subtitle: 'Berlangganan Premium untuk membuka fitur berikut.',
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: kGutter),
               const PremiumBenefitList(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
 
               // Google Play Subscriptions policy: terms before the paywall.
               const SubscriptionTerms(),
@@ -96,21 +92,90 @@ class PremiumGate {
   }
 }
 
+/// Crown tile + title, shared by the premium sheet and SubscriptionScreen.
+class PremiumHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+  const PremiumHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: kPremium,
+            borderRadius: BorderRadius.circular(kRadiusMd),
+          ),
+          child: const Icon(LucideIcons.crown, color: kInk, size: 24),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      title,
+                      style: kSectionTitle.copyWith(fontSize: 18),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 8),
+                    trailing!,
+                  ],
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(subtitle, style: kCaption.copyWith(fontSize: 13)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// What Premium unlocks. Every row maps to a check in the code: premium
 /// templates (`premiumLetterMap`), kop surat on letters, the Akun Surat limit
 /// in `AccountScreen` (free users stop at 4) and `BannerAdWidget`.
 class PremiumBenefitList extends StatelessWidget {
   const PremiumBenefitList({super.key});
 
-  /// Title and description pairs.
-  static const List<List<String>> _benefits = [
-    ['Template surat Premium', 'Semua template bertanda Premium bisa dipakai.'],
-    ['Kop surat di surat', 'Pasang kop instansi Anda di surat yang dibuat.'],
-    [
-      'Lebih dari 4 Akun Surat',
-      'Simpan data lebih banyak orang untuk dibuatkan surat.',
-    ],
-    ['Tanpa iklan', 'Banner iklan tidak tampil lagi di aplikasi.'],
+  static const List<({IconData icon, String title, String desc})> _benefits =
+      [
+    (
+      icon: LucideIcons.fileText,
+      title: 'Template surat Premium',
+      desc: 'Semua template bertanda Premium bisa dipakai.',
+    ),
+    (
+      icon: LucideIcons.stamp,
+      title: 'Kop surat di surat',
+      desc: 'Pasang kop instansi Anda di surat yang dibuat.',
+    ),
+    (
+      icon: LucideIcons.users,
+      title: 'Lebih dari 4 Akun Surat',
+      desc: 'Simpan data lebih banyak orang untuk dibuatkan surat.',
+    ),
+    (
+      icon: LucideIcons.megaphoneOff,
+      title: 'Tanpa iklan',
+      desc: 'Banner iklan tidak tampil lagi di aplikasi.',
+    ),
   ];
 
   @override
@@ -120,22 +185,28 @@ class PremiumBenefitList extends StatelessWidget {
       children: [
         for (final benefit in _benefits)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: kGap),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 1),
-                  child: Icon(LucideIcons.check, color: kPrimary, size: 18),
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: kPremiumSoft,
+                    borderRadius: BorderRadius.circular(kRadiusSm),
+                  ),
+                  child: Icon(benefit.icon, color: kPremiumText, size: 16),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(benefit[0], style: kLabel),
-                      const SizedBox(height: 2),
-                      Text(benefit[1], style: kBody.copyWith(fontSize: 13)),
+                      Text(benefit.title, style: kLabel.copyWith(fontSize: 14)),
+                      const SizedBox(height: 1),
+                      Text(benefit.desc,
+                          style: kCaption.copyWith(fontSize: 12.5)),
                     ],
                   ),
                 ),

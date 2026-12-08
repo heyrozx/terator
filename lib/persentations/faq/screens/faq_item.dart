@@ -25,17 +25,17 @@ class _FaqItemState extends State<FaqItem> {
     final duration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: kGap),
       clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Material(
         color: Colors.transparent,
         child: ExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
-          minTileHeight: 56,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          minTileHeight: 52,
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           expandedCrossAxisAlignment: CrossAxisAlignment.start,
           expansionAnimationStyle: AnimationStyle(duration: duration),
           onExpansionChanged: (value) => setState(() => _expanded = value),
@@ -49,7 +49,7 @@ class _FaqItemState extends State<FaqItem> {
             widget.title,
             style: const TextStyle(
               color: kInk,
-              fontSize: 15,
+              fontSize: 14.5,
               fontWeight: FontWeight.w600,
               height: 1.35,
             ),

@@ -56,10 +56,10 @@ class _SettingScreenState extends State<SettingScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
+        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 96),
         children: [
           BannerAdWidget(
-            margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
+            margin: const EdgeInsets.only(bottom: 12),
             placement: BannerPlacement.settingPage,
           ),
           BlocBuilder<SubscriptionCubit, SubscriptionState>(
@@ -124,14 +124,15 @@ class _SettingScreenState extends State<SettingScreen> {
               onTap: () => _launchUrl(_urlDeveloper),
             ),
           ]),
-          const SizedBox(height: 20),
+          const SizedBox(height: kSectionGap),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return const SizedBox.shrink();
               return Text(
                 'Terator versi ${snapshot.data!.version}',
-                style: kCaption,
+                style: kCaption.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()]),
                 textAlign: TextAlign.center,
               );
             },
@@ -146,26 +147,30 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget _group(String title, List<Widget> tiles) {
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.only(top: kSectionGap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            padding: const EdgeInsets.only(left: 4, bottom: kGap),
             child: Text(title,
                 style: kCaption.copyWith(fontWeight: FontWeight.w600)),
           ),
           Container(
             clipBehavior: Clip.antiAlias,
-            decoration: AppTheme.cardDecoration(),
+            decoration: AppTheme.cardDecoration(radius: 14),
             child: Material(
               color: Colors.transparent,
               child: Column(
                 children: [
                   for (var i = 0; i < tiles.length; i++) ...[
+                    // Indented to the title so the icon column reads unbroken.
                     if (i > 0)
                       const Divider(
-                          height: 1, thickness: 1, indent: 52, color: kBorder),
+                          height: 1,
+                          thickness: 1,
+                          indent: _tileTextStart,
+                          color: kBorder),
                     tiles[i],
                   ],
                 ],
@@ -177,6 +182,8 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
+  static const double _tileTextStart = 14 + 36 + 12;
+
   Widget _tile({
     required IconData icon,
     required String title,
@@ -185,33 +192,66 @@ class _SettingScreenState extends State<SettingScreen> {
     Widget? badge,
     Widget? trailing,
   }) {
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      minTileHeight: 52,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      horizontalTitleGap: 14,
-      minLeadingWidth: 22,
-      leading: Icon(icon, color: kTextSecondary, size: 22),
-      title: Row(
-        children: [
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  fontSize: 15, fontWeight: FontWeight.w500, color: kInk),
-            ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 52),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: kPrimarySoft,
+                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
+                ),
+                child: Icon(icon, color: kPrimary, size: 18),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w500,
+                                color: kInk),
+                          ),
+                        ),
+                        if (badge != null) ...[
+                          const SizedBox(width: 8),
+                          badge,
+                        ],
+                      ],
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle,
+                          style: kCaption,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              trailing ??
+                  const Icon(LucideIcons.chevronRight,
+                      color: kTextMuted, size: 18),
+            ],
           ),
-          if (badge != null) ...[const SizedBox(width: 8), badge],
-        ],
+        ),
       ),
-      subtitle: subtitle == null
-          ? null
-          : Text(subtitle,
-              style: kCaption, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: trailing ??
-          const Icon(LucideIcons.chevronRight, color: kTextMuted, size: 18),
     );
   }
 }
@@ -224,39 +264,51 @@ class _PremiumStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isPremium = state.isPremium;
     return Container(
-      padding: kPaddingCard,
-      decoration: AppTheme.cardDecoration(),
+      padding: const EdgeInsets.all(kGutter),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Flexible(
-                child: Text(
-                  isPremium ? 'Premium aktif' : 'Akun gratis',
-                  style: kSectionTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: kPremiumSoft,
+                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
+                ),
+                child: const Icon(LucideIcons.crown,
+                    color: kPremiumText, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isPremium ? 'Premium aktif' : 'Akun gratis',
+                      style: kLabel.copyWith(fontSize: 15.5),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isPremium
+                          ? 'Semua template, kop surat, tanpa iklan'
+                          : 'Buka template Premium, kop surat, tanpa iklan',
+                      style: kCaption.copyWith(fontSize: 12.5),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-              if (isPremium) ...[
-                const SizedBox(width: 8),
-                const PremiumBadge(),
-              ],
             ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            isPremium
-                ? 'Template Premium, kop surat dan tampilan tanpa iklan sudah '
-                    'bisa Anda pakai.'
-                : 'Premium membuka template surat Premium, kop surat di surat, '
-                    'lebih dari 4 Akun Surat, dan menghapus iklan.',
-            style: kBody,
           ),
           // Premium users never see the upgrade sheet here (CHANGELOG 1.4.1).
           if (!isPremium) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             AppTheme.primaryButton(
               label: 'Lihat paket Premium',
               icon: LucideIcons.crown,

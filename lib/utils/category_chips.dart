@@ -18,10 +18,10 @@ class CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
         children: [
           _chip(
             label: 'Semua',
@@ -44,23 +44,19 @@ class CategoryChips extends StatelessWidget {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(kRadiusSm),
-      side: BorderSide(color: selected ? kInk : kBorder),
-    );
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.only(right: 6),
       child: Semantics(
         button: true,
         selected: selected,
         child: Material(
           color: selected ? kInk : kCardWhite,
-          shape: shape,
+          borderRadius: BorderRadius.circular(kRadiusSm + 2),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 40),
+              height: 36,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               child: Text(

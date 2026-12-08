@@ -27,20 +27,20 @@ class _FaqScreenState extends State<FaqScreen> {
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
             children: [
               BannerAdWidget(
-                margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
+                margin: const EdgeInsets.only(bottom: 12),
                 placement: BannerPlacement.settingPage,
               ),
               const Text('Pertanyaan umum', style: kTitle),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               const Text(
                 'Jawaban untuk pertanyaan yang paling sering kami terima '
                 'tentang Terator.',
                 style: kBody,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: kGutter),
               const FaqItem(
                 title: 'Apakah membuat surat di Terator gratis?',
                 description:

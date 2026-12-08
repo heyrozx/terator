@@ -91,7 +91,7 @@ class _BannerAdWidgetUIState extends State<BannerAdWidgetUI> {
     return statusAd == StatusAd.loaded
         ? Container(
             margin: widget.margin ??
-                const EdgeInsets.only(left: 15, right: 15, top: 15),
+                const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
             alignment: Alignment.center,
             width: myBanner!.size.width.toDouble(),
             height: myBanner!.size.height.toDouble(),

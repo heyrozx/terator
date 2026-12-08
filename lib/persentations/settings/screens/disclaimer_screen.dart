@@ -37,7 +37,7 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
             children: [
               const Text('Ketentuan penggunaan', style: kTitle),
               const SizedBox(height: 6),
@@ -49,10 +49,10 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
                 margin: EdgeInsets.only(top: 16),
                 placement: BannerPlacement.disclaimerPage,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: kGutter),
               for (final text in _paragraphs)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     text,
                     style: kBody.copyWith(fontSize: 15, height: 1.6),

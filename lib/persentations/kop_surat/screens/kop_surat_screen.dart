@@ -147,7 +147,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       body: _isLoading
           ? const _KopSuratSkeleton()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
               children: [
                 _buildPremiumNotice(),
                 const Text(
@@ -155,7 +155,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   'detail surat. Semua surat yang diaktifkan memakai kop ini.',
                   style: kBody,
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: kSectionGap),
                 AppTheme.sectionHeader(
                   title: 'Logo',
                   subtitle:
@@ -168,7 +168,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   onRemove: () =>
                       setState(() => _kop = _kop.copyWith(clearLogo: true)),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: kGap),
                 _buildLogoPicker(
                   path: _kop.secondaryLogoPath,
                   title: 'Logo kedua (opsional)',
@@ -176,13 +176,13 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   onRemove: () => setState(
                       () => _kop = _kop.copyWith(clearSecondaryLogo: true)),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: kSectionGap),
                 AppTheme.sectionHeader(
                   title: 'Identitas instansi',
                   subtitle: 'Teks yang tampil di kop surat',
                 ),
                 ..._buildFields(),
-                const SizedBox(height: 28),
+                const SizedBox(height: kSectionGap),
                 AppTheme.sectionHeader(
                   title: 'Desain',
                   subtitle: 'Desain default untuk semua surat yang memakai kop',
@@ -194,11 +194,8 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
           ? null
           : SafeArea(
               child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                decoration: const BoxDecoration(
-                  color: kCardWhite,
-                  border: Border(top: BorderSide(color: kBorder)),
-                ),
+                padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+                color: kCardWhite,
                 child: AppTheme.primaryButton(
                   label: 'Simpan kop surat',
                   icon: LucideIcons.save,
@@ -216,12 +213,11 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       builder: (context, state) {
         if (state.isPremium) return const SizedBox.shrink();
         return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 6, 2),
           decoration: BoxDecoration(
             color: kPremiumSoft,
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            border: Border.all(color: kPremium.withValues(alpha: 0.45)),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +260,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
     final logo = KopSuratRepository.logoImage(path);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Row(
         children: [
           Semantics(
@@ -274,23 +270,24 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
               onTap: onPick,
               borderRadius: BorderRadius.circular(kRadiusSm),
               child: Container(
-                width: 72,
-                height: 72,
+                width: 64,
+                height: 64,
+                // Canvas fill (not an outline) marks the logo's bounds on
+                // the white card.
                 decoration: BoxDecoration(
-                  color: logo != null ? kCardWhite : kSurface,
-                  borderRadius: BorderRadius.circular(kRadiusSm),
-                  border: Border.all(color: kBorder),
+                  color: logo != null ? kSurface : kPrimarySoft,
+                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: logo != null
                     ? Image(
                         image: logo, fit: BoxFit.contain, gaplessPlayback: true)
                     : const Icon(LucideIcons.imagePlus,
-                        color: kTextMuted, size: 26),
+                        color: kPrimary, size: 24),
               ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,7 +352,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       IconData icon,
       {int maxLines = 1, TextInputType? keyboardType, bool last = false}) {
     return Padding(
-      padding: EdgeInsets.only(bottom: last ? 0 : 12),
+      padding: EdgeInsets.only(bottom: last ? 0 : kGap),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
@@ -375,7 +372,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
     final design = KopSuratDesigns.byId(_kop.designId);
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -393,12 +390,12 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
                 child: KopDesignPreview(kop: _currentKop, designId: design.id),
               ),
               const Divider(height: 1, color: kBorder),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
                 child: Row(
                   children: [
                     Expanded(
@@ -436,24 +433,24 @@ class _KopSuratSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
       children: const [
         SkeletonBox(height: 14),
         SizedBox(height: 6),
         SkeletonBox(width: 220, height: 14),
-        SizedBox(height: 28),
+        SizedBox(height: kSectionGap),
         SkeletonBox(width: 80, height: 16),
-        SizedBox(height: 14),
-        SkeletonBox(height: 96, radius: kRadiusMd),
-        SizedBox(height: 12),
-        SkeletonBox(height: 96, radius: kRadiusMd),
-        SizedBox(height: 28),
+        SizedBox(height: kGap),
+        SkeletonBox(height: 88, radius: 14),
+        SizedBox(height: kGap),
+        SkeletonBox(height: 88, radius: 14),
+        SizedBox(height: kSectionGap),
         SkeletonBox(width: 140, height: 16),
-        SizedBox(height: 14),
+        SizedBox(height: kGap),
         SkeletonBox(height: 52, radius: kRadiusMd),
-        SizedBox(height: 12),
+        SizedBox(height: kGap),
         SkeletonBox(height: 52, radius: kRadiusMd),
-        SizedBox(height: 12),
+        SizedBox(height: kGap),
         SkeletonBox(height: 52, radius: kRadiusMd),
       ],
     );

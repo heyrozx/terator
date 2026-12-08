@@ -17,7 +17,7 @@ class SearchField extends StatefulWidget {
     super.key,
     required this.hint,
     required this.onSearch,
-    this.padding = const EdgeInsets.fromLTRB(20, 16, 20, 0),
+    this.padding = const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 0),
   });
 
   @override
@@ -51,9 +51,9 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(kRadiusMd),
-      borderSide: const BorderSide(color: kBorder),
+    const border = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
+      borderSide: BorderSide.none,
     );
     return Padding(
       padding: widget.padding,
@@ -77,12 +77,13 @@ class _SearchFieldState extends State<SearchField> {
           filled: true,
           fillColor: kCardWhite,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
+          constraints: const BoxConstraints(minHeight: 48),
+          contentPadding: const EdgeInsets.symmetric(vertical: 14),
           border: border,
           enabledBorder: border,
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            borderSide: const BorderSide(color: kPrimary, width: 1.5),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
+            borderSide: BorderSide(color: kPrimary, width: 1.5),
           ),
         ),
       ),

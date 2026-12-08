@@ -41,24 +41,21 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
         context: context,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
         children: [
           const Text(
             'Pilih desain yang dipakai sebagai default. Kotak abu-abu '
             'menunjukkan posisi logo yang belum diunggah.',
             style: kBody,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           ...KopSuratDesigns.all.map(_buildDesignCard),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-          decoration: const BoxDecoration(
-            color: kCardWhite,
-            border: Border(top: BorderSide(color: kBorder)),
-          ),
+          padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+          color: kCardWhite,
           child: AppTheme.primaryButton(
             label: 'Simpan desain',
             icon: LucideIcons.check,
@@ -72,25 +69,23 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
   Widget _buildDesignCard(KopSuratDesign design) {
     final bool selected = _designId == design.id;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: kGap),
       child: Semantics(
         selected: selected,
         button: true,
         child: Material(
+          // Selected = tint fill (AppTheme.selectedDecoration), no outline.
           color: selected ? kPrimarySoft : kCardWhite,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            side: BorderSide(
-              color: selected ? kPrimary : kBorder,
-              width: selected ? 1.5 : 1,
-            ),
+            borderRadius: BorderRadius.circular(14),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => setState(() => _designId = design.id),
             child: Column(
               children: [
-                // The preview stays on white so it reads as the letter paper.
+                // The preview stays on white so it reads as the letter paper;
+                // the paper shadow separates it from a white tile.
                 Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -98,7 +93,7 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
                   decoration: BoxDecoration(
                     color: kCardWhite,
                     borderRadius: BorderRadius.circular(kRadiusPaper),
-                    border: Border.all(color: kBorder),
+                    boxShadow: kShadowPaper,
                   ),
                   child: KopDesignPreview(
                     kop: widget.kop,
@@ -107,7 +102,7 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
                   child: Row(
                     children: [
                       Expanded(
@@ -116,6 +111,8 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
                           children: [
                             Text(
                               design.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: kLabel.copyWith(
                                   color: selected ? kPrimaryDark : kInk),
                             ),

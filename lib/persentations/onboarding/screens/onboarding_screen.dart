@@ -204,7 +204,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           children: [
             _buildHeader(),
             _buildStepIndicator(),
-            const Divider(height: 1, thickness: 1, color: kBorder),
             Expanded(
               child: _isLoading
                   ? _buildLoading()
@@ -212,7 +211,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       duration: _motion(context, 200),
                       child: SingleChildScrollView(
                         key: ValueKey(_step),
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                        padding: const EdgeInsets.fromLTRB(
+                            kGutter, kGap, kGutter, kGutter),
                         child: _buildStepContent(),
                       ),
                     ),
@@ -226,7 +226,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildLoading() {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(20, 24, 20, 20),
+      padding: EdgeInsets.fromLTRB(kGutter, kGap, kGutter, kGutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -237,8 +237,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           SkeletonBox(height: 14),
           SizedBox(height: 8),
           SkeletonBox(width: 240, height: 14),
-          SizedBox(height: 24),
-          SkeletonBox(height: 52, radius: kRadiusMd),
+          SizedBox(height: 20),
+          SkeletonBox(height: 50, radius: kRadiusMd),
         ],
       ),
     );
@@ -246,17 +246,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
+      padding: const EdgeInsets.fromLTRB(kGutter, 8, 4, 0),
       child: Row(
         children: [
+          Image.asset(
+            'assets/img/terator_mark.png',
+            height: 32,
+            fit: BoxFit.contain,
+            semanticLabel: 'Terator',
+          ),
+          const SizedBox(width: 12),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Panduan memulai', style: kTitle),
+                Text('Panduan memulai',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: kTitle),
                 SizedBox(height: 2),
                 Text(
                   'Tiga langkah sampai surat pertama jadi PDF',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: kCaption,
                 ),
               ],
@@ -281,14 +293,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Container(
             height: 2,
             margin: const EdgeInsets.only(bottom: 22),
-            color: reached ? kPrimary : kBorder,
+            color: reached ? kPrimary : kSurfaceVariant,
           ),
         ));
       }
       children.add(_buildStepDot(i));
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
       child: Row(children: children),
     );
   }
@@ -311,8 +323,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               height: 32,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: reached ? kPrimary : kCardWhite,
-                border: Border.all(color: reached ? kPrimary : kBorder),
+                color: reached ? kPrimary : kSurfaceVariant,
               ),
               child: Center(
                 child: done
@@ -356,7 +367,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Text(step.title, style: kTitle),
         const SizedBox(height: 8),
         Text(step.description, style: kBody),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         _buildStepAction(),
       ],
     );
@@ -473,45 +484,55 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text('Pilih kategori surat', style: kSectionTitle),
-        const SizedBox(height: 12),
+        const SizedBox(height: kGap),
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
+            crossAxisSpacing: kGap,
+            mainAxisSpacing: kGap,
             mainAxisExtent: 84,
           ),
           itemCount: letterCategories.length,
           itemBuilder: (context, i) {
             final cat = letterCategories[i];
-            return InkWell(
-              borderRadius: BorderRadius.circular(kRadiusMd),
-              onTap: () => _openCategory(cat),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: const BoxDecoration(
-                      color: kPrimarySoft,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(cat['icon'] as IconData,
-                        color: kPrimary, size: 22),
+            return Material(
+              color: kCardWhite,
+              borderRadius: BorderRadius.circular(14),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _openCategory(cat),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          color: kPrimarySoft,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(cat['icon'] as IconData,
+                            color: kPrimary, size: 20),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        cat['label'],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: kInk,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    cat['label'],
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: kCaption.copyWith(
-                        color: kInk, fontWeight: FontWeight.w600),
-                  ),
-                ],
+                ),
               ),
             );
           },
@@ -565,22 +586,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final bool nextIsPrimary = !_isLoading && !_stepActionIsPrimary;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-      decoration: const BoxDecoration(
-        color: kCardWhite,
-        border: Border(top: BorderSide(color: kBorder)),
-      ),
+      // White on the tinted canvas; the contrast separates it, no line.
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+      color: kCardWhite,
       child: Row(
         children: [
           if (_step > 0) ...[
             Expanded(
               child: AppTheme.secondaryButton(
                 label: 'Kembali',
-                color: kTextSecondary,
                 onTap: () => _goTo(_step - 1),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: kGap),
           ],
           Expanded(
             flex: 2,

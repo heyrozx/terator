@@ -207,10 +207,10 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
         unselectedLabelStyle:
             const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         tabs: const [
-          Tab(height: 44, text: 'Data diri'),
-          Tab(height: 44, text: 'Pendidikan'),
-          Tab(height: 44, text: 'Kontak & alamat'),
-          Tab(height: 44, text: 'Tanda tangan'),
+          Tab(height: 48, text: 'Data diri'),
+          Tab(height: 48, text: 'Pendidikan'),
+          Tab(height: 48, text: 'Kontak & alamat'),
+          Tab(height: 48, text: 'Tanda tangan'),
         ],
       ),
     );

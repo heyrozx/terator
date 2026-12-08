@@ -22,18 +22,18 @@ class SubscriptionScreen extends StatelessWidget {
       body: BlocBuilder<SubscriptionCubit, SubscriptionState>(
         builder: (context, state) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
             children: [
               _buildStatusCard(state),
-              const SizedBox(height: 28),
+              const SizedBox(height: kSectionGap),
               AppTheme.sectionHeader(title: 'Isi paket Premium'),
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 2),
-                decoration: AppTheme.cardDecoration(),
+                padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+                decoration: AppTheme.cardDecoration(radius: 14),
                 child: const PremiumBenefitList(),
               ),
               if (!state.isPremium) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: kGutter),
                 const SubscriptionTerms(),
                 const SizedBox(height: 8),
                 AppTheme.primaryButton(
@@ -84,36 +84,15 @@ class SubscriptionScreen extends StatelessWidget {
   Widget _buildStatusCard(SubscriptionState state) {
     final isPremium = state.isPremium;
     return Container(
-      padding: kPaddingCard,
-      decoration: AppTheme.cardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  isPremium ? 'Premium aktif' : 'Akun gratis',
-                  style: kTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (isPremium) ...[
-                const SizedBox(width: 10),
-                const PremiumBadge(),
-              ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            isPremium
-                ? 'Semua fitur di bawah ini sudah bisa Anda pakai.'
-                : 'Template gratis dan fitur dasar tetap bisa dipakai tanpa '
-                    'berlangganan.',
-            style: kBody,
-          ),
-        ],
+      padding: const EdgeInsets.all(kGutter),
+      decoration: AppTheme.cardDecoration(radius: 14),
+      child: PremiumHeader(
+        title: isPremium ? 'Premium aktif' : 'Akun gratis',
+        subtitle: isPremium
+            ? 'Semua fitur di bawah ini sudah bisa Anda pakai.'
+            : 'Template gratis dan fitur dasar tetap bisa dipakai tanpa '
+                'berlangganan.',
+        trailing: isPremium ? const PremiumBadge() : null,
       ),
     );
   }
