@@ -154,28 +154,15 @@ class PremiumHeader extends StatelessWidget {
 class PremiumBenefitList extends StatelessWidget {
   const PremiumBenefitList({super.key});
 
-  static const List<({IconData icon, String title, String desc})> _benefits =
-      [
-    (
-      icon: LucideIcons.fileText,
-      title: 'Template surat Premium',
-      desc: 'Semua template bertanda Premium bisa dipakai.',
-    ),
-    (
-      icon: LucideIcons.stamp,
-      title: 'Kop surat di surat',
-      desc: 'Pasang kop instansi Anda di surat yang dibuat.',
-    ),
-    (
-      icon: LucideIcons.users,
-      title: 'Lebih dari 4 Akun Surat',
-      desc: 'Simpan data lebih banyak orang untuk dibuatkan surat.',
-    ),
-    (
-      icon: LucideIcons.megaphoneOff,
-      title: 'Tanpa iklan',
-      desc: 'Banner iklan tidak tampil lagi di aplikasi.',
-    ),
+  static const List<_Benefit> _benefits = [
+    _Benefit(LucideIcons.fileText, 'Template surat Premium',
+        'Semua template bertanda Premium bisa dipakai.'),
+    _Benefit(LucideIcons.stamp, 'Kop surat di surat',
+        'Pasang kop instansi Anda di surat yang dibuat.'),
+    _Benefit(LucideIcons.users, 'Lebih dari 4 Akun Surat',
+        'Simpan data lebih banyak orang untuk dibuatkan surat.'),
+    _Benefit(LucideIcons.megaphoneOff, 'Tanpa iklan',
+        'Banner iklan tidak tampil lagi di aplikasi.'),
   ];
 
   @override
@@ -216,4 +203,11 @@ class PremiumBenefitList extends StatelessWidget {
       ],
     );
   }
+}
+
+class _Benefit {
+  final IconData icon;
+  final String title;
+  final String desc;
+  const _Benefit(this.icon, this.title, this.desc);
 }
