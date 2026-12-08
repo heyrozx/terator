@@ -87,26 +87,23 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
       ),
       body: ListView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
         children: [
           AppTheme.sectionHeader(
             title: widget.title,
             subtitle: 'Semua isian opsional. Isian yang kosong tetap jadi '
                 'teks tebal di surat dan bisa diubah di editor.',
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 12),
           ),
           ...widget.variables.map(_buildField),
         ],
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: kCardWhite,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
+      bottomNavigationBar: ColoredBox(
+        color: kCardWhite,
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 20, 12),
+            padding: const EdgeInsets.fromLTRB(8, 12, kGutter, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +112,8 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
                   padding: const EdgeInsets.only(left: 8, bottom: 8),
                   child: Text(
                     '$filled dari ${widget.variables.length} isian terisi',
-                    style: kCaption,
+                    style: kCaption.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ),
                 Row(
@@ -236,7 +234,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
         break;
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: kGap),
       child: field,
     );
   }

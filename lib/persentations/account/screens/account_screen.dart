@@ -131,7 +131,7 @@ class _AccountScreenState extends State<AccountScreen> {
                       child: _buildList(stateAccount, openCreate),
                     ),
                     // Room for the FAB so it never covers the last row.
-                    const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                    const SliverToBoxAdapter(child: SizedBox(height: 88)),
                   ],
                 ),
               ),
@@ -174,7 +174,7 @@ class _AccountScreenState extends State<AccountScreen> {
     }
     if (state.status != AccountStatusCubit.success) {
       return Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.only(top: kGap),
         child: Column(
           children: List.generate(5, (_) => const _AccountRowSkeleton()),
         ),
@@ -201,7 +201,7 @@ class _AccountScreenState extends State<AccountScreen> {
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: kGap),
       itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
       itemBuilder: (context, index) {
         if (index >= accounts.length) return const _AccountRowSkeleton();
@@ -227,7 +227,7 @@ class _AccountScreenState extends State<AccountScreen> {
             'Akun "${account.name}" akan dihapus. Surat yang sudah tersimpan tidak ikut terhapus.',
             style: kBody,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
@@ -236,10 +236,10 @@ class _AccountScreenState extends State<AccountScreen> {
                   onTap: () => Navigator.pop(context),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: kGap),
               Expanded(
                 child: SizedBox(
-                  height: 52,
+                  height: 50,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: kError,
@@ -284,20 +284,20 @@ class _AccountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final caption = _caption;
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(kRadiusMd),
+        borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
             child: Row(
               children: [
                 AppTheme.avatarInitial(account.name ?? '', size: 40),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,7 +306,7 @@ class _AccountRow extends StatelessWidget {
                         account.name ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: kLabel.copyWith(fontSize: 14),
+                        style: kLabel.copyWith(fontSize: 14.5),
                       ),
                       if (caption.isNotEmpty) ...[
                         const SizedBox(height: 2),
@@ -341,13 +341,13 @@ class _AccountRowSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-      padding: const EdgeInsets.all(14),
-      decoration: AppTheme.cardDecoration(radius: kRadiusMd),
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
+      padding: const EdgeInsets.all(12),
+      decoration: AppTheme.cardDecoration(radius: 14),
       child: const Row(
         children: [
           SkeletonBox(width: 40, height: 40, radius: 20),
-          SizedBox(width: 14),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

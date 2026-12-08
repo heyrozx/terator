@@ -60,14 +60,30 @@ class _NavbarState extends State<Navbar> {
     return Scaffold(
       appBar: _selectedIndex == 0
           ? AppBar(
-              titleSpacing: 20,
+              titleSpacing: kGutter,
               title: Semantics(
                 label: 'Terator',
-                image: true,
-                child: Image.asset(
-                  'assets/img/terator_logo.png',
-                  height: 32,
-                  fit: BoxFit.contain,
+                header: true,
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/img/terator_mark.png',
+                      height: 28,
+                      fit: BoxFit.contain,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Terator',
+                      style: TextStyle(
+                        color: kInk,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               actions: [_buildSubscriptionAction()],
@@ -77,33 +93,31 @@ class _NavbarState extends State<Navbar> {
               actions: [_buildSubscriptionAction()],
             ),
       body: _widgetOptions.elementAt(_selectedIndex),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _onItemTapped,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(LucideIcons.house),
-              label: 'Beranda',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.folder),
-              selectedIcon: Icon(LucideIcons.folderOpen),
-              label: 'File Saya',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.idCard),
-              label: 'Akun Surat',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.settings),
-              label: 'Pengaturan',
-            ),
-          ],
-        ),
+      // White bar on the tinted canvas: the contrast separates it, no line.
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: kCardWhite,
+        indicatorColor: kPrimarySoft,
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onItemTapped,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(LucideIcons.house),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.folder),
+            selectedIcon: Icon(LucideIcons.folderOpen),
+            label: 'File Saya',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.idCard),
+            label: 'Akun Surat',
+          ),
+          NavigationDestination(
+            icon: Icon(LucideIcons.settings),
+            label: 'Pengaturan',
+          ),
+        ],
       ),
     );
   }

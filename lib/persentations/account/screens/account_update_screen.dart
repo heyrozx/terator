@@ -203,7 +203,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
           children: [
             _buildTabBar(),
             BannerAdWidget(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              margin: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 0),
               placement: BannerPlacement.editAccountPage,
             ),
             Expanded(
@@ -225,18 +225,15 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   }
 
   Widget _buildTabBar() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: kCardWhite,
-        border: Border(bottom: BorderSide(color: kBorder)),
-      ),
+    return ColoredBox(
+      color: kSurface,
       child: TabBar(
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        // First tab lines up with the 20px content padding below.
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        labelPadding: const EdgeInsets.only(right: 24),
+        // First tab lines up with the 16px page gutter below.
+        padding: const EdgeInsets.symmetric(horizontal: kGutter),
+        labelPadding: const EdgeInsets.only(right: 20),
         indicatorSize: TabBarIndicatorSize.label,
         labelColor: kPrimary,
         unselectedLabelColor: kTextMuted,
@@ -247,10 +244,10 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
         unselectedLabelStyle:
             const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         tabs: const [
-          Tab(height: 48, text: 'Data diri'),
-          Tab(height: 48, text: 'Pendidikan'),
-          Tab(height: 48, text: 'Kontak & alamat'),
-          Tab(height: 48, text: 'Tanda tangan'),
+          Tab(height: 44, text: 'Data diri'),
+          Tab(height: 44, text: 'Pendidikan'),
+          Tab(height: 44, text: 'Kontak & alamat'),
+          Tab(height: 44, text: 'Tanda tangan'),
         ],
       ),
     );
@@ -259,7 +256,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   Widget _buildTabPage(List<Widget> children) {
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
       children: children,
     );
   }
@@ -278,7 +275,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
       _buildInput(_religionController, 'Agama'),
       _buildInput(_maritalStatusController, 'Status perkawinan'),
       _buildInput(_parentNameController, 'Nama orang tua/wali', isLast: true),
-      const SizedBox(height: 28),
+      const SizedBox(height: kSectionGap),
       AppTheme.sectionHeader(
         title: 'Pekerjaan',
         subtitle: 'Untuk surat kantor, lamaran, dan surat tugas',
@@ -314,7 +311,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
           keyboardType: TextInputType.phone),
       _buildInput(_emailController, 'Email',
           keyboardType: TextInputType.emailAddress, isLast: true),
-      const SizedBox(height: 28),
+      const SizedBox(height: kSectionGap),
       AppTheme.sectionHeader(
         title: 'Alamat',
         subtitle: 'Kota dipakai di baris tempat dan tanggal surat',
@@ -322,7 +319,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
       _buildInput(_addressController, 'Alamat'),
       _buildInput(_letterCityWrittenController, 'Kota tempat menulis surat',
           isRequired: true, hint: 'Contoh: Surabaya', isLast: true),
-      const SizedBox(height: 28),
+      const SizedBox(height: kSectionGap),
       AppTheme.sectionHeader(title: 'Lainnya'),
       _buildInput(_heightOrWeightController, 'Tinggi/berat badan',
           hint: 'Contoh: 165 cm/60 kg', isLast: true),
@@ -330,9 +327,9 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   }
 
   Widget _buildSignatureTab() {
-    final double size = (MediaQuery.of(context).size.width - 40) >= 256
+    final double size = (MediaQuery.of(context).size.width - kGutter * 2) >= 256
         ? 256
-        : (MediaQuery.of(context).size.width - 40);
+        : (MediaQuery.of(context).size.width - kGutter * 2);
     return _buildTabPage([
       AppTheme.sectionHeader(
         title: 'Tanda tangan',
@@ -345,11 +342,10 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
           height: size,
           decoration: BoxDecoration(
             color: kCardWhite,
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            border: Border.all(color: kBorder),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(kRadiusMd - 1),
+            borderRadius: BorderRadius.circular(14),
             child: Stack(
               children: [
                 if (signatureText != null)
@@ -366,7 +362,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
           ),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: 4),
       Align(
         alignment: Alignment.centerRight,
         child: TextButton.icon(
@@ -386,11 +382,8 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
 
   Widget _buildSaveBar() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      decoration: const BoxDecoration(
-        color: kCardWhite,
-        border: Border(top: BorderSide(color: kBorder)),
-      ),
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+      color: kCardWhite,
       child: SafeArea(
         top: false,
         child: AppTheme.primaryButton(
@@ -410,7 +403,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
     bool isLast = false,
   }) {
     return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
+      padding: EdgeInsets.only(bottom: isLast ? 0 : kGap),
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,

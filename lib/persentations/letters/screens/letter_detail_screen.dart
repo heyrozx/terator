@@ -244,42 +244,35 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            padding: const EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0),
             child: _buildKopSwitch(),
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 20, 28, 20),
-              // A4 proportions, so the preview reads as a sheet of paper
-              // lying on the desk rather than a framed panel.
-              child: Center(
-                child: AspectRatio(
-                  aspectRatio: 1 / 1.414,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: kCardWhite,
-                      borderRadius: BorderRadius.circular(kRadiusPaper),
-                      border: Border.all(color: kBorder, width: 0.8),
-                      boxShadow: kShadowPaper,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: _buildPreviewBody(),
-                  ),
+              // The sheet fills the space under the kop row: a fixed A4 ratio
+              // left empty bands above and below on tall phones.
+              padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, kGutter),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: kCardWhite,
+                  borderRadius: BorderRadius.circular(kRadiusPaper),
+                  boxShadow: kShadowPaper,
                 ),
+                clipBehavior: Clip.antiAlias,
+                child: _buildPreviewBody(),
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: kCardWhite,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
+      bottomNavigationBar: ColoredBox(
+        color: kCardWhite,
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            padding: const EdgeInsets.symmetric(
+                horizontal: kGutter, vertical: 12),
             child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
               builder: (context, subState) {
                 final locked = isPremiumLetter && !subState.isPremium;
@@ -301,7 +294,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: kGap),
                     ],
                     AppTheme.primaryButton(
                       label: 'Gunakan template ini',
@@ -331,14 +324,13 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
         return Material(
           color: kCardWhite,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(kRadiusMd),
-            side: const BorderSide(color: kBorder),
+            borderRadius: BorderRadius.circular(14),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _toggleKop(!value),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
               child: Row(
                 children: [
                   Expanded(

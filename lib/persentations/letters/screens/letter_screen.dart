@@ -52,8 +52,12 @@ class _LetterScreenState extends State<LetterScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-                  child: Text('${filtered.length} template', style: kCaption),
+                  padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGap),
+                  child: Text(
+                    '${filtered.length} template',
+                    style: kCaption.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()]),
+                  ),
                 ),
               ),
               if (filtered.isEmpty)
@@ -103,7 +107,7 @@ class _LetterScreenState extends State<LetterScreen> {
           Align(
             alignment: Alignment.bottomCenter,
             child: BannerAdWidget(
-              margin: const EdgeInsets.only(left: 15, right: 15),
+              margin: const EdgeInsets.symmetric(horizontal: kGutter),
               placement: BannerPlacement.settingPage,
             ),
           ),
@@ -134,22 +138,21 @@ class LetterTemplateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+      padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
       child: Material(
         color: kCardWhite,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(kRadiusLg),
-          side: const BorderSide(color: kBorder),
+          borderRadius: BorderRadius.circular(14),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
             child: Row(
               children: [
-                PaperThumbnail(width: 44, seed: seed),
-                const SizedBox(width: 14),
+                PaperThumbnail(width: 36, seed: seed),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,10 +161,10 @@ class LetterTemplateTile extends StatelessWidget {
                         title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: kLabel.copyWith(fontSize: 14),
+                        style: kLabel.copyWith(fontSize: 14.5),
                       ),
                       if (subtitle != null && subtitle!.isNotEmpty) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           subtitle!,
                           maxLines: 1,
@@ -170,7 +173,7 @@ class LetterTemplateTile extends StatelessWidget {
                         ),
                       ],
                       if (isPremium) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         const PremiumBadge(compact: true),
                       ],
                     ],
