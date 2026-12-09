@@ -140,22 +140,29 @@ class _AccountScreenState extends State<AccountScreen> {
                       child: _buildList(stateAccount, openCreate),
                     ),
                     // Room for the FAB so it never covers the last row.
-                    const SliverToBoxAdapter(child: SizedBox(height: 88)),
+                    SliverToBoxAdapter(
+                        child: SizedBox(
+                            height: 88 + MediaQuery.paddingOf(context).bottom)),
                   ],
                 ),
               ),
-              floatingActionButton: Badge(
-                isLabelVisible: !subscription.isPremium && accountCount > 3,
-                alignment: Alignment.topLeft,
-                backgroundColor: kPremium,
-                label: const Icon(LucideIcons.crown, size: 12, color: kInk),
-                // Shape and ink fill come from the app's FAB theme.
-                child: FloatingActionButton.extended(
-                  onPressed: openCreate,
-                  icon: const Icon(LucideIcons.userPlus, size: 20),
-                  label: const Text(
-                    'Tambah akun',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+              // Lifted above the floating bottom bar the page extends behind.
+              floatingActionButton: Padding(
+                padding: EdgeInsets.only(
+                    bottom: MediaQuery.paddingOf(context).bottom),
+                child: Badge(
+                  isLabelVisible: !subscription.isPremium && accountCount > 3,
+                  alignment: Alignment.topLeft,
+                  backgroundColor: kPremium,
+                  label: const Icon(LucideIcons.crown, size: 12, color: kInk),
+                  // Shape and ink fill come from the app's FAB theme.
+                  child: FloatingActionButton.extended(
+                    onPressed: openCreate,
+                    icon: const Icon(LucideIcons.userPlus, size: 20),
+                    label: const Text(
+                      'Tambah akun',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ),

@@ -299,7 +299,10 @@ class _MyFileScreenState extends State<MyFileScreen> {
                 },
               ),
             ),
-            const SliverToBoxAdapter(child: SizedBox(height: 80)),
+            SliverToBoxAdapter(
+                child: SizedBox(
+                    height:
+                        kSectionGap + MediaQuery.paddingOf(context).bottom)),
           ],
         ),
       ),

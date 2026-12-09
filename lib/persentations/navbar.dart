@@ -82,35 +82,13 @@ class _NavbarState extends State<Navbar> {
         ),
         actions: [_buildSubscriptionAction()],
       ),
+      // Pages scroll behind the floating bar; their scroll views add
+      // MediaQuery.paddingOf(context).bottom so the last row stays reachable.
+      extendBody: true,
       body: _widgetOptions.elementAt(_selectedIndex),
-      bottomNavigationBar: DecoratedBox(
-        // Same paper colour as the page, so one hairline marks the edge.
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: _onItemTapped,
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(LucideIcons.house),
-              label: 'Beranda',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.folder),
-              selectedIcon: Icon(LucideIcons.folderOpen),
-              label: 'File Saya',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.idCard),
-              label: 'Akun Surat',
-            ),
-            NavigationDestination(
-              icon: Icon(LucideIcons.settings),
-              label: 'Pengaturan',
-            ),
-          ],
-        ),
+      bottomNavigationBar: _FloatingNavBar(
+        selectedIndex: _selectedIndex,
+        onSelected: _onItemTapped,
       ),
     );
   }
@@ -174,6 +152,90 @@ class _NavbarState extends State<Navbar> {
           ),
         );
       },
+    );
+  }
+}
+
+class _NavItem {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  const _NavItem(this.icon, this.selectedIcon, this.label);
+}
+
+/// Icon-only bottom bar drawn as a white pill floating above the canvas.
+/// Labels stay available as tooltips and screen-reader text.
+class _FloatingNavBar extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  const _FloatingNavBar(
+      {required this.selectedIndex, required this.onSelected});
+
+  static const _items = [
+    _NavItem(LucideIcons.house, LucideIcons.house, 'Beranda'),
+    _NavItem(LucideIcons.folder, LucideIcons.folderOpen, 'File Saya'),
+    _NavItem(LucideIcons.idCard, LucideIcons.idCard, 'Akun Surat'),
+    _NavItem(LucideIcons.settings, LucideIcons.settings, 'Pengaturan'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(kGutter + 8, 4, kGutter + 8, 0),
+        child: Container(
+          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: kCardWhite,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: kShadowFloating,
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < _items.length; i++)
+                Expanded(child: _buildItem(i)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItem(int index) {
+    final item = _items[index];
+    final selected = index == selectedIndex;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: item.label,
+        child: InkResponse(
+          onTap: () => onSelected(index),
+          radius: 28,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              width: 48,
+              height: 40,
+              decoration: BoxDecoration(
+                color: selected ? kPrimarySoft : Colors.transparent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                selected ? item.selectedIcon : item.icon,
+                size: 22,
+                color: selected ? kPrimary : kTextMuted,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

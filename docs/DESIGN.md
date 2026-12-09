@@ -39,9 +39,8 @@ Tidak ada gradien selain logo.
 
 ## Tipografi
 
-**Selawik**, huruf open-source Microsoft yang ukurannya sama dengan Segoe UI
-(SIL OFL, dibundel di `assets/fonts`, dipasang sebagai font aplikasi). Skala
-Fluent mobile: `kDisplay` 28/600, `kTitleLarge` 24/600, `kTitle` 20/600,
+**Roboto** (Apache 2.0), dibundel di `assets/fonts` supaya tampil sama di
+semua perangkat tanpa internet, dipasang sebagai font aplikasi. Skala: `kDisplay` 28/600, `kTitleLarge` 24/600, `kTitle` 20/600,
 `kSectionTitle` 16/600, `kLabel` 16/400 (teks utama baris), `kBody` 14,
 `kCaption` 13, `kOverline` 14/600 abu-abu untuk header grup. Gaya yang dipasang
 di `ButtonStyle`/`TabBar` harus menyebut `fontFamily: kFontFamily` karena tidak
@@ -51,7 +50,7 @@ mewarisi font tema.
 
 - Baris (`PlainRow`) dikelompokkan dalam kartu putih (`CardGroup`), dipisah
   `RowDivider` yang menjorok sejajar teks.
-- Kartu: putih, radius 8, `kShadowCard` (Fluent shadow 4). Tanpa garis tepi.
+- Kartu: putih, radius 8, `kShadowCard` (bayangan tipis dan lebar, nyaris tak terlihat). Tanpa garis tepi.
 - Radius: 2 kertas, 4 kontrol kecil, 6 tombol dan input, 8 kartu, 12 sheet.
 - Input: isian putih tanpa garis tepi; saat fokus muncul garis bawah biru 2 px
   (ciri khas Fluent).
@@ -63,8 +62,10 @@ mewarisi font tema.
 - Tab utama: app bar berisi logo + "Terator" dan tombol Premium; judul halaman
   di badan layar (`PageTitle`, 28/600).
 - Layar turunan: `AppTheme.modernAppBar`, judul 18/600 rata kiri.
-- Navigasi bawah putih dengan garis tipis di atasnya; tab aktif berupa ikon dan
-  label biru, tanpa pill.
+- Navigasi bawah mengambang: pil putih dengan `kShadowFloating`, hanya ikon
+  (label ada di tooltip dan pembaca layar). Tab aktif berupa ikon biru di atas
+  latar `kPrimarySoft`. Halaman bergulir di belakangnya (`extendBody`), jadi
+  setiap daftar tab menambah `MediaQuery.paddingOf(context).bottom` di akhir.
 - Tombol utama biru brand (`AppTheme.primaryButton`, tinggi 48), satu per
   layar. Tombol sekunder berisian `kPrimarySoft`.
 - Avatar akun: inisial biru di atas `kPrimarySoft` (`AppTheme.avatarInitial`).

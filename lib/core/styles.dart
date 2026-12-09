@@ -42,9 +42,9 @@ const Color kError = Color(0xFFC50F1F);
 const Color kErrorSoft = Color(0xFFFDF3F4);
 const Color kWarning = Color(0xFF8A3707);
 
-// Selawik: Microsoft's open-source, Segoe UI metric-compatible face. Set as
-// the app font in main.dart; bundled in assets/fonts (300, 400, 600, 700).
-const String kFontFamily = 'Selawik';
+// Roboto, bundled under assets/fonts. Set as the theme font in main.dart;
+// component TextStyles must name it explicitly (they don't inherit it).
+const String kFontFamily = 'Roboto';
 
 // Fluent corner radii: small controls 4, buttons/inputs 6, cards 8.
 const double kRadiusPaper = 2.0;
@@ -61,19 +61,19 @@ const double kSectionGap = 24;
 const EdgeInsets kPaddingPage = EdgeInsets.symmetric(horizontal: kGutter);
 const EdgeInsets kPaddingCard = EdgeInsets.all(12);
 
-// Fluent shadow 4: what lifts a white card off the grey canvas.
+// Light, wide shadow that lifts a white card off the grey canvas.
 const List<BoxShadow> kShadowCard = [
-  BoxShadow(color: Color(0x1F000000), blurRadius: 2),
-  BoxShadow(color: Color(0x24000000), blurRadius: 4, offset: Offset(0, 2)),
+  BoxShadow(color: Color(0x0A000000), blurRadius: 2),
+  BoxShadow(color: Color(0x0F101828), blurRadius: 16, offset: Offset(0, 4)),
 ];
 
 // Letter paper keeps the same Fluent shadow as a card.
 const List<BoxShadow> kShadowPaper = kShadowCard;
 
-// Fluent shadow 28: flyouts, dropdowns and floating bars.
+// Flyouts, toasts and the floating bottom bar.
 const List<BoxShadow> kShadowFloating = [
-  BoxShadow(color: Color(0x33000000), blurRadius: 8),
-  BoxShadow(color: Color(0x3D000000), blurRadius: 28, offset: Offset(0, 14)),
+  BoxShadow(color: Color(0x0D000000), blurRadius: 4),
+  BoxShadow(color: Color(0x1A101828), blurRadius: 32, offset: Offset(0, 10)),
 ];
 
 // Fluent type ramp (mobile). One family; hierarchy comes from size/weight.

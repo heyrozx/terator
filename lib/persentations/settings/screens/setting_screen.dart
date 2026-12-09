@@ -60,7 +60,8 @@ class _SettingScreenState extends State<SettingScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 96),
+        padding: EdgeInsets.only(
+            bottom: kSectionGap + MediaQuery.paddingOf(context).bottom),
         children: [
           const PageTitle(title: 'Pengaturan'),
           const BannerAdWidget(

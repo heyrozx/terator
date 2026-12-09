@@ -112,7 +112,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverToBoxAdapter(child: _buildBookmarkSection(context)),
           SliverToBoxAdapter(child: _buildTutorialRow()),
-          const SliverToBoxAdapter(child: SizedBox(height: kSectionGap)),
+          SliverToBoxAdapter(
+              child: SizedBox(
+                  height: kSectionGap + MediaQuery.paddingOf(context).bottom)),
         ],
       ),
     );

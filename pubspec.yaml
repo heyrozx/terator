@@ -74,18 +74,20 @@ flutter:
     - assets/icons/pribadi.png
     - assets/icons/keuangan.png
 
-  # Selawik (Microsoft, SIL OFL, assets/fonts/Selawik-OFL.txt): the open
-  # Segoe UI metric-compatible face, used for all app text (Fluent 2 look).
+  # Roboto (Google, Apache 2.0, assets/fonts/Roboto-LICENSE.txt), bundled so
+  # every platform renders the same face, offline.
   fonts:
-    - family: Selawik
+    - family: Roboto
       fonts:
-        - asset: assets/fonts/Selawik-Light.ttf
+        - asset: assets/fonts/Roboto-300.ttf
           weight: 300
-        - asset: assets/fonts/Selawik-Regular.ttf
+        - asset: assets/fonts/Roboto-400.ttf
           weight: 400
-        - asset: assets/fonts/Selawik-Semibold.ttf
+        - asset: assets/fonts/Roboto-500.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-600.ttf
           weight: 600
-        - asset: assets/fonts/Selawik-Bold.ttf
+        - asset: assets/fonts/Roboto-700.ttf
           weight: 700
 
   # fonts:
