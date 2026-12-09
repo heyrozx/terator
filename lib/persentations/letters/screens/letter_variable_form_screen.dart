@@ -87,19 +87,29 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
       ),
       body: ListView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
+        padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 24),
         children: [
-          AppTheme.sectionHeader(
-            title: widget.title,
-            subtitle: 'Semua isian opsional. Isian yang kosong tetap jadi '
-                'teks tebal di surat dan bisa diubah di editor.',
-            padding: const EdgeInsets.only(bottom: 12),
+          Text(
+            widget.title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: kTitleLarge,
           ),
+          const SizedBox(height: 6),
+          const Text(
+            'Semua isian opsional. Isian yang kosong tetap jadi teks tebal '
+            'di surat dan bisa diubah di editor.',
+            style: kBody,
+          ),
+          const SizedBox(height: kSectionGap),
           ...widget.variables.map(_buildField),
         ],
       ),
-      bottomNavigationBar: ColoredBox(
-        color: kCardWhite,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: kSurface,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -234,7 +244,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
         break;
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: kGap),
+      padding: const EdgeInsets.only(bottom: 12),
       child: field,
     );
   }

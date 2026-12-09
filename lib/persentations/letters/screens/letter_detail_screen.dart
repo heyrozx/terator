@@ -243,15 +243,14 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0),
-            child: _buildKopSwitch(),
-          ),
+          _buildKopSwitch(),
+          const RowDivider(),
           Expanded(
             child: Padding(
               // The sheet fills the space under the kop row: a fixed A4 ratio
-              // left empty bands above and below on tall phones.
-              padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, kGutter),
+              // left empty bands above and below on tall phones. The wider
+              // side margin keeps it reading as a sheet lying on the desk.
+              padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -266,8 +265,11 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: ColoredBox(
-        color: kCardWhite,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: kSurface,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
         child: SafeArea(
           top: false,
           child: Padding(
@@ -294,7 +296,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: kGap),
+                      const SizedBox(height: 10),
                     ],
                     AppTheme.primaryButton(
                       label: 'Gunakan template ini',
@@ -321,51 +323,50 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
       builder: (context, subState) {
         final value = _kopEnabled && subState.isPremium;
-        return Material(
-          color: kCardWhite,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          clipBehavior: Clip.antiAlias,
+        return MergeSemantics(
           child: InkWell(
             onTap: () => _toggleKop(!value),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                'Gunakan kop surat',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: kLabel.copyWith(fontSize: 14),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(kGutter, 10, 12, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              const Flexible(
+                                child: Text(
+                                  'Gunakan kop surat',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: kLabel,
+                                ),
                               ),
-                            ),
-                            if (!subState.isPremium) ...[
-                              const SizedBox(width: 8),
-                              const PremiumBadge(compact: true),
+                              if (!subState.isPremium) ...[
+                                const SizedBox(width: 8),
+                                const PremiumBadge(compact: true),
+                              ],
                             ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Tampilkan kop di bagian atas surat ini',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: kCaption,
-                        ),
-                      ],
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            'Tampilkan kop di bagian atas surat ini',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: kCaption,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Switch(value: value, onChanged: _toggleKop),
-                ],
+                    const SizedBox(width: 8),
+                    Switch(value: value, onChanged: _toggleKop),
+                  ],
+                ),
               ),
             ),
           ),

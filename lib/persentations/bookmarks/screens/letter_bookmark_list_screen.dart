@@ -174,14 +174,17 @@ class _LetterBookmarkListScreenState extends State<LetterBookmarkListScreen> {
                           ),
                         ),
                       )
-                    : ListView.builder(
+                    : ListView.separated(
                         physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.only(top: 12, bottom: 24),
+                        padding: const EdgeInsets.only(bottom: 24),
                         itemCount: bookmarks.length + 1,
+                        separatorBuilder: (context, index) => index == 0
+                            ? const SizedBox.shrink()
+                            : const RowDivider(indent: 68),
                         itemBuilder: (context, index) => index == 0
                             ? Padding(
                                 padding: const EdgeInsets.fromLTRB(
-                                    kGutter, 0, kGutter, kGap),
+                                    kGutter, 16, kGutter, 4),
                                 child: Text(
                                   '${bookmarks.length} surat tersimpan',
                                   style: kCaption.copyWith(fontFeatures: const [
@@ -230,32 +233,35 @@ class _BookmarkSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 24),
+      padding: const EdgeInsets.only(top: 12, bottom: 24),
       children: [
-        const SkeletonBox(height: 48, radius: kRadiusMd),
-        const SizedBox(height: 12),
-        for (var i = 0; i < 5; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: kGap),
-            padding: const EdgeInsets.all(12),
-            decoration: AppTheme.cardDecoration(radius: 14),
-            child: const Row(
+        const Padding(
+          padding: kPaddingPage,
+          child: SkeletonBox(height: 48, radius: kRadiusMd),
+        ),
+        const SizedBox(height: 56),
+        for (var i = 0; i < 6; i++) ...[
+          if (i > 0) const RowDivider(indent: 68),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+            child: Row(
               children: [
-                SkeletonBox(width: 36, height: 50, radius: kRadiusPaper),
-                SizedBox(width: 12),
+                SkeletonBox(width: 34, height: 48, radius: kRadiusPaper),
+                SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SkeletonBox(height: 12),
                       SizedBox(height: 8),
-                      SkeletonBox(width: 100, height: 10),
+                      SkeletonBox(width: 110, height: 10),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+        ],
       ],
     );
   }

@@ -5,88 +5,92 @@ butuh surat resmi hari ini, di HP Android kelas menengah. Layar aplikasi adalah
 layar kerja: cari template, isi data, ekspor PDF. Kejelasan lebih penting dari
 dekorasi.
 
-## Konsep
+## Konsep: kertas dan tinta
 
-**Kertas di atas meja.** Kanvas kebiruan yang tenang, kartu putih tanpa garis
-tepi, dan surat yang tampil sebagai lembar kertas. Warna utama adalah biru dari
-goresan huruf T di logo Terator (`assets/img/terator_mark.png`).
+Aplikasi ini membuat surat resmi, jadi tampilannya meminjam bahasa kertas:
+kanvas putih hangat, teks tinta hampir hitam, judul serif seperti kop dan isi
+surat. Warna adalah pengecualian, bukan dekorasi.
 
-Referensi pemisahan dan jarak: DESIGN.md Wise, Revolut dan Todoist
-(getdesign.md / awesome-design-md). Kartu putih di atas kanvas berwarna,
-pemisahan lewat kontras permukaan, state terpilih berupa tint, grid 4pt.
+Referensi (dipilih dari screenshot App Store): Bear, Notion dan Craft. Yang
+diambil: judul besar serif di atas halaman, daftar polos dengan garis rambut,
+satu warna aksen, kertas putih sebagai satu-satunya "kartu".
 
-**Elemen yang diingat:** template surat tampil sebagai lembar kertas mini
-(`PaperThumbnail`), bukan kotak ikon. Pengguna melihat "surat", bukan menu.
+**Elemen yang diingat:** template dan surat tampil sebagai lembar kertas
+(`PaperThumbnail`) yang tergeletak di atas meja, bukan kotak ikon.
 
 ## Warna (`lib/core/styles.dart`)
 
 | Token | Hex | Peran |
 |---|---|---|
-| `kPrimary` | `#3B3FE6` | Tombol utama, kartu hero Beranda, state aktif |
-| `kPrimaryDark` | `#2A2DB8` | Teks di atas `kPrimarySoft` |
-| `kPrimarySoft` | `#E7E8FD` | State terpilih, kotak ikon, tombol sekunder |
-| `kViolet` | `#8B3DF5` | Ujung ungu logo; aksen kecil di dekat logo saja |
-| `kInk` / `kTextPrimary` | `#161A2B` | Teks utama |
-| `kTextSecondary` | `#4D5368` | Teks pendukung |
-| `kTextMuted` | `#6B7085` | Keterangan, ikon non-aktif (AA 4.9:1 di putih) |
-| `kBorder` | `#E9EAF3` | Hanya garis pemisah antar baris di dalam satu kartu |
-| `kSurface` | `#EEF0F8` | Kanvas scaffold dan app bar ("meja") |
-| `kSurfaceVariant` | `#E4E6F2` | Skeleton, track switch |
-| `kCardWhite` | `#FFFFFF` | Kartu, app bar, "kertas" |
-| `kPremium` | `#F2B200` | Lencana Premium (teks `kInk` di atasnya) |
-| `kPremiumSoft` / `kPremiumText` | `#FFF5D6` / `#7A5200` | Latar dan teks info Premium |
-| `kSuccess` / `kError` / `kWarning` | `#12805C` / `#C8322B` / `#9A5B00` | Status |
+| `kSurface` | `#FCFBF8` | Kanvas semua layar, app bar, sheet, dialog |
+| `kSurfaceVariant` | `#F2F0EA` | Isian "cekung": pencarian, input, chip, blok pengelompok, tombol sekunder |
+| `kCardWhite` | `#FFFFFF` | Hanya kertas: pratinjau surat, `PaperThumbnail` |
+| `kBorder` | `#E8E4DB` | Garis rambut antar baris dan di atas bar bawah. Bukan untuk membingkai kotak |
+| `kInk` | `#1C1B19` | Teks utama, ikon, tombol utama |
+| `kTextSecondary` | `#4F4C45` | Paragraf |
+| `kTextMuted` | `#6F6B64` | Keterangan (AA 4.5:1 di semua permukaan) |
+| `kPrimary` | `#3B3FE6` | Biru huruf T di logo. Aksen: tautan, fokus, switch, tanda centang |
+| `kPrimarySoft` | `#EBEBFC` | Latar item terpilih |
+| `kViolet` | `#8B3DF5` | Ujung ungu logo, hanya di dekat logo |
+| `kPremiumSoft` / `kPremiumText` | `#FBF1D3` / `#6E4B00` | Lencana dan info Premium |
+| `kSuccess` / `kError` / `kWarning` | `#1E7A4F` / `#B42318` / `#8A5300` | Status |
 
-Satu-satunya gradien adalah logo itu sendiri. Permukaan lain warna solid.
-Kategori surat tidak diberi warna berbeda: satu warna utama, ikon garis.
+Tidak ada gradien selain logo. Kategori surat tidak diberi warna berbeda.
 
 ## Tipografi
 
-Plus Jakarta Sans (huruf yang dirancang untuk identitas kota Jakarta) lewat
-`google_fonts`. Skala: 26/700 judul layar besar, 20/700 judul, 16/700 judul
-bagian, 14/400 isi, 13/600 label, 12/500 keterangan. Isi surat tetap memakai
-huruf serif dari HTML template.
+- Judul: **Newsreader** (serif, SIL OFL, dibundel di `assets/fonts`).
+  `kDisplay` 32 untuk judul halaman, `kTitleLarge` 26, `kTitle` 21,
+  `kSectionTitle` 19, semuanya 600.
+- Isi dan label: Plus Jakarta Sans lewat `google_fonts`. `kLabel` 15/600,
+  `kBody` 14, `kCaption` 13/500, `kOverline` 11.5 kapital untuk label grup.
+- Angka memakai `FontFeature.tabularFigures()`.
 
-## Bentuk
+## Bentuk dan jarak
 
-- Radius: 6 untuk lembar kertas, 8 chip/lencana, 12 input/tombol, 16 kartu dan
-  bottom sheet.
-- Tanpa outline abu-abu. Kartu, input, chip dan baris adalah permukaan putih
-  di atas kanvas `kSurface`. State terpilih memakai isian `kPrimarySoft`.
-  Bayangan hanya untuk lembar kertas (`kShadowPaper`).
-- Jarak (grid 4pt): tepi layar 16, antar item 8, judul bagian ke isi 8, antar
-  bagian 20, padding baris 12 sampai 14.
+- Daftar adalah baris polos (`PlainRow`) di atas kanvas, dipisah garis rambut
+  (`RowDivider`) yang menjorok sejajar teks. Tidak ada kartu putih per baris.
+- Pengelompokan yang benar-benar perlu memakai blok cekung
+  (`AppTheme.cardDecoration()`), tanpa garis tepi dan tanpa bayangan.
+- Ikon di baris berupa ikon garis tinta ukuran 20, tanpa kotak berwarna.
+- Bayangan hanya untuk kertas (`kShadowPaper`) dan elemen melayang.
+- Radius: 3 kertas, 6 lencana, 10 input dan tombol, 14 blok, 18 sheet.
+- Jarak (grid 4pt): tepi layar 20, antar item 8, judul bagian ke isi 8,
+  antar bagian 24 sampai 32, tinggi baris minimal 56.
 
 ## Komponen
 
-- App bar sewarna kanvas tanpa garis bawah; Beranda menampilkan logo + "Terator".
-- Navigasi bawah `NavigationBar` M3 putih dengan label lengkap.
-- Satu tombol utama per layar (`AppTheme.primaryButton`), tombol sekunder
-  berupa isian tint (`AppTheme.secondaryButton`).
-- Ikon di baris daftar diletakkan di kotak 36x36 `kPrimarySoft`.
+- Tab utama: app bar hanya berisi logo + "Terator" (serif) dan tombol Premium;
+  judul halaman ada di badan layar sebagai `PageTitle`.
+- Layar turunan: `AppTheme.modernAppBar` dengan judul sans kecil.
+- Navigasi bawah sewarna kanvas dengan satu garis rambut di atasnya.
+- Tombol utama tinta solid (`AppTheme.primaryButton`), satu per layar. Tombol
+  sekunder berisian cekung.
+- Avatar akun: monogram serif (`AppTheme.avatarInitial`).
 - Ikon: Lucide (`lucide_icons_flutter`) saja.
-- Lencana Premium: `PremiumBadge`, kuning solid dengan teks gelap.
-- State kosong: `EmptyState` (ikon, judul, satu kalimat, satu aksi).
+- State kosong: `EmptyState` (ikon tipis, judul serif, satu kalimat, satu aksi).
 
 ## Mode gelap
 
-Belum ada. Surat adalah kertas putih dan situs produk juga terang, jadi
-aplikasi tetap terang. Ini keputusan yang dicatat, bukan lupa.
+Belum ada. Surat adalah kertas putih, jadi aplikasi tetap terang. Ini
+keputusan yang dicatat, bukan lupa.
 
-## Wireframe (HP 360)
+## Wireframe Beranda (HP 360)
 
 ```
 ┌────────────────────────────┐
-│ [T] Terator        [Prem]  │  app bar kanvas
-│ ┌ hero biru ─────── [kertas]┐
-│ │ Mau buat surat apa?       │
-│ │ [ Cari template...      ] │
-│ └───────────────────────────┘
-│ [4 surat dibuat][3 akun]   │
-│ Kategori surat             │
-│ (o)  (o)  (o)  (o)         │  grid 4 kolom
-│ Sering dipakai             │
-│ [kertas][kertas][kertas]   │  PaperThumbnail
+│ [T] Terator       Premium  │
+│ Selamat pagi               │
+│ Mau buat surat apa         │  serif 32
+│ hari ini?                  │
+│ [ Cari template...       ] │  cekung
+│                            │
+│ Sering dipakai             │  serif 21
+│ ▭  ▭  ▭  ▭                 │  lembar kertas
+│ Kategori                   │
+│ ⌂ Sekolah     17 template >│  baris polos
+│ ───────────────────────────│
+│ ⌂ Pekerjaan   16 template >│
 ├────────────────────────────┤
 │ Beranda  File  Akun  Atur  │
 └────────────────────────────┘

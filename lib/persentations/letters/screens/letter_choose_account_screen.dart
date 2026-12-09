@@ -127,31 +127,36 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
               Expanded(
                 child: ListView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
                   children: [
                     const Padding(
-                      padding: EdgeInsets.only(bottom: kGap),
+                      padding: EdgeInsets.fromLTRB(kGutter, 0, kGutter, 12),
                       child: Text(
                         'Data akun yang dipilih akan mengisi surat ini.',
                         style: kBody,
                       ),
                     ),
-                    for (final account in accounts)
+                    for (var i = 0; i < accounts.length; i++) ...[
+                      if (i > 0) const RowDivider(indent: 74),
                       _AccountRow(
-                        account: account,
-                        selected: selected?.id == account.id,
-                        onTap: () => _select(account),
+                        account: accounts[i],
+                        selected: selected?.id == accounts[i].id,
+                        onTap: () => _select(accounts[i]),
                       ),
+                    ],
                     if (selected != null &&
                         selected.signatureImage != null) ...[
-                      const SizedBox(height: kGap),
+                      AppTheme.overline('Tanda tangan'),
                       _buildSignatureSwitch(selected),
                     ],
                   ],
                 ),
               ),
-              ColoredBox(
-                color: kCardWhite,
+              DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: kSurface,
+                  border: Border(top: BorderSide(color: kBorder)),
+                ),
                 child: SafeArea(
                   top: false,
                   child: Padding(
@@ -173,51 +178,40 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
   }
 
   Widget _buildSignatureSwitch(AccountModel account) {
-    return Material(
-      color: kCardWhite,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return MergeSemantics(
       child: InkWell(
         onTap: () => setState(() => _withSignature = !_withSignature),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: kPrimarySoft,
-                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(kGutter, 10, 12, 10),
+            child: Row(
+              children: [
+                const Icon(LucideIcons.signature, color: kInk, size: 20),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Pakai tanda tangan', style: kLabel),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Tanda tangan ${account.name ?? ''} ditempel di surat',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: kCaption,
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Icon(LucideIcons.signature,
-                    color: kPrimary, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Pakai tanda tangan',
-                        style: kLabel.copyWith(fontSize: 14)),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Tanda tangan ${account.name ?? ''} ditempel di surat',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: kCaption,
-                    ),
-                  ],
+                const SizedBox(width: 8),
+                Switch(
+                  value: _withSignature,
+                  onChanged: (v) => setState(() => _withSignature = v),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Switch(
-                value: _withSignature,
-                onChanged: (v) => setState(() => _withSignature = v),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -236,103 +230,33 @@ class _AccountRow extends StatelessWidget {
     required this.onTap,
   });
 
-  String get _detail {
+  String? get _detail {
     final parts = [account.position, account.telephone]
         .where((v) => v != null && v.trim().isNotEmpty)
         .cast<String>()
         .toList();
     if (parts.isNotEmpty) return parts.join(' · ');
-    return account.address ?? '';
+    final address = account.address?.trim() ?? '';
+    return address.isEmpty ? null : address;
   }
 
   @override
   Widget build(BuildContext context) {
-    final detail = _detail;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: kGap),
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
       child: Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: selected
-              ? AppTheme.selectedDecoration(radius: 14)
-              : AppTheme.cardDecoration(radius: 14),
-          child: InkWell(
-            onTap: onTap,
-            child: Semantics(
-              selected: selected,
-              inMutuallyExclusiveGroup: true,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
-                child: Row(
-                  children: [
-                    _Avatar(name: account.name ?? '', onTint: selected),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            account.name ?? '',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: kLabel.copyWith(fontSize: 15),
-                          ),
-                          if (detail.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              detail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: kCaption,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Icon(
-                      selected ? LucideIcons.circleCheck : LucideIcons.circle,
-                      color: selected ? kPrimary : kTextMuted,
-                      size: 22,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                ),
-              ),
-            ),
+        color: selected ? kPrimarySoft : Colors.transparent,
+        child: PlainRow(
+          leading: AppTheme.avatarInitial(account.name ?? ''),
+          title: account.name ?? '',
+          subtitle: _detail,
+          onTap: onTap,
+          trailing: Icon(
+            selected ? LucideIcons.circleCheck : LucideIcons.circle,
+            color: selected ? kPrimary : kTextMuted,
+            size: 22,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Initial avatar that flips to white on the selected tint, where the
-/// standard kPrimarySoft circle would disappear into the row.
-class _Avatar extends StatelessWidget {
-  final String name;
-  final bool onTint;
-  const _Avatar({required this.name, required this.onTint});
-
-  @override
-  Widget build(BuildContext context) {
-    final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: onTint ? kCardWhite : kPrimarySoft,
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        initial,
-        style: const TextStyle(
-          color: kPrimaryDark,
-          fontWeight: FontWeight.w700,
-          fontSize: 16,
         ),
       ),
     );
@@ -346,19 +270,20 @@ class _AccountListSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 24),
+      padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
-        const SkeletonBox(width: 240, height: 14),
-        const SizedBox(height: 12),
-        for (var i = 0; i < 4; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: kGap),
-            padding: const EdgeInsets.all(12),
-            decoration: AppTheme.cardDecoration(radius: 14),
-            child: const Row(
+        const Padding(
+          padding: EdgeInsets.fromLTRB(kGutter, 0, kGutter, 12),
+          child: SkeletonBox(width: 240, height: 14),
+        ),
+        for (var i = 0; i < 4; i++) ...[
+          if (i > 0) const RowDivider(indent: 74),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+            child: Row(
               children: [
                 SkeletonBox(width: 40, height: 40, radius: 20),
-                SizedBox(width: 12),
+                SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,6 +297,7 @@ class _AccountListSkeleton extends StatelessWidget {
               ],
             ),
           ),
+        ],
       ],
     );
   }

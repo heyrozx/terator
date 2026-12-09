@@ -73,7 +73,18 @@ flutter:
     - assets/icons/kesehatan.png
     - assets/icons/pribadi.png
     - assets/icons/keuangan.png
-  
+
+  # Newsreader (SIL OFL, assets/fonts/Newsreader-OFL.txt): serif for headings.
+  fonts:
+    - family: Newsreader
+      fonts:
+        - asset: assets/fonts/Newsreader-500.ttf
+          weight: 500
+        - asset: assets/fonts/Newsreader-600.ttf
+          weight: 600
+        - asset: assets/fonts/Newsreader-700.ttf
+          weight: 700
+
   # fonts:
   #   - family: Schyler
   #     fonts:

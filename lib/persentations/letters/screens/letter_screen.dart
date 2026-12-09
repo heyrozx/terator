@@ -52,8 +52,7 @@ class _LetterScreenState extends State<LetterScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding:
-                      const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGap),
+                  padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 4),
                   child: Text(
                     '${filtered.length} template',
                     style: kCaption.copyWith(
@@ -77,7 +76,9 @@ class _LetterScreenState extends State<LetterScreen> {
               else
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) {
+                    (context, i) {
+                      if (i.isOdd) return const RowDivider(indent: 68);
+                      final index = i ~/ 2;
                       final letter = filtered[index];
                       return LetterTemplateTile(
                         title: letter['title'],
@@ -99,7 +100,7 @@ class _LetterScreenState extends State<LetterScreen> {
                         },
                       );
                     },
-                    childCount: filtered.length,
+                    childCount: filtered.length * 2 - 1,
                   ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: 80)),
@@ -118,8 +119,10 @@ class _LetterScreenState extends State<LetterScreen> {
   }
 }
 
-/// A template row: mini paper sheet, title, optional caption and a Premium
-/// badge. Shared with the bookmark list so both lists read the same.
+/// A template row: mini paper sheet, title, optional caption, and a Premium
+/// badge in place of the chevron. Shared with Beranda and the bookmark list
+/// so every template list reads the same. Separate rows with
+/// `RowDivider(indent: 68)` so the hairline starts at the text.
 class LetterTemplateTile extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -138,56 +141,13 @@ class LetterTemplateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
-      child: Material(
-        color: kCardWhite,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-            child: Row(
-              children: [
-                PaperThumbnail(width: 36, seed: seed),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: kLabel.copyWith(fontSize: 14.5),
-                      ),
-                      if (subtitle != null && subtitle!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: kCaption,
-                        ),
-                      ],
-                      if (isPremium) ...[
-                        const SizedBox(height: 4),
-                        const PremiumBadge(compact: true),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                const Icon(LucideIcons.chevronRight,
-                    color: kTextMuted, size: 18),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return PlainRow(
+      leading: PaperThumbnail(width: 34, seed: seed),
+      title: title,
+      subtitle: (subtitle != null && subtitle!.isNotEmpty) ? subtitle : null,
+      trailing:
+          isPremium ? const PremiumBadge(compact: true) : const RowChevron(),
+      onTap: onTap,
     );
   }
 }

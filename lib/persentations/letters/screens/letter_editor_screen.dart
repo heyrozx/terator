@@ -134,6 +134,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: kSurface,
       appBar: AppTheme.modernAppBar(
         title: widget.title,
         showBack: true,
@@ -158,27 +159,43 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
             );
             controller.setText("$kop$text<br><br><br>");
           }),
-          htmlToolbarOptions: const HtmlToolbarOptions(defaultToolbarButtons: [
-            FontSettingButtons(fontName: false),
-            FontButtons(),
-            ColorButtons(),
-            ListButtons(listStyles: false),
-            ParagraphButtons(
-                textDirection: false, lineHeight: false, caseConverter: false)
-          ]),
+          htmlToolbarOptions: const HtmlToolbarOptions(
+            defaultToolbarButtons: [
+              FontSettingButtons(fontName: false),
+              FontButtons(),
+              ColorButtons(),
+              ListButtons(listStyles: false),
+              ParagraphButtons(
+                  textDirection: false, lineHeight: false, caseConverter: false)
+            ],
+            buttonColor: kInk,
+            buttonSelectedColor: kPrimary,
+            buttonFillColor: kPrimarySoft,
+            buttonBorderRadius: BorderRadius.all(Radius.circular(kRadiusSm)),
+            dropdownBackgroundColor: kSurface,
+            dropdownIconColor: kTextMuted,
+            textStyle: TextStyle(color: kInk, fontSize: 14),
+            separatorWidget: VerticalDivider(
+                indent: 6, endIndent: 6, width: 12, color: kBorder),
+          ),
           htmlEditorOptions: const HtmlEditorOptions(
             hint: "Tulis isi surat di sini",
             // The Scaffold already shrinks the body above the keyboard; the
             // package's own keyboard resize would shrink it a second time.
             adjustHeightForKeyboard: false,
           ),
+          // The editing area is the sheet itself: white, no frame.
           otherOptions: OtherOptions(
             height: constraints.maxHeight,
+            decoration: const BoxDecoration(color: kCardWhite),
           ),
         ),
       ),
-      bottomNavigationBar: ColoredBox(
-        color: kCardWhite,
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: kSurface,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
         child: SafeArea(
           top: false,
           child: Padding(

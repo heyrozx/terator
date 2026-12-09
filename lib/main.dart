@@ -85,7 +85,7 @@ ThemeData _buildTheme() {
       onPrimaryContainer: kPrimaryDark,
       secondary: kPrimaryDark,
       onSecondary: Colors.white,
-      surface: kCardWhite,
+      surface: kSurface,
       onSurface: kInk,
       onSurfaceVariant: kTextSecondary,
       surfaceContainerHighest: kSurfaceVariant,
@@ -105,14 +105,14 @@ ThemeData _buildTheme() {
       foregroundColor: kInk,
       titleTextStyle: GoogleFonts.plusJakartaSans(
         color: kInk,
-        fontWeight: FontWeight.w700,
-        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        fontSize: 16.5,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: kCardWhite,
+      color: kSurfaceVariant,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusLg),
@@ -120,7 +120,7 @@ ThemeData _buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kCardWhite,
+      fillColor: kSurfaceVariant,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusMd),
         borderSide: BorderSide.none,
@@ -133,23 +133,23 @@ ThemeData _buildTheme() {
         borderRadius: BorderRadius.circular(kRadiusMd),
         borderSide: const BorderSide(color: kPrimary, width: 1.5),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: kPrimary,
+        backgroundColor: kInk,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 48),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
         ),
         textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w700, fontSize: 15),
+            fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: kPrimary,
+        backgroundColor: kInk,
         foregroundColor: Colors.white,
         elevation: 0,
         minimumSize: const Size(48, 48),
@@ -158,13 +158,13 @@ ThemeData _buildTheme() {
         ),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
         textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w700, fontSize: 15),
+            fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: kPrimaryDark,
-        backgroundColor: kPrimarySoft,
+        foregroundColor: kInk,
+        backgroundColor: kSurfaceVariant,
         minimumSize: const Size(48, 48),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
@@ -182,18 +182,21 @@ ThemeData _buildTheme() {
             fontWeight: FontWeight.w600, fontSize: 14),
       ),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: kPrimary,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: kInk,
       foregroundColor: Colors.white,
       elevation: 2,
       highlightElevation: 4,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kRadiusLg),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: kCardWhite,
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: kPrimarySoft,
+      indicatorColor: kSurfaceVariant,
       elevation: 0,
-      height: 64,
+      height: 66,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => GoogleFonts.plusJakartaSans(
           fontSize: 12,
@@ -206,14 +209,12 @@ ThemeData _buildTheme() {
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: 22,
-          color: states.contains(WidgetState.selected)
-              ? kPrimaryDark
-              : kTextMuted,
+          color: states.contains(WidgetState.selected) ? kInk : kTextMuted,
         ),
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: kCardWhite,
+      backgroundColor: kSurfaceVariant,
       selectedColor: kInk,
       side: BorderSide.none,
       shape: RoundedRectangleBorder(
@@ -226,22 +227,25 @@ ThemeData _buildTheme() {
       thumbColor: WidgetStateProperty.resolveWith((states) =>
           states.contains(WidgetState.selected) ? Colors.white : kTextMuted),
       trackColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected) ? kPrimary : kSurfaceVariant),
+          states.contains(WidgetState.selected) ? kPrimary : kBorder),
       trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: kCardWhite,
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusLg),
       ),
-      titleTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 18, fontWeight: FontWeight.w700, color: kInk),
+      titleTextStyle: const TextStyle(
+          fontFamily: kSerif,
+          fontSize: 21,
+          fontWeight: FontWeight.w600,
+          color: kInk),
       contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14, color: kTextSecondary, height: 1.45),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: kCardWhite,
+      backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
     ),
     listTileTheme: const ListTileThemeData(

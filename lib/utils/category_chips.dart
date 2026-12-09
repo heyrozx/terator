@@ -50,21 +50,22 @@ class CategoryChips extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? kInk : kCardWhite,
-          borderRadius: BorderRadius.circular(kRadiusSm + 2),
+          color: selected ? kInk : kSurfaceVariant,
+          borderRadius: BorderRadius.circular(kRadiusFull),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Container(
-              height: 36,
+              constraints: const BoxConstraints(minHeight: 36),
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               child: Text(
                 label,
+                maxLines: 1,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : kInk,
+                  color: selected ? Colors.white : kTextSecondary,
                 ),
               ),
             ),

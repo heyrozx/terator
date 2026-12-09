@@ -75,7 +75,7 @@ class _SearchFieldState extends State<SearchField> {
                   onPressed: _clear,
                 ),
           filled: true,
-          fillColor: kCardWhite,
+          fillColor: kSurfaceVariant,
           isDense: true,
           constraints: const BoxConstraints(minHeight: 48),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
