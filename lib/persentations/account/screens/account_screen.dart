@@ -113,8 +113,17 @@ class _AccountScreenState extends State<AccountScreen> {
                   physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics()),
                   slivers: [
+                    const SliverToBoxAdapter(
+                      child: PageTitle(
+                        title: 'Akun Surat',
+                        caption:
+                            'Data diri yang otomatis mengisi setiap surat.',
+                      ),
+                    ),
                     SliverToBoxAdapter(
                       child: SearchField(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: kGutter),
                         hint: 'Cari nama, alamat, telepon, atau email',
                         onSearch: (q) {
                           setState(() => _query = q);
@@ -140,16 +149,13 @@ class _AccountScreenState extends State<AccountScreen> {
                 alignment: Alignment.topLeft,
                 backgroundColor: kPremium,
                 label: const Icon(LucideIcons.crown, size: 12, color: kInk),
+                // Shape and ink fill come from the app's FAB theme.
                 child: FloatingActionButton.extended(
                   onPressed: openCreate,
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(kRadiusMd),
-                  ),
                   icon: const Icon(LucideIcons.userPlus, size: 20),
                   label: const Text(
                     'Tambah akun',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
@@ -176,7 +182,12 @@ class _AccountScreenState extends State<AccountScreen> {
       return Padding(
         padding: const EdgeInsets.only(top: kGap),
         child: Column(
-          children: List.generate(5, (_) => const _AccountRowSkeleton()),
+          children: List.generate(
+              5,
+              (i) => Column(children: [
+                    const _AccountRowSkeleton(),
+                    if (i < 4) const RowDivider(indent: _dividerIndent),
+                  ])),
         ),
       );
     }
@@ -198,20 +209,61 @@ class _AccountScreenState extends State<AccountScreen> {
         onAction: openCreate,
       );
     }
-    return ListView.builder(
+    return ListView.separated(
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       padding: const EdgeInsets.only(top: kGap),
       itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
+      separatorBuilder: (_, __) => const RowDivider(indent: _dividerIndent),
       itemBuilder: (context, index) {
         if (index >= accounts.length) return const _AccountRowSkeleton();
         final account = accounts[index];
         return _AccountRow(
           account: account,
           onTap: () => _openUpdate(account),
-          onDelete: () => _showDeleteModal(account),
+          onMore: () => _showOptions(account),
         );
       },
+    );
+  }
+
+  Future<void> _showOptions(AccountModel account) {
+    return AppTheme.showModernBottomSheet(
+      context: context,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(bottom: kGap),
+            child: Text(
+              account.name ?? '',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: kSectionTitle,
+            ),
+          ),
+          PlainRow(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            leading: const Icon(LucideIcons.userPen, size: 20, color: kInk),
+            title: 'Ubah akun',
+            onTap: () {
+              Navigator.pop(context);
+              _openUpdate(account);
+            },
+          ),
+          const Divider(height: 1, thickness: 1, indent: 34, color: kBorder),
+          PlainRow(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            leading: const Icon(LucideIcons.trash2, size: 20, color: kError),
+            title: 'Hapus akun',
+            titleColor: kError,
+            onTap: () {
+              Navigator.pop(context);
+              _showDeleteModal(account);
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -239,7 +291,7 @@ class _AccountScreenState extends State<AccountScreen> {
               const SizedBox(width: kGap),
               Expanded(
                 child: SizedBox(
-                  height: 50,
+                  height: 52,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: kError,
@@ -261,75 +313,47 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 }
 
+// Text start of a row: gutter + 40px avatar + 14px gap.
+const double _dividerIndent = kGutter + 40 + 14;
+
 class _AccountRow extends StatelessWidget {
   final AccountModel account;
   final VoidCallback onTap;
-  final VoidCallback onDelete;
+  final VoidCallback onMore;
 
   const _AccountRow({
     required this.account,
     required this.onTap,
-    required this.onDelete,
+    required this.onMore,
   });
 
+  /// What tells two accounts apart: role or school, and the city letters are
+  /// written in. Falls back to the phone number.
   String get _caption {
-    final position = account.position?.trim() ?? '';
-    if (position.isNotEmpty) return position;
-    final address = account.address?.trim() ?? '';
-    if (address.isNotEmpty) return address;
-    return account.telephone ?? '';
+    String clean(String? v) => v?.trim() ?? '';
+    final role = clean(account.position).isNotEmpty
+        ? clean(account.position)
+        : clean(account.educationInstitution);
+    final parts = [role, clean(account.letterCityWritten)]
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return clean(account.telephone);
+    return parts.join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
     final caption = _caption;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
-            child: Row(
-              children: [
-                AppTheme.avatarInitial(account.name ?? '', size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        account.name ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: kLabel.copyWith(fontSize: 14.5),
-                      ),
-                      if (caption.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          caption,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: kCaption,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Hapus akun',
-                  onPressed: onDelete,
-                  icon: const Icon(LucideIcons.trash2,
-                      color: kTextMuted, size: 20),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return PlainRow(
+      padding: const EdgeInsets.fromLTRB(kGutter, 10, 8, 10),
+      leading: AppTheme.avatarInitial(account.name ?? ''),
+      title: account.name ?? '',
+      subtitle: caption.isEmpty ? null : caption,
+      onTap: onTap,
+      trailing: IconButton(
+        tooltip: 'Opsi akun',
+        onPressed: onMore,
+        icon: const Icon(LucideIcons.ellipsis, color: kTextSecondary, size: 20),
       ),
     );
   }
@@ -340,14 +364,12 @@ class _AccountRowSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, kGap),
-      padding: const EdgeInsets.all(12),
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: const Row(
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+      child: Row(
         children: [
           SkeletonBox(width: 40, height: 40, radius: 20),
-          SizedBox(width: 12),
+          SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

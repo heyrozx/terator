@@ -118,18 +118,7 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
   }
 
   Widget _paperSheet(Widget child) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Container(
-        decoration: BoxDecoration(
-          color: kCardWhite,
-          borderRadius: BorderRadius.circular(kRadiusPaper),
-          boxShadow: kShadowPaper,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: child,
-      ),
-    );
+    return _PaperSheet(child: child);
   }
 
   Widget _buildPdfViewer() {
@@ -146,24 +135,77 @@ class _LetterPreviewScreenState extends State<LetterPreviewScreen> {
   }
 }
 
+/// White A4-proportioned sheet lying on the paper canvas, with the margin
+/// of a desk around it.
+class _PaperSheet extends StatelessWidget {
+  final Widget child;
+
+  /// A4 proportions for the loading sheet. The web preview fills the height
+  /// instead, since the iframe scrolls a letter of any length.
+  final bool a4;
+  const _PaperSheet({required this.child, this.a4 = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final sheet = DecoratedBox(
+      decoration: BoxDecoration(
+        color: kCardWhite,
+        borderRadius: BorderRadius.circular(kRadiusPaper),
+        boxShadow: kShadowPaper,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(kRadiusPaper),
+        child: child,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGutter),
+      child: a4
+          ? Center(child: AspectRatio(aspectRatio: 1 / 1.414, child: sheet))
+          : sheet,
+    );
+  }
+}
+
+/// The sheet the PDF will appear on, with placeholder lines, so the screen
+/// keeps its shape while the PDF is generated.
 class _PreviewLoading extends StatelessWidget {
   const _PreviewLoading();
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: kPrimary),
+    const widths = [0.9, 1.0, 0.95, 0.6, 1.0, 0.85, 0.92, 0.5];
+    return Column(
+      children: [
+        Expanded(
+          child: _PaperSheet(
+            a4: true,
+            child: SingleChildScrollView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Center(child: SkeletonBox(width: 140, height: 12)),
+                  const SizedBox(height: 28),
+                  for (final w in widths)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: FractionallySizedBox(
+                        widthFactor: w,
+                        child: const SkeletonBox(height: 8, radius: 2),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-          SizedBox(height: 16),
-          Text('Menyiapkan pratinjau surat', style: kBody),
-        ],
-      ),
+        ),
+        const Padding(
+          padding: EdgeInsets.only(bottom: 24),
+          child: Text('Menyiapkan pratinjau surat', style: kCaption),
+        ),
+      ],
     );
   }
 }

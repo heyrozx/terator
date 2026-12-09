@@ -194,18 +194,24 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
-        // First tab lines up with the 16px page gutter below.
+        // First tab lines up with the page gutter of the form below.
         padding: const EdgeInsets.symmetric(horizontal: kGutter),
-        labelPadding: const EdgeInsets.only(right: 20),
+        labelPadding: const EdgeInsets.only(right: 22),
         indicatorSize: TabBarIndicatorSize.label,
-        labelColor: kPrimary,
+        // Ink underline right under the label, like a pen stroke; colour is
+        // kept for accents, and no full-width divider under the bar.
+        indicator: const UnderlineTabIndicator(
+          borderSide: BorderSide(color: kInk, width: 2),
+          insets: EdgeInsets.only(bottom: 10),
+        ),
+        labelColor: kInk,
         unselectedLabelColor: kTextMuted,
-        indicatorColor: kPrimary,
-        indicatorWeight: 2.5,
         dividerColor: Colors.transparent,
+        dividerHeight: 0,
+        overlayColor: WidgetStateProperty.all(Colors.transparent),
         labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
         unselectedLabelStyle:
-            const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
         tabs: const [
           Tab(height: 48, text: 'Data diri'),
           Tab(height: 48, text: 'Pendidikan'),
@@ -219,7 +225,7 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   Widget _buildTabPage(List<Widget> children) {
     return ListView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
+      padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 32),
       children: children,
     );
   }
@@ -227,8 +233,9 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   Widget _buildAkunTab() {
     return _buildTabPage([
       AppTheme.sectionHeader(
-        title: 'Data diri',
+        title: 'Identitas',
         subtitle: 'Dipakai untuk mengisi identitas di surat',
+        padding: const EdgeInsets.only(bottom: 12),
       ),
       _buildInput(_nameController, 'Nama lengkap', isRequired: true),
       _buildInput(_placeAndDateOfBirthController, 'Tempat, tanggal lahir',
@@ -242,6 +249,7 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
       AppTheme.sectionHeader(
         title: 'Pekerjaan',
         subtitle: 'Untuk surat kantor, lamaran, dan surat tugas',
+        padding: const EdgeInsets.only(bottom: 12),
       ),
       _buildInput(_positionController, 'Jabatan',
           hint: 'Contoh: Staf Administrasi', isLast: true),
@@ -251,8 +259,9 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   Widget _buildPendidikanTab() {
     return _buildTabPage([
       AppTheme.sectionHeader(
-        title: 'Pendidikan',
+        title: 'Sekolah atau kampus',
         subtitle: 'Untuk surat sekolah dan kampus. Boleh dikosongkan.',
+        padding: const EdgeInsets.only(bottom: 12),
       ),
       _buildInput(_educationNumberController, 'NIS/NIM/nomor pelajar'),
       _buildInput(_lastEducationController, 'Pendidikan terakhir'),
@@ -267,7 +276,8 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
 
   Widget _buildLainnyaTab() {
     return _buildTabPage([
-      AppTheme.sectionHeader(title: 'Kontak'),
+      AppTheme.sectionHeader(
+          title: 'Kontak', padding: const EdgeInsets.only(bottom: 12)),
       _buildInput(_telephoneController, 'Nomor telepon',
           isRequired: true,
           hint: 'Contoh: 0812 3456 7890',
@@ -278,12 +288,14 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
       AppTheme.sectionHeader(
         title: 'Alamat',
         subtitle: 'Kota dipakai di baris tempat dan tanggal surat',
+        padding: const EdgeInsets.only(bottom: 12),
       ),
       _buildInput(_addressController, 'Alamat'),
       _buildInput(_letterCityWrittenController, 'Kota tempat menulis surat',
           isRequired: true, hint: 'Contoh: Surabaya', isLast: true),
       const SizedBox(height: kSectionGap),
-      AppTheme.sectionHeader(title: 'Lainnya'),
+      AppTheme.sectionHeader(
+          title: 'Lainnya', padding: const EdgeInsets.only(bottom: 12)),
       _buildInput(_heightOrWeightController, 'Tinggi/berat badan',
           hint: 'Contoh: 165 cm/60 kg', isLast: true),
     ]);
@@ -295,31 +307,39 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
         : (MediaQuery.of(context).size.width - kGutter * 2);
     return _buildTabPage([
       AppTheme.sectionHeader(
-        title: 'Tanda tangan',
-        subtitle: 'Gambar tanda tangan di dalam kotak. Dipakai saat surat '
+        title: 'Tanda tangan Anda',
+        subtitle: 'Gambar tanda tangan di atas garis. Dipakai saat surat '
             'memakai tanda tangan.',
+        padding: const EdgeInsets.only(bottom: 16),
       ),
       Center(
         child: Container(
           width: size,
           height: size,
+          // A small sheet of paper to sign on, with the signing line.
           decoration: BoxDecoration(
             color: kCardWhite,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(kRadiusPaper),
+            boxShadow: kShadowPaper,
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(kRadiusPaper),
             child: Stack(
               children: [
+                const Positioned(
+                  left: 28,
+                  right: 28,
+                  bottom: 56,
+                  child: Divider(height: 1, thickness: 1, color: kBorder),
+                ),
                 _signatureView,
               ],
             ),
           ),
         ),
       ),
-      const SizedBox(height: 4),
-      Align(
-        alignment: Alignment.centerRight,
+      const SizedBox(height: 12),
+      Center(
         child: TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: kError),
           icon: const Icon(LucideIcons.eraser, size: 18),
@@ -335,7 +355,10 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   Widget _buildSaveBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
-      color: kCardWhite,
+      decoration: const BoxDecoration(
+        color: kSurface,
+        border: Border(top: BorderSide(color: kBorder)),
+      ),
       child: SafeArea(
         top: false,
         child: AppTheme.primaryButton(
