@@ -243,13 +243,15 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
       ),
       body: Column(
         children: [
-          _buildKopSwitch(),
-          const RowDivider(),
+          CardGroup(
+            margin: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+            children: [_buildKopSwitch()],
+          ),
           Expanded(
             child: Padding(
-              // The sheet fills the space under the kop row: a fixed A4 ratio
+              // The sheet fills the space under the kop card: a fixed A4 ratio
               // left empty bands above and below on tall phones. The wider
-              // side margin keeps it reading as a sheet lying on the desk.
+              // side margin keeps it reading as a sheet, not another card.
               padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
               child: Container(
                 width: double.infinity,
@@ -267,7 +269,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          color: kSurface,
+          color: kCardWhite,
           border: Border(top: BorderSide(color: kBorder)),
         ),
         child: SafeArea(

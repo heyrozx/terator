@@ -50,15 +50,24 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
                 placement: BannerPlacement.disclaimerPage,
               ),
               const SizedBox(height: kSectionGap),
-              for (final text in _paragraphs)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: Text(
-                    text,
-                    style:
-                        kBody.copyWith(fontSize: 15, height: 1.65, color: kInk),
-                  ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(kGutter, kGutter, kGutter, 0),
+                decoration: AppTheme.cardDecoration(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final text in _paragraphs)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          text,
+                          style: kBody.copyWith(
+                              fontSize: 15, height: 1.65, color: kInk),
+                        ),
+                      ),
+                  ],
                 ),
+              ),
             ],
           ),
         ),

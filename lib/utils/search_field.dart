@@ -75,15 +75,17 @@ class _SearchFieldState extends State<SearchField> {
                   onPressed: _clear,
                 ),
           filled: true,
-          fillColor: kSurfaceVariant,
+          fillColor: kCardWhite,
           isDense: true,
           constraints: const BoxConstraints(minHeight: 48),
           contentPadding: const EdgeInsets.symmetric(vertical: 14),
           border: border,
           enabledBorder: border,
-          focusedBorder: const OutlineInputBorder(
-            borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
-            borderSide: BorderSide(color: kPrimary, width: 1.5),
+          // Fluent focus cue: brand underline, not an outline.
+          focusedBorder: const UnderlineInputBorder(
+            borderRadius:
+                BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+            borderSide: BorderSide(color: kPrimary, width: 2),
           ),
         ),
       ),

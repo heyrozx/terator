@@ -172,9 +172,10 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
             buttonSelectedColor: kPrimary,
             buttonFillColor: kPrimarySoft,
             buttonBorderRadius: BorderRadius.all(Radius.circular(kRadiusSm)),
-            dropdownBackgroundColor: kSurface,
+            dropdownBackgroundColor: kCardWhite,
             dropdownIconColor: kTextMuted,
-            textStyle: TextStyle(color: kInk, fontSize: 14),
+            textStyle:
+                TextStyle(fontFamily: kFontFamily, color: kInk, fontSize: 14),
             separatorWidget: VerticalDivider(
                 indent: 6, endIndent: 6, width: 12, color: kBorder),
           ),
@@ -193,7 +194,7 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          color: kSurface,
+          color: kCardWhite,
           border: Border(top: BorderSide(color: kBorder)),
         ),
         child: SafeArea(
@@ -251,7 +252,8 @@ class _LetterEditorScreenState extends State<LetterEditorScreen> {
             decoration: AppTheme.inputDecoration(
               label: 'Nama file',
               hint: 'Contoh: Surat izin sakit Budi',
-            ),
+              // A white field would vanish on the white sheet.
+            ).copyWith(fillColor: kSurface),
           ),
           const SizedBox(height: kGutter),
           AppTheme.primaryButton(

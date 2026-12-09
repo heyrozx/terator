@@ -74,15 +74,18 @@ flutter:
     - assets/icons/pribadi.png
     - assets/icons/keuangan.png
 
-  # Newsreader (SIL OFL, assets/fonts/Newsreader-OFL.txt): serif for headings.
+  # Selawik (Microsoft, SIL OFL, assets/fonts/Selawik-OFL.txt): the open
+  # Segoe UI metric-compatible face, used for all app text (Fluent 2 look).
   fonts:
-    - family: Newsreader
+    - family: Selawik
       fonts:
-        - asset: assets/fonts/Newsreader-500.ttf
-          weight: 500
-        - asset: assets/fonts/Newsreader-600.ttf
+        - asset: assets/fonts/Selawik-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Selawik-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Selawik-Semibold.ttf
           weight: 600
-        - asset: assets/fonts/Newsreader-700.ttf
+        - asset: assets/fonts/Selawik-Bold.ttf
           weight: 700
 
   # fonts:

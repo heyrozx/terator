@@ -3,29 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
-// Design tokens for the "Kertas & tinta" look. Rationale and usage rules:
-// docs/DESIGN.md.
+// Design tokens for the Fluent 2 look (Microsoft's design language, as in
+// Outlook, To Do and Office mobile). Rationale and usage rules: docs/DESIGN.md.
 
-// Ink and paper in the brand's hue. The canvas is a paper white tinted toward
-// the logo's blue, text is a deep navy ink, and the logo blue is the one
-// strong colour (buttons, icons, active states).
-const Color kInk = Color(0xFF161A2B);
+// Fluent neutral ramp: foreground 1/2/3.
+const Color kInk = Color(0xFF242424);
 const Color kTextPrimary = kInk;
-const Color kTextSecondary = Color(0xFF4A5068);
-// 4.5:1 or better on kSurface, kSurfaceVariant and kPremiumSoft.
-const Color kTextMuted = Color(0xFF646A80);
+const Color kTextSecondary = Color(0xFF424242);
+// 4.5:1 or better on kSurface, kSurfaceVariant and white.
+const Color kTextMuted = Color(0xFF616161);
 
-// Canvas of every screen.
-const Color kSurface = Color(0xFFF8F8FC);
-// Sunken fill: search field, inputs, chips, grouped blocks. Never outlined.
-const Color kSurfaceVariant = Color(0xFFEEEFF8);
-// Pure white is reserved for paper: letter previews and thumbnails.
+// Canvas of every screen (Fluent neutral background 3).
+const Color kSurface = Color(0xFFF5F5F5);
+// Subtle fill: unselected chips, skeletons, the switch track.
+const Color kSurfaceVariant = Color(0xFFEBEBEB);
+// Cards, inputs, the search box, sheets and letter paper.
 const Color kCardWhite = Color(0xFFFFFFFF);
-// Hairline between rows of a list. Not for outlining boxes.
-const Color kBorder = Color(0xFFE4E5F0);
+// Divider between rows inside a card (Fluent stroke 2). Never a box outline.
+const Color kBorder = Color(0xFFE0E0E0);
 
-// Brand: the blue of the logo's T stroke. Primary buttons, row icons, links,
-// switches, checkmarks and the selected tab. Never a fill for big areas.
+// Brand: the blue of the logo's T stroke, used where Fluent uses its brand
+// colour: primary buttons, icons, the selected tab, links, focus underline.
 const Color kPrimary = Color(0xFF3B3FE6);
 const Color kPrimaryDark = Color(0xFF2A2DB8);
 const Color kPrimarySoft = Color(0xFFEBEBFC);
@@ -37,90 +35,74 @@ const Color kPremium = Color(0xFFE0A800);
 const Color kPremiumSoft = Color(0xFFFBF1D3);
 const Color kPremiumText = Color(0xFF6E4B00);
 
-// Status.
-const Color kSuccess = Color(0xFF1E7A4F);
-const Color kSuccessSoft = Color(0xFFE4F1E8);
-const Color kError = Color(0xFFB42318);
-const Color kErrorSoft = Color(0xFFFBE8E6);
-const Color kWarning = Color(0xFF8A5300);
+// Status (Fluent shared status colours, darkened for 4.5:1 on white).
+const Color kSuccess = Color(0xFF0E700E);
+const Color kSuccessSoft = Color(0xFFF1FAF1);
+const Color kError = Color(0xFFC50F1F);
+const Color kErrorSoft = Color(0xFFFDF3F4);
+const Color kWarning = Color(0xFF8A3707);
 
-// Serif for headings, matching the Times-like body of the letters themselves.
-// Bundled in assets/fonts (weights 500, 600, 700).
-const String kSerif = 'Newsreader';
+// Selawik: Microsoft's open-source, Segoe UI metric-compatible face. Set as
+// the app font in main.dart; bundled in assets/fonts (300, 400, 600, 700).
+const String kFontFamily = 'Selawik';
 
-// Radii: paper is almost square, controls are soft but not bubbly.
-const double kRadiusPaper = 3.0;
-const double kRadiusSm = 6.0;
-const double kRadiusMd = 10.0;
-const double kRadiusLg = 14.0;
-const double kRadiusXl = 18.0;
+// Fluent corner radii: small controls 4, buttons/inputs 6, cards 8.
+const double kRadiusPaper = 2.0;
+const double kRadiusSm = 4.0;
+const double kRadiusMd = 6.0;
+const double kRadiusLg = 8.0;
+const double kRadiusXl = 12.0;
 const double kRadiusFull = 50.0;
 
-// 4pt grid. Page gutter 20, gap inside a group 8, between groups 24.
-const double kGutter = 20;
+// 4pt grid. Page gutter 16, gap inside a group 8, between groups 24.
+const double kGutter = 16;
 const double kGap = 8;
 const double kSectionGap = 24;
 const EdgeInsets kPaddingPage = EdgeInsets.symmetric(horizontal: kGutter);
-const EdgeInsets kPaddingCard = EdgeInsets.all(14);
+const EdgeInsets kPaddingCard = EdgeInsets.all(12);
 
-// Only paper casts a shadow (it lies on the desk); floating bars get one too.
-const List<BoxShadow> kShadowPaper = [
-  BoxShadow(color: Color(0x14161A2B), blurRadius: 8, offset: Offset(0, 2)),
-  BoxShadow(color: Color(0x0F161A2B), blurRadius: 1, offset: Offset(0, 0.5)),
+// Fluent shadow 4: what lifts a white card off the grey canvas.
+const List<BoxShadow> kShadowCard = [
+  BoxShadow(color: Color(0x1F000000), blurRadius: 2),
+  BoxShadow(color: Color(0x24000000), blurRadius: 4, offset: Offset(0, 2)),
 ];
 
+// Letter paper keeps the same Fluent shadow as a card.
+const List<BoxShadow> kShadowPaper = kShadowCard;
+
+// Fluent shadow 28: flyouts, dropdowns and floating bars.
 const List<BoxShadow> kShadowFloating = [
-  BoxShadow(color: Color(0x1A161A2B), blurRadius: 20, offset: Offset(0, 6)),
+  BoxShadow(color: Color(0x33000000), blurRadius: 8),
+  BoxShadow(color: Color(0x3D000000), blurRadius: 28, offset: Offset(0, 14)),
 ];
 
-// Text styles. Headings are serif; everything else uses the theme's sans.
-// Display: the large title at the top of a tab or a key screen.
+// Fluent type ramp (mobile). One family; hierarchy comes from size/weight.
 const TextStyle kDisplay = TextStyle(
-    fontFamily: kSerif,
-    fontSize: 32,
-    fontWeight: FontWeight.w600,
-    color: kInk,
-    height: 1.12,
-    letterSpacing: -0.4);
+    fontSize: 28, fontWeight: FontWeight.w600, color: kInk, height: 1.28);
 const TextStyle kTitleLarge = TextStyle(
-    fontFamily: kSerif,
-    fontSize: 26,
-    fontWeight: FontWeight.w600,
-    color: kInk,
-    height: 1.18,
-    letterSpacing: -0.2);
+    fontSize: 24, fontWeight: FontWeight.w600, color: kInk, height: 1.33);
 const TextStyle kTitle = TextStyle(
-    fontFamily: kSerif,
-    fontSize: 21,
-    fontWeight: FontWeight.w600,
-    color: kInk,
-    height: 1.22);
+    fontSize: 20, fontWeight: FontWeight.w600, color: kInk, height: 1.3);
 const TextStyle kSectionTitle = TextStyle(
-    fontFamily: kSerif,
-    fontSize: 19,
-    fontWeight: FontWeight.w600,
-    color: kInk,
-    height: 1.25);
+    fontSize: 16, fontWeight: FontWeight.w600, color: kInk, height: 1.37);
 const TextStyle kBody =
-    TextStyle(fontSize: 14, color: kTextSecondary, height: 1.5);
+    TextStyle(fontSize: 14, color: kTextSecondary, height: 1.43);
+// List item primary text: Fluent uses regular weight, not bold.
 const TextStyle kLabel = TextStyle(
-    fontSize: 15, fontWeight: FontWeight.w600, color: kInk, height: 1.3);
+    fontSize: 16, fontWeight: FontWeight.w400, color: kInk, height: 1.37);
 const TextStyle kCaption = TextStyle(
-    fontSize: 13, fontWeight: FontWeight.w500, color: kTextMuted, height: 1.35);
-// Small uppercase label above a group of rows ("SURAT", "BANTUAN").
+    fontSize: 13, fontWeight: FontWeight.w400, color: kTextMuted, height: 1.38);
+// Header above a group of cards ("Surat", "Bantuan"): Fluent subtitle 2.
 const TextStyle kOverline = TextStyle(
-    fontSize: 11.5,
-    fontWeight: FontWeight.w700,
-    color: kTextMuted,
-    letterSpacing: 0.9,
-    height: 1.2);
+    fontSize: 14, fontWeight: FontWeight.w600, color: kTextMuted, height: 1.43);
 
 class AppTheme {
-  /// Sunken block for grouping rows or a small panel. No border, no shadow.
+  /// Fluent card: white, radius 8, shadow 4. No border.
   static BoxDecoration cardDecoration({double radius = kRadiusLg}) =>
       BoxDecoration(
-        color: kSurfaceVariant,
+        color: kCardWhite,
         borderRadius: BorderRadius.circular(radius),
+        boxShadow: kShadowCard,
       );
 
   /// Selected state: brand tint fill, never an outline.
@@ -147,7 +129,7 @@ class AppTheme {
             ? Icon(prefixIcon, color: kTextMuted, size: 19)
             : null,
         filled: true,
-        fillColor: kSurfaceVariant,
+        fillColor: kCardWhite,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
           borderSide: BorderSide.none,
@@ -156,17 +138,18 @@ class AppTheme {
           borderRadius: BorderRadius.circular(kRadiusMd),
           borderSide: BorderSide.none,
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: const BorderSide(color: kPrimary, width: 1.5),
+        // Fluent's focus cue: a brand underline, not a full outline.
+        focusedBorder: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+          borderSide: BorderSide(color: kPrimary, width: 2),
         ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: const BorderSide(color: kError),
+        errorBorder: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+          borderSide: BorderSide(color: kError, width: 2),
         ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
-          borderSide: const BorderSide(color: kError, width: 1.5),
+        focusedErrorBorder: const UnderlineInputBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+          borderSide: BorderSide(color: kError, width: 2),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -181,7 +164,7 @@ class AppTheme {
   }) {
     return SizedBox(
       width: width,
-      height: 52,
+      height: 48,
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
@@ -192,7 +175,10 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(kRadiusMd)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: kFontFamily,
+              fontSize: 15,
+              fontWeight: FontWeight.w600),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -218,7 +204,7 @@ class AppTheme {
   }) {
     return SizedBox(
       width: width,
-      height: 52,
+      height: 48,
       child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
@@ -227,7 +213,10 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(kRadiusMd)),
-          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: kFontFamily,
+              fontSize: 15,
+              fontWeight: FontWeight.w600),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -243,7 +232,7 @@ class AppTheme {
     );
   }
 
-  /// App bar of a pushed screen: paper background, small sans title, Lucide
+  /// App bar of a pushed screen: canvas background, semibold 18 title, Lucide
   /// back arrow. Tab roots use [PageTitle] in the body instead of a title.
   static PreferredSizeWidget modernAppBar({
     required String title,
@@ -266,7 +255,7 @@ class AppTheme {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-            color: kInk, fontWeight: FontWeight.w600, fontSize: 16.5),
+            color: kInk, fontWeight: FontWeight.w600, fontSize: 18),
       ),
       leading: showBack && context != null
           ? IconButton(
@@ -296,7 +285,7 @@ class AppTheme {
           child: Container(
             padding: const EdgeInsets.fromLTRB(kGutter, 10, kGutter, 16),
             decoration: const BoxDecoration(
-              color: kSurface,
+              color: kCardWhite,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(kRadiusXl),
                 topRight: Radius.circular(kRadiusXl),
@@ -344,7 +333,7 @@ class AppTheme {
     );
   }
 
-  /// Initial in a serif monogram, like the first letter of a signature.
+  /// Fluent persona avatar: initial on a brand tint circle.
   static Widget avatarInitial(String name, {double size = 40}) {
     final initial = name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
     return Container(
@@ -358,17 +347,16 @@ class AppTheme {
       child: Text(
         initial,
         style: TextStyle(
-          fontFamily: kSerif,
           color: kPrimaryDark,
           fontWeight: FontWeight.w600,
-          fontSize: size * 0.46,
+          fontSize: size * 0.42,
           height: 1,
         ),
       ),
     );
   }
 
-  /// Serif heading for a section, optional caption, optional trailing action.
+  /// Heading for a section, optional caption, optional trailing action.
   static Widget sectionHeader({
     required String title,
     String? subtitle,
@@ -398,18 +386,18 @@ class AppTheme {
     );
   }
 
-  /// Uppercase label above a group of rows.
+  /// Fluent list section header above a card of rows.
   static Widget overline(String text,
       {EdgeInsetsGeometry padding =
-          const EdgeInsets.fromLTRB(kGutter, kSectionGap, kGutter, 6)}) {
+          const EdgeInsets.fromLTRB(kGutter + 4, kSectionGap, kGutter, 8)}) {
     return Padding(
       padding: padding,
-      child: Text(text.toUpperCase(), style: kOverline),
+      child: Text(text, style: kOverline),
     );
   }
 }
 
-/// Large serif title at the top of a tab root or key screen, with an optional
+/// Large title at the top of a tab root or key screen, with an optional
 /// one-line caption and trailing widget (e.g. a Premium badge).
 class PageTitle extends StatelessWidget {
   final String title;
@@ -454,8 +442,9 @@ class PageTitle extends StatelessWidget {
   }
 }
 
-/// A plain list row: no box, separated from its neighbours by [RowDivider].
-/// Leading is usually a brand-blue icon (20) or a small [PaperThumbnail].
+/// Fluent list item. Put rows inside a [CardGroup], separated by
+/// [RowDivider]. Leading is usually a brand-blue icon (20), an avatar or a
+/// small [PaperThumbnail].
 class PlainRow extends StatelessWidget {
   final Widget? leading;
   final String title;
@@ -474,7 +463,7 @@ class PlainRow extends StatelessWidget {
     this.onTap,
     this.titleColor = kInk,
     this.padding =
-        const EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+        const EdgeInsets.symmetric(horizontal: kGutter, vertical: 12),
   });
 
   @override
@@ -489,7 +478,7 @@ class PlainRow extends StatelessWidget {
             children: [
               if (leading != null) ...[
                 leading!,
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
               ],
               Expanded(
                 child: Column(
@@ -526,16 +515,50 @@ class PlainRow extends StatelessWidget {
   }
 }
 
-/// Hairline between [PlainRow]s. [indent] aligns it with the row's text.
+/// Divider between [PlainRow]s. [indent] aligns it with the row's text;
+/// inside a [CardGroup] it runs to the card's right edge ([endIndent] 0).
 class RowDivider extends StatelessWidget {
   final double indent;
-  const RowDivider({super.key, this.indent = kGutter});
+  final double endIndent;
+  const RowDivider({super.key, this.indent = kGutter, this.endIndent = 0});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: indent, right: kGutter),
+      padding: EdgeInsets.only(left: indent, right: endIndent),
       child: const Divider(height: 1, thickness: 1, color: kBorder),
+    );
+  }
+}
+
+/// Fluent card holding a group of [PlainRow]s: white, radius 8, shadow 4,
+/// inset by the page gutter. Ink ripples are clipped to the card.
+class CardGroup extends StatelessWidget {
+  final List<Widget> children;
+  final EdgeInsetsGeometry margin;
+
+  const CardGroup({
+    super.key,
+    required this.children,
+    this.margin = const EdgeInsets.symmetric(horizontal: kGutter),
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: margin,
+      decoration: AppTheme.cardDecoration(),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(kRadiusLg),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -603,7 +626,7 @@ class PaperThumbnail extends StatelessWidget {
     final unit = width / 56;
     const lengths = [1.0, 0.92, 0.97, 0.6, 1.0, 0.85, 0.95, 0.5];
     Widget line(double f,
-            {double h = 2.0, Color c = const Color(0xFFD9DBE8)}) =>
+            {double h = 2.0, Color c = const Color(0xFFE0E0E0)}) =>
         FractionallySizedBox(
           widthFactor: f,
           alignment: Alignment.centerLeft,
@@ -655,7 +678,7 @@ class PaperThumbnail extends StatelessWidget {
   }
 }
 
-/// Empty or error state for a list: icon, serif title, one sentence, one
+/// Empty or error state for a list: icon, title, one sentence, one
 /// action.
 class EmptyState extends StatelessWidget {
   final IconData icon;

@@ -179,16 +179,14 @@ class _AccountScreenState extends State<AccountScreen> {
       );
     }
     if (state.status != AccountStatusCubit.success) {
-      return Padding(
-        padding: const EdgeInsets.only(top: kGap),
-        child: Column(
-          children: List.generate(
-              5,
-              (i) => Column(children: [
-                    const _AccountRowSkeleton(),
-                    if (i < 4) const RowDivider(indent: _dividerIndent),
-                  ])),
-        ),
+      return CardGroup(
+        margin: _listMargin,
+        children: List.generate(
+            5,
+            (i) => Column(children: [
+                  const _AccountRowSkeleton(),
+                  if (i < 4) const RowDivider(indent: _dividerIndent),
+                ])),
       );
     }
     final accounts = state.accounts ?? [];
@@ -209,21 +207,28 @@ class _AccountScreenState extends State<AccountScreen> {
         onAction: openCreate,
       );
     }
-    return ListView.separated(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      padding: const EdgeInsets.only(top: kGap),
-      itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
-      separatorBuilder: (_, __) => const RowDivider(indent: _dividerIndent),
-      itemBuilder: (context, index) {
-        if (index >= accounts.length) return const _AccountRowSkeleton();
-        final account = accounts[index];
-        return _AccountRow(
-          account: account,
-          onTap: () => _openUpdate(account),
-          onMore: () => _showOptions(account),
-        );
-      },
+    // One continuous Fluent card holds every account row.
+    return CardGroup(
+      margin: _listMargin,
+      children: [
+        ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
+          separatorBuilder: (_, __) =>
+              const RowDivider(indent: _dividerIndent),
+          itemBuilder: (context, index) {
+            if (index >= accounts.length) return const _AccountRowSkeleton();
+            final account = accounts[index];
+            return _AccountRow(
+              account: account,
+              onTap: () => _openUpdate(account),
+              onMore: () => _showOptions(account),
+            );
+          },
+        ),
+      ],
     );
   }
 
@@ -251,7 +256,7 @@ class _AccountScreenState extends State<AccountScreen> {
               _openUpdate(account);
             },
           ),
-          const Divider(height: 1, thickness: 1, indent: 34, color: kBorder),
+          const Divider(height: 1, thickness: 1, indent: 36, color: kBorder),
           PlainRow(
             padding: const EdgeInsets.symmetric(vertical: 13),
             leading: const Icon(LucideIcons.trash2, size: 20, color: kError),
@@ -291,7 +296,7 @@ class _AccountScreenState extends State<AccountScreen> {
               const SizedBox(width: kGap),
               Expanded(
                 child: SizedBox(
-                  height: 52,
+                  height: 48,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: kError,
@@ -313,8 +318,10 @@ class _AccountScreenState extends State<AccountScreen> {
   }
 }
 
-// Text start of a row: gutter + 40px avatar + 14px gap.
-const double _dividerIndent = kGutter + 40 + 14;
+// Text start of a row: gutter + 40px avatar + 16px gap.
+const double _dividerIndent = kGutter + 40 + 16;
+
+const EdgeInsets _listMargin = EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0);
 
 class _AccountRow extends StatelessWidget {
   final AccountModel account;
@@ -369,7 +376,7 @@ class _AccountRowSkeleton extends StatelessWidget {
       child: Row(
         children: [
           SkeletonBox(width: 40, height: 40, radius: 20),
-          SizedBox(width: 14),
+          SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

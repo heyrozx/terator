@@ -174,26 +174,29 @@ class _LetterBookmarkListScreenState extends State<LetterBookmarkListScreen> {
                           ),
                         ),
                       )
-                    : ListView.separated(
+                    : ListView(
                         physics: const BouncingScrollPhysics(),
                         padding: const EdgeInsets.only(bottom: 24),
-                        itemCount: bookmarks.length + 1,
-                        separatorBuilder: (context, index) => index == 0
-                            ? const SizedBox.shrink()
-                            : const RowDivider(indent: 68),
-                        itemBuilder: (context, index) => index == 0
-                            ? Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                    kGutter, 16, kGutter, 4),
-                                child: Text(
-                                  '${bookmarks.length} surat tersimpan',
-                                  style: kCaption.copyWith(fontFeatures: const [
-                                    FontFeature.tabularFigures()
-                                  ]),
-                                ),
-                              )
-                            : _buildItem(
-                                context, bookmarks[index - 1], index - 1),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                                kGutter + 4, kSectionGap, kGutter, 8),
+                            child: Text(
+                              '${bookmarks.length} surat tersimpan',
+                              style: kOverline.copyWith(fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ]),
+                            ),
+                          ),
+                          CardGroup(
+                            children: [
+                              for (var i = 0; i < bookmarks.length; i++) ...[
+                                if (i > 0) const RowDivider(indent: 66),
+                                _buildItem(context, bookmarks[i], i),
+                              ],
+                            ],
+                          ),
+                        ],
                       ),
               ),
             ],
@@ -240,28 +243,40 @@ class _BookmarkSkeleton extends StatelessWidget {
           child: SkeletonBox(height: 48, radius: kRadiusMd),
         ),
         const SizedBox(height: 56),
-        for (var i = 0; i < 6; i++) ...[
-          if (i > 0) const RowDivider(indent: 68),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
-            child: Row(
-              children: [
-                SkeletonBox(width: 34, height: 48, radius: kRadiusPaper),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SkeletonBox(height: 12),
-                      SizedBox(height: 8),
-                      SkeletonBox(width: 110, height: 10),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(kGutter + 4, kSectionGap, kGutter, 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SkeletonBox(width: 120, height: 14),
           ),
-        ],
+        ),
+        CardGroup(
+          children: [
+            for (var i = 0; i < 6; i++) ...[
+              if (i > 0) const RowDivider(indent: 66),
+              const Padding(
+                padding:
+                    EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+                child: Row(
+                  children: [
+                    SkeletonBox(width: 34, height: 48, radius: kRadiusPaper),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SkeletonBox(height: 12),
+                          SizedBox(height: 8),
+                          SkeletonBox(width: 110, height: 10),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

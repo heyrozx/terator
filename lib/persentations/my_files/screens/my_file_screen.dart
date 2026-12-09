@@ -239,17 +239,15 @@ class _MyFileScreenState extends State<MyFileScreen> {
                     );
                   }
                   if (state.status != FileStatusCubit.success) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: kGap),
-                      child: Column(
-                        children: List.generate(
-                            5,
-                            (i) => Column(children: [
-                                  const _FileRowSkeleton(),
-                                  if (i < 4)
-                                    const RowDivider(indent: _dividerIndent),
-                                ])),
-                      ),
+                    return CardGroup(
+                      margin: _listMargin,
+                      children: List.generate(
+                          5,
+                          (i) => Column(children: [
+                                const _FileRowSkeleton(),
+                                if (i < 4)
+                                  const RowDivider(indent: _dividerIndent),
+                              ])),
                     );
                   }
                   final letters = state.letters ?? [];
@@ -270,26 +268,33 @@ class _MyFileScreenState extends State<MyFileScreen> {
                       onAction: _openLetterTemplates,
                     );
                   }
-                  return ListView.separated(
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.only(top: kGap),
-                    itemCount:
-                        state.hasReachMax ? letters.length : letters.length + 1,
-                    separatorBuilder: (_, __) =>
-                        const RowDivider(indent: _dividerIndent),
-                    itemBuilder: (context, index) {
-                      if (index >= letters.length) {
-                        return const _FileRowSkeleton();
-                      }
-                      final letter = letters[index];
-                      return _FileRow(
-                        letter: letter,
-                        seed: index,
-                        date: _formatDate(letter.createdAt),
-                        onTap: () => _showDetailFileModal(letter),
-                      );
-                    },
+                  // One continuous Fluent card holds every saved letter.
+                  return CardGroup(
+                    margin: _listMargin,
+                    children: [
+                      ListView.separated(
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        itemCount: state.hasReachMax
+                            ? letters.length
+                            : letters.length + 1,
+                        separatorBuilder: (_, __) =>
+                            const RowDivider(indent: _dividerIndent),
+                        itemBuilder: (context, index) {
+                          if (index >= letters.length) {
+                            return const _FileRowSkeleton();
+                          }
+                          final letter = letters[index];
+                          return _FileRow(
+                            letter: letter,
+                            seed: index,
+                            date: _formatDate(letter.createdAt),
+                            onTap: () => _showDetailFileModal(letter),
+                          );
+                        },
+                      ),
+                    ],
                   );
                 },
               ),
@@ -332,7 +337,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
       child: Row(
         children: [
           const Icon(LucideIcons.stamp, size: 20, color: kPrimary),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,8 +562,10 @@ class _MyFileScreenState extends State<MyFileScreen> {
   }
 }
 
-// Text start of a row: gutter + 34px thumbnail + 14px gap.
-const double _dividerIndent = kGutter + 34 + 14;
+// Text start of a row: gutter + 34px thumbnail + 16px gap.
+const double _dividerIndent = kGutter + 34 + 16;
+
+const EdgeInsets _listMargin = EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0);
 
 /// Hairline between the rows of the options sheet, aligned with their text.
 class _SheetDivider extends StatelessWidget {
@@ -566,7 +573,8 @@ class _SheetDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Divider(height: 1, thickness: 1, indent: 34, color: kBorder);
+    // Icon 20 + the row's 16 gap.
+    return const Divider(height: 1, thickness: 1, indent: 36, color: kBorder);
   }
 }
 
@@ -599,7 +607,7 @@ class _FileRow extends StatelessWidget {
                 seed: seed,
                 withKop: KopSuratRepository.hasKop(letter.html ?? ''),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -665,7 +673,7 @@ class _FileRowSkeleton extends StatelessWidget {
       child: Row(
         children: [
           SkeletonBox(width: 34, height: 48, radius: kRadiusPaper),
-          SizedBox(width: 14),
+          SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

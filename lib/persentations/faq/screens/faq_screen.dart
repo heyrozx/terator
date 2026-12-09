@@ -46,12 +46,16 @@ class _FaqScreenState extends State<FaqScreen> {
                   style: kBody,
                 ),
               ),
-              const SizedBox(height: 12),
-              for (var i = 0; i < _faqs.length; i++) ...[
-                if (i > 0) const RowDivider(),
-                FaqItem(title: _faqs[i].title, description: _faqs[i].answer),
-              ],
-              const RowDivider(),
+              const SizedBox(height: kSectionGap),
+              CardGroup(
+                children: [
+                  for (var i = 0; i < _faqs.length; i++) ...[
+                    if (i > 0) const RowDivider(),
+                    FaqItem(
+                        title: _faqs[i].title, description: _faqs[i].answer),
+                  ],
+                ],
+              ),
             ],
           ),
         ),

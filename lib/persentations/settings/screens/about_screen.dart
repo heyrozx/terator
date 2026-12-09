@@ -23,6 +23,11 @@ class _AboutScreenState extends State<AboutScreen> {
 
   static final TextStyle _prose = kBody.copyWith(fontSize: 15, height: 1.6);
 
+  // The list is already inset by the gutter, so headers only add Fluent's
+  // 4px text offset.
+  static const EdgeInsets _header = EdgeInsets.fromLTRB(4, kSectionGap, 0, 8);
+  static const double _dividerIndent = kGutter + 20 + 16;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -79,51 +84,59 @@ class _AboutScreenState extends State<AboutScreen> {
                 placement: BannerPlacement.aboutPage,
               ),
               const SizedBox(height: kSectionGap),
-              Text(
-                'Terator membantu Anda membuat surat resmi berbahasa Indonesia '
-                'dari template, seperti surat izin sakit, surat lamaran '
-                'pekerjaan atau surat keterangan domisili. Pilih template, '
-                'pilih Akun Surat yang berisi data diri, sunting isinya, lalu '
-                'simpan sebagai PDF.',
-                style: _prose,
-              ),
-              const SizedBox(height: kSectionGap + 4),
-              const Text('Yang bisa Anda lakukan', style: kTitle),
-              const SizedBox(height: 12),
-              _feature(
-                title: 'Tanda tangan digital',
-                desc: 'Simpan tanda tangan di Akun Surat dan tempelkan ke '
-                    'surat.',
-              ),
-              _feature(
-                title: 'Beberapa Akun Surat',
-                desc: 'Buat surat untuk orang lain tanpa mengetik ulang data '
-                    'mereka.',
-              ),
-              _feature(
-                title: 'Simpan dan bagikan',
-                desc: 'Unduh surat sebagai PDF lalu kirim ke siapa saja.',
-              ),
-              const SizedBox(height: kSectionGap),
-              const Divider(height: 1, thickness: 1, color: kBorder),
-              const SizedBox(height: kSectionGap),
-              const Text('Dibuat oleh', style: kCaption),
-              InkWell(
-                onTap: () => _launchUrl(nexadream),
-                borderRadius: BorderRadius.circular(kRadiusSm),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'PT Nexadream Inovasi Digital',
-                    style: TextStyle(
-                      color: kPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              Container(
+                padding: const EdgeInsets.all(kGutter),
+                decoration: AppTheme.cardDecoration(),
+                child: Text(
+                  'Terator membantu Anda membuat surat resmi berbahasa '
+                  'Indonesia dari template, seperti surat izin sakit, surat '
+                  'lamaran pekerjaan atau surat keterangan domisili. Pilih '
+                  'template, pilih Akun Surat yang berisi data diri, sunting '
+                  'isinya, lalu simpan sebagai PDF.',
+                  style: _prose,
                 ),
               ),
-              const SizedBox(height: kGap),
+              AppTheme.overline('Yang bisa Anda lakukan', padding: _header),
+              CardGroup(
+                margin: EdgeInsets.zero,
+                children: [
+                  PlainRow(
+                    leading: _icon(LucideIcons.signature),
+                    title: 'Tanda tangan digital',
+                    subtitle: 'Simpan tanda tangan di Akun Surat dan '
+                        'tempelkan ke surat.',
+                  ),
+                  const RowDivider(indent: _dividerIndent),
+                  PlainRow(
+                    leading: _icon(LucideIcons.users),
+                    title: 'Beberapa Akun Surat',
+                    subtitle: 'Buat surat untuk orang lain tanpa mengetik '
+                        'ulang data mereka.',
+                  ),
+                  const RowDivider(indent: _dividerIndent),
+                  PlainRow(
+                    leading: _icon(LucideIcons.fileDown),
+                    title: 'Simpan dan bagikan',
+                    subtitle:
+                        'Unduh surat sebagai PDF lalu kirim ke siapa saja.',
+                  ),
+                ],
+              ),
+              AppTheme.overline('Dibuat oleh', padding: _header),
+              CardGroup(
+                margin: EdgeInsets.zero,
+                children: [
+                  PlainRow(
+                    leading: _icon(LucideIcons.building2),
+                    title: 'PT Nexadream Inovasi Digital',
+                    subtitle: 'nexadream.id',
+                    trailing: const Icon(LucideIcons.externalLink,
+                        color: kTextMuted, size: 18),
+                    onTap: () => _launchUrl(nexadream),
+                  ),
+                ],
+              ),
+              const SizedBox(height: kSectionGap),
               AppTheme.secondaryButton(
                 label: 'Hubungi kami',
                 icon: LucideIcons.mail,
@@ -136,22 +149,5 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  /// A short run-in paragraph: bold lead, then the description.
-  Widget _feature({required String title, required String desc}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            TextSpan(
-              text: '$title. ',
-              style: const TextStyle(color: kInk, fontWeight: FontWeight.w600),
-            ),
-            TextSpan(text: desc),
-          ],
-        ),
-        style: _prose,
-      ),
-    );
-  }
+  static Widget _icon(IconData icon) => Icon(icon, size: 20, color: kPrimary);
 }

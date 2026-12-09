@@ -136,25 +136,31 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
                         style: kBody,
                       ),
                     ),
-                    for (var i = 0; i < accounts.length; i++) ...[
-                      if (i > 0) const RowDivider(indent: 74),
-                      _AccountRow(
-                        account: accounts[i],
-                        selected: selected?.id == accounts[i].id,
-                        onTap: () => _select(accounts[i]),
-                      ),
-                    ],
+                    CardGroup(
+                      children: [
+                        for (var i = 0; i < accounts.length; i++) ...[
+                          if (i > 0) const RowDivider(indent: 72),
+                          _AccountRow(
+                            account: accounts[i],
+                            selected: selected?.id == accounts[i].id,
+                            onTap: () => _select(accounts[i]),
+                          ),
+                        ],
+                      ],
+                    ),
                     if (selected != null &&
                         selected.signatureImage != null) ...[
                       AppTheme.overline('Tanda tangan'),
-                      _buildSignatureSwitch(selected),
+                      CardGroup(
+                        children: [_buildSignatureSwitch(selected)],
+                      ),
                     ],
                   ],
                 ),
               ),
               DecoratedBox(
                 decoration: const BoxDecoration(
-                  color: kSurface,
+                  color: kCardWhite,
                   border: Border(top: BorderSide(color: kBorder)),
                 ),
                 child: SafeArea(
@@ -188,7 +194,7 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
             child: Row(
               children: [
                 const Icon(LucideIcons.signature, color: kPrimary, size: 20),
-                const SizedBox(width: 14),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,28 +282,33 @@ class _AccountListSkeleton extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(kGutter, 0, kGutter, 12),
           child: SkeletonBox(width: 240, height: 14),
         ),
-        for (var i = 0; i < 4; i++) ...[
-          if (i > 0) const RowDivider(indent: 74),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
-            child: Row(
-              children: [
-                SkeletonBox(width: 40, height: 40, radius: 20),
-                SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SkeletonBox(width: 140, height: 12),
-                      SizedBox(height: 8),
-                      SkeletonBox(width: 200, height: 10),
-                    ],
-                  ),
+        CardGroup(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const RowDivider(indent: 72),
+              const Padding(
+                padding:
+                    EdgeInsets.symmetric(horizontal: kGutter, vertical: 13),
+                child: Row(
+                  children: [
+                    SkeletonBox(width: 40, height: 40, radius: 20),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SkeletonBox(width: 140, height: 12),
+                          SizedBox(height: 8),
+                          SkeletonBox(width: 200, height: 10),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-        ],
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

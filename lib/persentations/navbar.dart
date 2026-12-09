@@ -72,10 +72,9 @@ class _NavbarState extends State<Navbar> {
               const Text(
                 'Terator',
                 style: TextStyle(
-                  fontFamily: kSerif,
                   color: kInk,
                   fontSize: 20,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

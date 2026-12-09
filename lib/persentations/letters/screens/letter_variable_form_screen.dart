@@ -107,7 +107,7 @@ class _LetterVariableFormScreenState extends State<LetterVariableFormScreen> {
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: const BoxDecoration(
-          color: kSurface,
+          color: kCardWhite,
           border: Border(top: BorderSide(color: kBorder)),
         ),
         child: SafeArea(

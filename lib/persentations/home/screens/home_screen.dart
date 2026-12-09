@@ -122,10 +122,10 @@ class _HomeScreenState extends State<HomeScreen> {
     return Padding(
       // A trailing 48dp button brings its own vertical space.
       padding: EdgeInsets.fromLTRB(
-          kGutter, kSectionGap + 8, trailing == null ? kGutter : 8, kGap),
+          kGutter + 4, kSectionGap, trailing == null ? kGutter : 4, kGap),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: kTitle)),
+          Expanded(child: Text(title, style: kSectionTitle)),
           if (trailing != null) trailing,
         ],
       ),
@@ -133,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Greeting, the question the app answers, and search. No hero card: the
-  /// serif headline on the paper canvas carries the page.
+  /// title on the canvas carries the page, as in Office mobile.
   Widget _buildIntro() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 0),
@@ -141,9 +141,9 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(_greeting, style: kCaption),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           const Text('Mau buat surat apa hari ini?', style: kDisplay),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             '$_templateCount template surat resmi, tinggal isi data Anda.',
             style: kBody.copyWith(
@@ -166,24 +166,35 @@ class _HomeScreenState extends State<HomeScreen> {
     // as the search bar, not just the text input.
     return TypeAheadField<Map<String, dynamic>>(
       builder: (context, controller, focusNode) {
-        return TextField(
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: false,
-          textInputAction: TextInputAction.search,
-          style: const TextStyle(fontSize: 15, color: kInk),
-          decoration: const InputDecoration(
-            hintText: 'Cari template, misalnya surat izin',
-            hintStyle: TextStyle(color: kTextMuted, fontSize: 15),
-            prefixIcon: Icon(LucideIcons.search, color: kTextMuted, size: 19),
-            filled: true,
-            fillColor: kSurfaceVariant,
-            isDense: true,
-            constraints: BoxConstraints(minHeight: 50),
-            contentPadding: EdgeInsets.symmetric(vertical: 15),
-            border: noBorder,
-            enabledBorder: noBorder,
-            focusedBorder: noBorder,
+        // White Fluent search box lifted off the grey canvas.
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(kRadiusMd),
+            boxShadow: kShadowCard,
+          ),
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            autofocus: false,
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(fontSize: 15, color: kInk),
+            decoration: const InputDecoration(
+              hintText: 'Cari template, misalnya surat izin',
+              hintStyle: TextStyle(color: kTextMuted, fontSize: 15),
+              prefixIcon: Icon(LucideIcons.search, color: kTextMuted, size: 19),
+              filled: true,
+              fillColor: kCardWhite,
+              isDense: true,
+              constraints: BoxConstraints(minHeight: 48),
+              contentPadding: EdgeInsets.symmetric(vertical: 14),
+              border: noBorder,
+              enabledBorder: noBorder,
+              focusedBorder: UnderlineInputBorder(
+                borderRadius:
+                    BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+                borderSide: BorderSide(color: kPrimary, width: 2),
+              ),
+            ),
           ),
         );
       },
@@ -242,47 +253,68 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// The most used templates as sheets lying on the desk, title underneath.
+  /// The most used templates as Office-style file cards: a preview strip with
+  /// the letter sheet, the title underneath.
   Widget _buildPopularSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _header('Sering dipakai'),
         SizedBox(
-          height: 212,
+          height: 196,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: kGutter - 6),
+            // Room for the card shadow at the top and bottom.
+            padding: const EdgeInsets.fromLTRB(kGutter, 2, kGutter, 6),
             itemCount: _popularItems.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 4),
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, i) {
               final item = _popularItems[i];
               return Semantics(
                 button: true,
                 label: item['title'],
                 excludeSemantics: true,
-                child: InkWell(
-                  onTap: () => _openTemplate(item['key']!, item['title']!),
-                  borderRadius: BorderRadius.circular(kRadiusMd),
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: SizedBox(
-                      width: 104,
+                child: Container(
+                  width: 140,
+                  decoration: AppTheme.cardDecoration(),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      onTap: () => _openTemplate(item['key']!, item['title']!),
+                      borderRadius: BorderRadius.circular(kRadiusLg),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          PaperThumbnail(
-                              width: 104, seed: i * 2, withKop: i == 3),
-                          const SizedBox(height: 10),
-                          Text(
-                            item['title']!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: kInk,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              height: 1.3,
+                          Container(
+                            height: 108,
+                            width: double.infinity,
+                            alignment: Alignment.bottomCenter,
+                            decoration: const BoxDecoration(
+                              color: kSurfaceVariant,
+                              borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(kRadiusLg)),
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            // The sheet is cut off by the strip, like a
+                            // document thumbnail in Office.
+                            child: Transform.translate(
+                              offset: const Offset(0, 28),
+                              child: PaperThumbnail(
+                                  width: 84, seed: i * 2, withKop: i == 3),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                            child: Text(
+                              item['title']!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: kInk,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                height: 1.3,
+                              ),
                             ),
                           ),
                         ],
@@ -303,10 +335,12 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _header('Kategori'),
-        for (var i = 0; i < letterCategories.length; i++) ...[
-          if (i > 0) const RowDivider(indent: 54),
-          _categoryRow(context, letterCategories[i]),
-        ],
+        CardGroup(children: [
+          for (var i = 0; i < letterCategories.length; i++) ...[
+            if (i > 0) const RowDivider(indent: 52),
+            _categoryRow(context, letterCategories[i]),
+          ],
+        ]),
       ],
     );
   }
@@ -369,10 +403,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: const Text('Lihat semua'),
               ),
             ),
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const RowDivider(indent: 64),
-              _bookmarkRow(context, items[i], i),
-            ],
+            CardGroup(children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const RowDivider(indent: 62),
+                _bookmarkRow(context, items[i], i),
+              ],
+            ]),
           ],
         );
       },
@@ -405,14 +441,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildTutorialRow() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(kGutter, kSectionGap + 8, kGutter, 0),
-      child: Material(
-        color: kSurfaceVariant,
-        borderRadius: BorderRadius.circular(kRadiusLg),
-        clipBehavior: Clip.antiAlias,
-        child: PlainRow(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    return CardGroup(
+      margin: const EdgeInsets.fromLTRB(kGutter, kSectionGap, kGutter, 0),
+      children: [
+        PlainRow(
           leading:
               const Icon(LucideIcons.circlePlay, color: kPrimary, size: 20),
           title: 'Tonton tutorial',
@@ -421,7 +453,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const Icon(LucideIcons.externalLink, color: kTextMuted, size: 18),
           onTap: () => _launchUrl(_youtubeUrl),
         ),
-      ),
+      ],
     );
   }
 }

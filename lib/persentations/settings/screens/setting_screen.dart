@@ -30,7 +30,7 @@ class _SettingScreenState extends State<SettingScreen> {
       'https://play.google.com/store/apps/details?id=com.caraguna.terator';
 
   // Text of a row starts after the gutter, a 20px icon and PlainRow's gap.
-  static const double _dividerIndent = kGutter + 20 + 14;
+  static const double _dividerIndent = kGutter + 20 + 16;
 
   Future<void> _launchUrl(String url) async {
     if (!await launchUrl(Uri.parse(url),
@@ -75,7 +75,8 @@ class _SettingScreenState extends State<SettingScreen> {
             builder: (context, state) {
               // Open for everyone so free users can discover the feature;
               // applying it to letters stays premium-only.
-              return PlainRow(
+              return CardGroup(children: [
+                PlainRow(
                 leading: _icon(LucideIcons.stamp),
                 title: 'Kop surat',
                 trailing: state.isPremium
@@ -89,10 +90,12 @@ class _SettingScreenState extends State<SettingScreen> {
                         ],
                       ),
                 onTap: () => _push(const KopSuratScreen()),
-              );
+              ),
+              ]);
             },
           ),
           AppTheme.overline('Bantuan'),
+          CardGroup(children: [
           PlainRow(
             leading: _icon(LucideIcons.bookOpen),
             title: 'Panduan aplikasi',
@@ -106,14 +109,18 @@ class _SettingScreenState extends State<SettingScreen> {
             trailing: const RowChevron(),
             onTap: () => _push(const FaqScreen()),
           ),
+          ]),
           AppTheme.overline('Langganan'),
+          CardGroup(children: [
           PlainRow(
             leading: _icon(LucideIcons.rotateCcw),
             title: 'Pulihkan pembelian',
             subtitle: 'Untuk Premium yang sudah dibeli di Google Play',
             onTap: _restorePurchases,
           ),
+          ]),
           AppTheme.overline('Tentang'),
+          CardGroup(children: [
           PlainRow(
             leading: _icon(LucideIcons.info),
             title: 'Tentang aplikasi',
@@ -142,13 +149,14 @@ class _SettingScreenState extends State<SettingScreen> {
             trailing: _externalIcon,
             onTap: () => _launchUrl(_urlDeveloper),
           ),
+          ]),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return const SizedBox.shrink();
               return Padding(
                 padding: const EdgeInsets.fromLTRB(
-                    kGutter, kSectionGap + 8, kGutter, 0),
+                    kGutter + 4, kSectionGap, kGutter, 0),
                 child: Text(
                   'Terator versi ${snapshot.data!.version}',
                   style: kCaption.copyWith(
@@ -168,8 +176,8 @@ class _SettingScreenState extends State<SettingScreen> {
   static Widget _icon(IconData icon) => Icon(icon, size: 20, color: kPrimary);
 }
 
-/// One block at the top: soft gold with the upgrade action for free users,
-/// a quiet sunken note for Premium users.
+/// White card at the top: the upgrade action for free users, a quiet note
+/// for Premium users.
 class _PremiumStatus extends StatelessWidget {
   final SubscriptionState state;
   const _PremiumStatus({required this.state});
@@ -180,12 +188,7 @@ class _PremiumStatus extends StatelessWidget {
     return Container(
       margin: kPaddingPage,
       padding: const EdgeInsets.all(16),
-      decoration: isPremium
-          ? AppTheme.cardDecoration()
-          : BoxDecoration(
-              color: kPremiumSoft,
-              borderRadius: BorderRadius.circular(kRadiusLg),
-            ),
+      decoration: AppTheme.cardDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -199,10 +202,11 @@ class _PremiumStatus extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (isPremium) ...[
-                const SizedBox(width: 8),
-                const PremiumBadge(),
-              ],
+              const SizedBox(width: 8),
+              if (isPremium)
+                const PremiumBadge()
+              else
+                const Icon(LucideIcons.crown, size: 20, color: kPremium),
             ],
           ),
           const SizedBox(height: 4),
@@ -211,8 +215,7 @@ class _PremiumStatus extends StatelessWidget {
                 ? 'Semua template dan kop surat terbuka, tanpa iklan.'
                 : 'Premium membuka semua template, kop surat, dan '
                     'menghilangkan iklan.',
-            style: kBody.copyWith(
-                color: isPremium ? kTextSecondary : kPremiumText),
+            style: kBody,
           ),
           // Premium users never see the upgrade sheet here (CHANGELOG 1.4.1).
           if (!isPremium) ...[

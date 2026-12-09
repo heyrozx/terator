@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:terator/core/styles.dart';
@@ -72,8 +71,9 @@ class MyApp extends StatelessWidget {
 }
 
 ThemeData _buildTheme() {
-  final base = ThemeData(useMaterial3: true);
-  final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+  final base = ThemeData(useMaterial3: true, fontFamily: kFontFamily);
+  final textTheme = base.textTheme.apply(
+    fontFamily: kFontFamily,
     bodyColor: kInk,
     displayColor: kInk,
   );
@@ -103,16 +103,17 @@ ThemeData _buildTheme() {
       backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
       foregroundColor: kInk,
-      titleTextStyle: GoogleFonts.plusJakartaSans(
+      titleTextStyle: TextStyle(
+        fontFamily: kFontFamily,
         color: kInk,
         fontWeight: FontWeight.w600,
-        fontSize: 16.5,
+        fontSize: 18,
       ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: kSurfaceVariant,
+      color: kCardWhite,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusLg),
@@ -120,7 +121,7 @@ ThemeData _buildTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: kSurfaceVariant,
+      fillColor: kCardWhite,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(kRadiusMd),
         borderSide: BorderSide.none,
@@ -143,8 +144,8 @@ ThemeData _buildTheme() {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
         ),
-        textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w600, fontSize: 15),
+        textStyle: TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -157,8 +158,8 @@ ThemeData _buildTheme() {
           borderRadius: BorderRadius.circular(kRadiusMd),
         ),
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
-        textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w600, fontSize: 15),
+        textStyle: TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -170,16 +171,16 @@ ThemeData _buildTheme() {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(kRadiusMd),
         ),
-        textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w600, fontSize: 15),
+        textStyle: TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 15),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: kPrimary,
         minimumSize: const Size(48, 48),
-        textStyle: GoogleFonts.plusJakartaSans(
-            fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 14),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -191,14 +192,17 @@ ThemeData _buildTheme() {
         borderRadius: BorderRadius.circular(kRadiusLg),
       ),
     ),
+    // Fluent bottom navigation: white bar, brand icon and label on the
+    // selected tab, no pill indicator.
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: kSurface,
+      backgroundColor: kCardWhite,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: kPrimarySoft,
+      indicatorColor: Colors.transparent,
       elevation: 0,
-      height: 66,
+      height: 62,
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => GoogleFonts.plusJakartaSans(
+        (states) => TextStyle(
+          fontFamily: kFontFamily,
           fontSize: 12,
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
@@ -220,8 +224,11 @@ ThemeData _buildTheme() {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusFull),
       ),
-      labelStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 13, fontWeight: FontWeight.w600, color: kInk),
+      labelStyle: TextStyle(
+          fontFamily: kFontFamily,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: kInk),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((states) =>
@@ -231,21 +238,24 @@ ThemeData _buildTheme() {
       trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: kSurface,
+      backgroundColor: kCardWhite,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusLg),
       ),
-      titleTextStyle: const TextStyle(
-          fontFamily: kSerif,
-          fontSize: 21,
+      titleTextStyle: TextStyle(
+          fontFamily: kFontFamily,
+          fontSize: 20,
           fontWeight: FontWeight.w600,
           color: kInk),
-      contentTextStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 14, color: kTextSecondary, height: 1.45),
+      contentTextStyle: TextStyle(
+          fontFamily: kFontFamily,
+          fontSize: 14,
+          color: kTextSecondary,
+          height: 1.45),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: kSurface,
+      backgroundColor: kCardWhite,
       surfaceTintColor: Colors.transparent,
     ),
     listTileTheme: const ListTileThemeData(

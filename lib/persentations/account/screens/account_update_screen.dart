@@ -225,30 +225,33 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   }
 
   Widget _buildTabBar() {
-    return ColoredBox(
-      color: kSurface,
+    // White strip with a hairline below, so the tabs read as one header.
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: kCardWhite,
+        border: Border(bottom: BorderSide(color: kBorder)),
+      ),
       child: TabBar(
         controller: _tabController,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         // First tab lines up with the page gutter of the form below.
         padding: const EdgeInsets.symmetric(horizontal: kGutter),
-        labelPadding: const EdgeInsets.only(right: 22),
+        labelPadding: const EdgeInsets.only(right: 24),
         indicatorSize: TabBarIndicatorSize.label,
-        // Ink underline right under the label, like a pen stroke; colour is
-        // kept for accents, and no full-width divider under the bar.
+        // Fluent tab: brand label with a 2px brand underline at the bottom.
         indicator: const UnderlineTabIndicator(
-          borderSide: BorderSide(color: kInk, width: 2),
-          insets: EdgeInsets.only(bottom: 10),
+          borderSide: BorderSide(color: kPrimary, width: 2),
         ),
-        labelColor: kInk,
+        labelColor: kPrimary,
         unselectedLabelColor: kTextMuted,
         dividerColor: Colors.transparent,
         dividerHeight: 0,
         overlayColor: WidgetStateProperty.all(Colors.transparent),
-        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        labelStyle: const TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 14),
         unselectedLabelStyle:
-            const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+            const TextStyle(fontFamily: kFontFamily, fontWeight: FontWeight.w400, fontSize: 14),
         tabs: const [
           Tab(height: 48, text: 'Data diri'),
           Tab(height: 48, text: 'Pendidikan'),
@@ -353,14 +356,10 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
         child: Container(
           width: size,
           height: size,
-          // A small sheet of paper to sign on, with the signing line.
-          decoration: BoxDecoration(
-            color: kCardWhite,
-            borderRadius: BorderRadius.circular(kRadiusPaper),
-            boxShadow: kShadowPaper,
-          ),
+          // White card to sign on, with the signing line.
+          decoration: AppTheme.cardDecoration(),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(kRadiusPaper),
+            borderRadius: BorderRadius.circular(kRadiusLg),
             child: Stack(
               children: [
                 const Positioned(
@@ -404,7 +403,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
     return Container(
       padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
       decoration: const BoxDecoration(
-        color: kSurface,
+        color: kCardWhite,
         border: Border(top: BorderSide(color: kBorder)),
       ),
       child: SafeArea(

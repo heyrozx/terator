@@ -52,10 +52,11 @@ class _LetterScreenState extends State<LetterScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(kGutter, 16, kGutter, 4),
+                  padding: const EdgeInsets.fromLTRB(
+                      kGutter + 4, kSectionGap, kGutter, 8),
                   child: Text(
                     '${filtered.length} template',
-                    style: kCaption.copyWith(
+                    style: kOverline.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()]),
                   ),
                 ),
@@ -74,33 +75,14 @@ class _LetterScreenState extends State<LetterScreen> {
                   ),
                 )
               else
-                SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, i) {
-                      if (i.isOdd) return const RowDivider(indent: 68);
-                      final index = i ~/ 2;
-                      final letter = filtered[index];
-                      return LetterTemplateTile(
-                        title: letter['title'],
-                        subtitle: letter['subtitle'],
-                        seed: index,
-                        isPremium: premiumLetterMap[letter['key']] == true,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (builder) => LetterDetailScreen(
-                                keyLetter: letter['key'],
-                                title: letter['title'],
-                                subtitle: letter['subtitle'],
-                                categoryTitle: widget.title,
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                    childCount: filtered.length * 2 - 1,
+                SliverToBoxAdapter(
+                  child: CardGroup(
+                    children: [
+                      for (var index = 0; index < filtered.length; index++) ...[
+                        if (index > 0) const RowDivider(indent: 66),
+                        _tile(context, filtered[index], index),
+                      ],
+                    ],
                   ),
                 ),
               const SliverToBoxAdapter(child: SizedBox(height: 80)),
@@ -117,12 +99,35 @@ class _LetterScreenState extends State<LetterScreen> {
       ),
     );
   }
+
+  Widget _tile(BuildContext context, Map<String, dynamic> letter, int index) {
+    return LetterTemplateTile(
+      title: letter['title'],
+      subtitle: letter['subtitle'],
+      seed: index,
+      isPremium: premiumLetterMap[letter['key']] == true,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (builder) => LetterDetailScreen(
+              keyLetter: letter['key'],
+              title: letter['title'],
+              subtitle: letter['subtitle'],
+              categoryTitle: widget.title,
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// A template row: mini paper sheet, title, optional caption, and a Premium
-/// badge in place of the chevron. Shared with Beranda and the bookmark list
-/// so every template list reads the same. Separate rows with
-/// `RowDivider(indent: 68)` so the hairline starts at the text.
+/// badge in place of the chevron. Shared with the bookmark list so
+/// every template list reads the same. Put rows in a [CardGroup] and
+/// separate them with `RowDivider(indent: 66)` so the hairline starts at the
+/// text.
 class LetterTemplateTile extends StatelessWidget {
   final String title;
   final String? subtitle;

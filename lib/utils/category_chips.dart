@@ -50,7 +50,7 @@ class CategoryChips extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? kPrimary : kSurfaceVariant,
+          color: selected ? kPrimary : kCardWhite,
           borderRadius: BorderRadius.circular(kRadiusFull),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -64,8 +64,8 @@ class CategoryChips extends StatelessWidget {
                 maxLines: 1,
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : kTextSecondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? Colors.white : kInk,
                 ),
               ),
             ),

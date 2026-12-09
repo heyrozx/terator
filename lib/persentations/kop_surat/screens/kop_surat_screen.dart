@@ -162,6 +162,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   'Logo',
                   'Gunakan gambar persegi dengan latar transparan atau putih',
                 ),
+                CardGroup(children: [
                 _buildLogoRow(
                   path: _kop.logoPath,
                   title: 'Logo utama',
@@ -169,7 +170,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   onRemove: () =>
                       setState(() => _kop = _kop.copyWith(clearLogo: true)),
                 ),
-                const RowDivider(indent: kGutter + _logoSize + 14),
+                const RowDivider(indent: kGutter + _logoSize + 16),
                 _buildLogoRow(
                   path: _kop.secondaryLogoPath,
                   title: 'Logo kedua (opsional)',
@@ -177,6 +178,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   onRemove: () => setState(
                       () => _kop = _kop.copyWith(clearSecondaryLogo: true)),
                 ),
+                ]),
                 _sectionHeader(
                   'Identitas instansi',
                   'Teks yang tampil di kop surat',
@@ -196,7 +198,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
           ? null
           : Container(
               decoration: const BoxDecoration(
-                color: kSurface,
+                color: kCardWhite,
                 border: Border(top: BorderSide(color: kBorder)),
               ),
               child: SafeArea(
@@ -215,11 +217,18 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
 
   static const double _logoSize = 52;
 
+  /// Fluent group header above a card, with a one-line hint.
   Widget _sectionHeader(String title, String subtitle) {
-    return AppTheme.sectionHeader(
-      title: title,
-      subtitle: subtitle,
-      padding: const EdgeInsets.fromLTRB(kGutter, kSectionGap + 4, kGutter, 8),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(kGutter + 4, kSectionGap, kGutter, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: kOverline),
+          const SizedBox(height: 2),
+          Text(subtitle, style: kCaption),
+        ],
+      ),
     );
   }
 
@@ -373,12 +382,17 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
             ),
           ),
         ),
-        PlainRow(
-          title: design.name,
-          subtitle: 'Ketuk untuk memilih desain lain',
-          trailing: const RowChevron(),
-          onTap: _chooseDesign,
-        ),
+        const SizedBox(height: 12),
+        CardGroup(children: [
+          PlainRow(
+            leading: const Icon(LucideIcons.layoutTemplate,
+                size: 20, color: kPrimary),
+            title: design.name,
+            subtitle: 'Ketuk untuk memilih desain lain',
+            trailing: const RowChevron(),
+            onTap: _chooseDesign,
+          ),
+        ]),
       ],
     );
   }
@@ -395,7 +409,7 @@ class _KopSuratSkeleton extends StatelessWidget {
           child: Row(
             children: [
               SkeletonBox(width: 52, height: 52),
-              SizedBox(width: 14),
+              SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,9 +433,17 @@ class _KopSuratSkeleton extends StatelessWidget {
         const SizedBox(height: kSectionGap + 4),
         const SkeletonBox(width: 80, height: 18),
         const SizedBox(height: kGap),
-        logoRow(),
-        const Divider(height: 1, thickness: 1, color: kBorder),
-        logoRow(),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: kGutter),
+          decoration: AppTheme.cardDecoration(),
+          child: Column(
+            children: [
+              logoRow(),
+              const Divider(height: 1, thickness: 1, color: kBorder),
+              logoRow(),
+            ],
+          ),
+        ),
         const SizedBox(height: kSectionGap),
         const SkeletonBox(width: 160, height: 18),
         const SizedBox(height: kGap),

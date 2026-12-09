@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 
-/// One question of the FAQ: a plain row on the canvas that opens in place.
-/// The screen separates items with hairlines.
+/// One question of the FAQ: a row that opens in place. The screen stacks
+/// items in one white card with dividers between them.
 class FaqItem extends StatefulWidget {
   final String title;
   final String description;
