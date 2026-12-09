@@ -58,6 +58,16 @@ class _HomeScreenState extends State<HomeScreen> {
     },
   ];
 
+  @override
+  void initState() {
+    listLetters = LetterData.listLetters(q: '');
+    _templateCount = {
+      for (final category in listLetters)
+        for (final letter in category['letters'] as List) letter['key'],
+    }.length;
+    super.initState();
+  }
+
   String get _greeting {
     final hour = DateTime.now().hour;
     if (hour >= 4 && hour < 11) return 'Selamat pagi';
@@ -239,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         _header('Sering dipakai'),
         SizedBox(
-          height: 200,
+          height: 212,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: kGutter - 6),
