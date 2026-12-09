@@ -1,3 +1,14 @@
+## 1.8.0 (21) - RELEASED
+
+* Tampilan aplikasi dirombak total: warna mengikuti logo, font Roboto, kartu dan bayangan lebih lembut, navigasi bawah mengambang
+* Beranda baru dengan judul "Bikin surat apa hari ini?", daftar Sering dipakai, dan kategori beserta jumlah template
+* Rombak alur pembuatan surat, Surat Tersimpan, File Saya, Akun Surat, Pengaturan, Kop Surat, Premium, onboarding dan notifikasi
+* Pratinjau surat selebar layar
+* 80 template surat baru: 10 per kategori (2 gratis dan 8 Premium)
+* Status Premium tidak lagi turun saat gagal cek atau pulihkan pembelian, aksi langsung dilanjutkan setelah membeli, iklan tidak muncul sebelum status diketahui
+* Perbaikan listener RevenueCat; unduh PDF di File Saya kini menampilkan pesan bila gagal
+* Aset listing Play Store baru (grafik fitur dan 8 screenshot)
+
 ## 1.7.3 (20) - RELEASED
 
 * Modal Ketentuan Langganan kini hanya berisi daftar ketentuan (tanpa harga paket) dan tidak lagi menyebut masa uji coba
