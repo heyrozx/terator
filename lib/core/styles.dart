@@ -6,25 +6,26 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 // Design tokens for the "Kertas & tinta" look. Rationale and usage rules:
 // docs/DESIGN.md.
 
-// Ink and paper. The app is about formal letters, so the canvas is a warm
-// paper white and text is near-black ink; colour is the exception.
-const Color kInk = Color(0xFF1C1B19);
+// Ink and paper in the brand's hue. The canvas is a paper white tinted toward
+// the logo's blue, text is a deep navy ink, and the logo blue is the one
+// strong colour (buttons, icons, active states).
+const Color kInk = Color(0xFF161A2B);
 const Color kTextPrimary = kInk;
-const Color kTextSecondary = Color(0xFF4F4C45);
+const Color kTextSecondary = Color(0xFF4A5068);
 // 4.5:1 or better on kSurface, kSurfaceVariant and kPremiumSoft.
-const Color kTextMuted = Color(0xFF6F6B64);
+const Color kTextMuted = Color(0xFF646A80);
 
 // Canvas of every screen.
-const Color kSurface = Color(0xFFFCFBF8);
+const Color kSurface = Color(0xFFF8F8FC);
 // Sunken fill: search field, inputs, chips, grouped blocks. Never outlined.
-const Color kSurfaceVariant = Color(0xFFF2F0EA);
+const Color kSurfaceVariant = Color(0xFFEEEFF8);
 // Pure white is reserved for paper: letter previews and thumbnails.
 const Color kCardWhite = Color(0xFFFFFFFF);
 // Hairline between rows of a list. Not for outlining boxes.
-const Color kBorder = Color(0xFFE8E4DB);
+const Color kBorder = Color(0xFFE4E5F0);
 
-// Brand: the blue of the logo's T stroke. Used as an accent (links, focus,
-// switches, checkmarks, the selected tab), not as a fill for big areas.
+// Brand: the blue of the logo's T stroke. Primary buttons, row icons, links,
+// switches, checkmarks and the selected tab. Never a fill for big areas.
 const Color kPrimary = Color(0xFF3B3FE6);
 const Color kPrimaryDark = Color(0xFF2A2DB8);
 const Color kPrimarySoft = Color(0xFFEBEBFC);
@@ -64,12 +65,12 @@ const EdgeInsets kPaddingCard = EdgeInsets.all(14);
 
 // Only paper casts a shadow (it lies on the desk); floating bars get one too.
 const List<BoxShadow> kShadowPaper = [
-  BoxShadow(color: Color(0x141C1B19), blurRadius: 8, offset: Offset(0, 2)),
-  BoxShadow(color: Color(0x0F1C1B19), blurRadius: 1, offset: Offset(0, 0.5)),
+  BoxShadow(color: Color(0x14161A2B), blurRadius: 8, offset: Offset(0, 2)),
+  BoxShadow(color: Color(0x0F161A2B), blurRadius: 1, offset: Offset(0, 0.5)),
 ];
 
 const List<BoxShadow> kShadowFloating = [
-  BoxShadow(color: Color(0x1A1C1B19), blurRadius: 20, offset: Offset(0, 6)),
+  BoxShadow(color: Color(0x1A161A2B), blurRadius: 20, offset: Offset(0, 6)),
 ];
 
 // Text styles. Headings are serif; everything else uses the theme's sans.
@@ -171,7 +172,7 @@ class AppTheme {
             const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       );
 
-  /// The one primary action of a screen: solid ink. [onTap] null disables it.
+  /// The one primary action of a screen: brand blue. [onTap] null disables it.
   static Widget primaryButton({
     required String label,
     required VoidCallback? onTap,
@@ -184,7 +185,7 @@ class AppTheme {
       child: FilledButton(
         onPressed: onTap,
         style: FilledButton.styleFrom(
-          backgroundColor: kInk,
+          backgroundColor: kPrimary,
           foregroundColor: Colors.white,
           disabledBackgroundColor: kSurfaceVariant,
           disabledForegroundColor: kTextMuted,
@@ -207,13 +208,13 @@ class AppTheme {
     );
   }
 
-  /// Secondary action next to or below a [primaryButton]: sunken fill.
+  /// Secondary action next to or below a [primaryButton]: brand tint fill.
   static Widget secondaryButton({
     required String label,
     required VoidCallback? onTap,
     IconData? icon,
     double? width = double.infinity,
-    Color color = kInk,
+    Color color = kPrimaryDark,
   }) {
     return SizedBox(
       width: width,
@@ -222,7 +223,7 @@ class AppTheme {
         onPressed: onTap,
         style: TextButton.styleFrom(
           foregroundColor: color,
-          backgroundColor: kSurfaceVariant,
+          backgroundColor: kPrimarySoft,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(kRadiusMd)),
@@ -350,7 +351,7 @@ class AppTheme {
       width: size,
       height: size,
       decoration: const BoxDecoration(
-        color: kSurfaceVariant,
+        color: kPrimarySoft,
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -358,7 +359,7 @@ class AppTheme {
         initial,
         style: TextStyle(
           fontFamily: kSerif,
-          color: kInk,
+          color: kPrimaryDark,
           fontWeight: FontWeight.w600,
           fontSize: size * 0.46,
           height: 1,
@@ -454,7 +455,7 @@ class PageTitle extends StatelessWidget {
 }
 
 /// A plain list row: no box, separated from its neighbours by [RowDivider].
-/// Leading is usually an ink icon (20) or a small [PaperThumbnail].
+/// Leading is usually a brand-blue icon (20) or a small [PaperThumbnail].
 class PlainRow extends StatelessWidget {
   final Widget? leading;
   final String title;
@@ -602,7 +603,7 @@ class PaperThumbnail extends StatelessWidget {
     final unit = width / 56;
     const lengths = [1.0, 0.92, 0.97, 0.6, 1.0, 0.85, 0.95, 0.5];
     Widget line(double f,
-            {double h = 2.0, Color c = const Color(0xFFDDD8CD)}) =>
+            {double h = 2.0, Color c = const Color(0xFFD9DBE8)}) =>
         FractionallySizedBox(
           widthFactor: f,
           alignment: Alignment.centerLeft,
@@ -644,7 +645,7 @@ class PaperThumbnail extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: SizedBox(
                 width: width * 0.3,
-                child: line(1, c: kInk.withValues(alpha: 0.45)),
+                child: line(1, c: kPrimary.withValues(alpha: 0.6)),
               ),
             ),
           ],

@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final category = listLetters[cat['index']];
     final int count = (category['letters'] as List).length;
     return PlainRow(
-      leading: Icon(cat['icon'] as IconData, color: kInk, size: 20),
+      leading: Icon(cat['icon'] as IconData, color: kPrimary, size: 20),
       title: cat['label'],
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -413,7 +413,8 @@ class _HomeScreenState extends State<HomeScreen> {
         clipBehavior: Clip.antiAlias,
         child: PlainRow(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          leading: const Icon(LucideIcons.circlePlay, color: kInk, size: 20),
+          leading:
+              const Icon(LucideIcons.circlePlay, color: kPrimary, size: 20),
           title: 'Tonton tutorial',
           subtitle: 'Cara membuat surat pertama, langkah demi langkah',
           trailing:

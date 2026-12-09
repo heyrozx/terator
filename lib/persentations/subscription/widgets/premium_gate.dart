@@ -168,7 +168,7 @@ class PremiumBenefitList extends StatelessWidget {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(top: 1),
-                  child: Icon(LucideIcons.check, color: kInk, size: 18),
+                  child: Icon(LucideIcons.check, color: kPrimary, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -331,7 +331,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          const Icon(LucideIcons.stamp, size: 20, color: kInk),
+          const Icon(LucideIcons.stamp, size: 20, color: kPrimary),
           const SizedBox(width: 14),
           const Expanded(
             child: Column(
@@ -459,12 +459,11 @@ class _MyFileScreenState extends State<MyFileScreen> {
     required VoidCallback onTap,
     bool destructive = false,
   }) {
-    final color = destructive ? kError : kInk;
     return PlainRow(
       padding: const EdgeInsets.symmetric(vertical: 13),
-      leading: Icon(icon, size: 20, color: color),
+      leading: Icon(icon, size: 20, color: destructive ? kError : kPrimary),
       title: title,
-      titleColor: color,
+      titleColor: destructive ? kError : kInk,
       onTap: onTap,
     );
   }

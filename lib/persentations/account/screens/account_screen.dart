@@ -244,7 +244,7 @@ class _AccountScreenState extends State<AccountScreen> {
           ),
           PlainRow(
             padding: const EdgeInsets.symmetric(vertical: 13),
-            leading: const Icon(LucideIcons.userPen, size: 20, color: kInk),
+            leading: const Icon(LucideIcons.userPen, size: 20, color: kPrimary),
             title: 'Ubah akun',
             onTap: () {
               Navigator.pop(context);

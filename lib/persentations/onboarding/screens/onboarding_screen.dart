@@ -299,7 +299,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 width: active ? 28 : 18,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: reached ? kInk : kBorder,
+                  color: reached ? kPrimary : kBorder,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -415,7 +415,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(LucideIcons.signature, color: kInk, size: 30),
+          const Icon(LucideIcons.signature, color: kPrimary, size: 30),
           const SizedBox(height: 4),
           Container(height: 1, color: kInk.withValues(alpha: 0.45)),
           const SizedBox(height: 6),
@@ -566,7 +566,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           if (i > 0) const RowDivider(indent: 54),
           PlainRow(
             leading: Icon(letterCategories[i]['icon'] as IconData,
-                color: kInk, size: 20),
+                color: kPrimary, size: 20),
             title: letterCategories[i]['label'] as String,
             trailing: const RowChevron(),
             onTap: () => _openCategory(letterCategories[i]),

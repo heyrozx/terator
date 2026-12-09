@@ -187,7 +187,7 @@ class _LetterChooseAccountScreenState extends State<LetterChooseAccountScreen> {
             padding: const EdgeInsets.fromLTRB(kGutter, 10, 12, 10),
             child: Row(
               children: [
-                const Icon(LucideIcons.signature, color: kInk, size: 20),
+                const Icon(LucideIcons.signature, color: kPrimary, size: 20),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

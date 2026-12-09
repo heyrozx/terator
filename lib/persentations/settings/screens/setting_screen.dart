@@ -165,7 +165,7 @@ class _SettingScreenState extends State<SettingScreen> {
   static const Widget _externalIcon =
       Icon(LucideIcons.externalLink, color: kTextMuted, size: 18);
 
-  static Widget _icon(IconData icon) => Icon(icon, size: 20, color: kInk);
+  static Widget _icon(IconData icon) => Icon(icon, size: 20, color: kPrimary);
 }
 
 /// One block at the top: soft gold with the upgrade action for free users,

@@ -50,7 +50,7 @@ class CategoryChips extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? kInk : kSurfaceVariant,
+          color: selected ? kPrimary : kSurfaceVariant,
           borderRadius: BorderRadius.circular(kRadiusFull),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

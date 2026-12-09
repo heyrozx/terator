@@ -137,7 +137,7 @@ ThemeData _buildTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: kInk,
+        backgroundColor: kPrimary,
         foregroundColor: Colors.white,
         minimumSize: const Size(48, 48),
         shape: RoundedRectangleBorder(
@@ -149,7 +149,7 @@ ThemeData _buildTheme() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: kInk,
+        backgroundColor: kPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         minimumSize: const Size(48, 48),
@@ -163,8 +163,8 @@ ThemeData _buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: kInk,
-        backgroundColor: kSurfaceVariant,
+        foregroundColor: kPrimaryDark,
+        backgroundColor: kPrimarySoft,
         minimumSize: const Size(48, 48),
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
@@ -183,7 +183,7 @@ ThemeData _buildTheme() {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: kInk,
+      backgroundColor: kPrimary,
       foregroundColor: Colors.white,
       elevation: 2,
       highlightElevation: 4,
@@ -194,7 +194,7 @@ ThemeData _buildTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: kSurface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: kSurfaceVariant,
+      indicatorColor: kPrimarySoft,
       elevation: 0,
       height: 66,
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -203,19 +203,19 @@ ThemeData _buildTheme() {
           fontWeight: states.contains(WidgetState.selected)
               ? FontWeight.w700
               : FontWeight.w500,
-          color: states.contains(WidgetState.selected) ? kInk : kTextMuted,
+          color: states.contains(WidgetState.selected) ? kPrimary : kTextMuted,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           size: 22,
-          color: states.contains(WidgetState.selected) ? kInk : kTextMuted,
+          color: states.contains(WidgetState.selected) ? kPrimary : kTextMuted,
         ),
       ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: kSurfaceVariant,
-      selectedColor: kInk,
+      selectedColor: kPrimary,
       side: BorderSide.none,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusFull),
