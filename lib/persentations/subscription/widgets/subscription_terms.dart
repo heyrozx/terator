@@ -52,7 +52,7 @@ class _SubscriptionTermsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Background, shape and serif title come from the app's dialog theme.
+    // Background, shape and title style come from the app's dialog theme.
     return AlertDialog(
       title: const Text('Ketentuan langganan'),
       content: SingleChildScrollView(

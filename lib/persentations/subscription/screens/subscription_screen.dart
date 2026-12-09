@@ -25,26 +25,14 @@ class SubscriptionScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 24),
             children: [
               _buildStatus(state),
-              const SizedBox(height: kSectionGap),
-              // The one coloured block on the screen: what Premium adds.
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                decoration: BoxDecoration(
-                  color: kPremiumSoft,
-                  borderRadius: BorderRadius.circular(kRadiusLg),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('ISI PAKET PREMIUM',
-                        style: kOverline.copyWith(color: kPremiumText)),
-                    const SizedBox(height: 2),
-                    const PremiumBenefitList(divided: false),
-                  ],
-                ),
+              AppTheme.overline('Isi paket Premium',
+                  padding: const EdgeInsets.fromLTRB(4, kSectionGap, 0, 8)),
+              const CardGroup(
+                margin: EdgeInsets.zero,
+                children: [PremiumBenefitList(inCard: true)],
               ),
               if (!state.isPremium) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: kGap),
                 const SubscriptionTerms(),
                 const SizedBox(height: 8),
                 AppTheme.primaryButton(

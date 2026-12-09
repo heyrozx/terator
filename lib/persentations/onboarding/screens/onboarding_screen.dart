@@ -266,7 +266,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  /// Three short bars: ink for the current step and steps already reached,
+  /// Three short bars: brand blue for the current step and steps reached,
   /// hairline colour for the rest. Each bar is a 48dp tap target.
   Widget _buildStepIndicator() {
     return Row(
@@ -328,8 +328,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Langkah ${_step + 1} dari ${_steps.length}'.toUpperCase(),
-                style: kOverline,
+                'Langkah ${_step + 1} dari ${_steps.length}',
+                style: kOverline.copyWith(color: kPrimary),
               ),
               const SizedBox(height: 8),
               Text(step.title, style: kTitleLarge),
@@ -561,17 +561,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppTheme.overline('Pilih kategori surat',
-            padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 6)),
-        for (int i = 0; i < letterCategories.length; i++) ...[
-          if (i > 0) const RowDivider(indent: 54),
-          PlainRow(
-            leading: Icon(letterCategories[i]['icon'] as IconData,
-                color: kPrimary, size: 20),
-            title: letterCategories[i]['label'] as String,
-            trailing: const RowChevron(),
-            onTap: () => _openCategory(letterCategories[i]),
-          ),
-        ],
+            padding: const EdgeInsets.fromLTRB(kGutter + 4, 0, kGutter, 8)),
+        CardGroup(
+          children: [
+            for (int i = 0; i < letterCategories.length; i++) ...[
+              if (i > 0) const RowDivider(indent: kGutter + 20 + 16),
+              PlainRow(
+                leading: Icon(letterCategories[i]['icon'] as IconData,
+                    color: kPrimary, size: 20),
+                title: letterCategories[i]['label'] as String,
+                trailing: const RowChevron(),
+                onTap: () => _openCategory(letterCategories[i]),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -606,7 +610,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
       decoration: const BoxDecoration(
-        color: kSurface,
+        color: kCardWhite,
         border: Border(top: BorderSide(color: kBorder)),
       ),
       child: Row(

@@ -92,7 +92,7 @@ class PremiumGate {
   }
 }
 
-/// Serif headline with a one-line explanation, shared by the premium sheet
+/// Title with a one-line explanation, shared by the premium sheet
 /// and SubscriptionScreen. [trailing] sits after the title (e.g. a badge).
 class PremiumHeader extends StatelessWidget {
   final String title;
@@ -138,10 +138,10 @@ class PremiumHeader extends StatelessWidget {
 /// templates (`premiumLetterMap`), kop surat on letters, the Akun Surat limit
 /// in `AccountScreen` (free users stop at 4) and `BannerAdWidget`.
 class PremiumBenefitList extends StatelessWidget {
-  /// Hairline between rows; off inside a tinted block, where spacing alone
-  /// separates them.
-  final bool divided;
-  const PremiumBenefitList({super.key, this.divided = true});
+  /// Inside a [CardGroup] the rows take the card's 16 inset and the
+  /// dividers run to its edge; in the sheet they sit on the sheet padding.
+  final bool inCard;
+  const PremiumBenefitList({super.key, this.inCard = false});
 
   static const List<_Benefit> _benefits = [
     _Benefit('Template surat Premium',
@@ -159,10 +159,11 @@ class PremiumBenefitList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < _benefits.length; i++) ...[
-          if (i > 0 && divided)
-            const Divider(height: 1, thickness: 1, indent: 30, color: kBorder),
+          if (i > 0)
+            RowDivider(indent: (inCard ? kGutter : 0) + 30),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(
+                horizontal: inCard ? kGutter : 0, vertical: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

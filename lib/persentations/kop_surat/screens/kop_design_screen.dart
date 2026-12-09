@@ -42,25 +42,23 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
         context: context,
       ),
       body: ListView(
-        // The tint of the selected option reaches past the paper, so the list
-        // is inset less than the gutter and the paper lines up with the text.
-        padding: const EdgeInsets.fromLTRB(kGutter - 12, 8, kGutter - 12, 24),
+        padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 24),
         children: [
           const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 4),
             child: Text(
               'Pilih desain yang dipakai sebagai default. Kotak abu-abu '
               'menunjukkan posisi logo yang belum diunggah.',
               style: kBody,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: kGutter),
           for (final design in designs) _buildOption(design),
         ],
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: kSurface,
+          color: kCardWhite,
           border: Border(top: BorderSide(color: kBorder)),
         ),
         child: SafeArea(
@@ -77,17 +75,18 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
     );
   }
 
-  /// A design as a sheet of paper with its name below. The selected one sits
-  /// on a brand tint and carries a check; there is no outline.
+  /// A design as a white card holding a sheet of paper with its name below.
+  /// The selected card turns brand tint and carries a check; no outline.
   Widget _buildOption(KopSuratDesign design) {
     final bool selected = _designId == design.id;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: AppTheme.cardDecoration(),
       child: Semantics(
         selected: selected,
         button: true,
         child: Material(
-          color: selected ? kPrimarySoft : Colors.transparent,
+          color: selected ? kPrimarySoft : kCardWhite,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(kRadiusLg),
           ),
