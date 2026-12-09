@@ -144,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Text(_greeting, style: kCaption),
           const SizedBox(height: 2),
-          const Text('Mau buat surat apa hari ini?', style: kDisplay),
+          const Text('Bikin surat apa hari ini?', style: kDisplay),
           const SizedBox(height: 4),
           Text(
             '$_templateCount template surat resmi, tinggal isi data Anda.',
@@ -292,7 +292,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             width: double.infinity,
                             alignment: Alignment.bottomCenter,
                             decoration: const BoxDecoration(
-                              color: kSurfaceVariant,
+                              // Darker than the canvas so the white sheet
+                              // and the card edge both read clearly.
+                              color: Color(0xFFDDDFE7),
                               borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(kRadiusLg)),
                             ),

@@ -224,6 +224,8 @@ class _MyFileScreenState extends State<MyFileScreen> {
                 placement: BannerPlacement.myFilePage,
               ),
             ),
+            // Space between the filter chips and the file list.
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverToBoxAdapter(
               child: BlocBuilder<FileCubit, FileState>(
                 builder: (context, state) {

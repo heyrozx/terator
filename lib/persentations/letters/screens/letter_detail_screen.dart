@@ -249,10 +249,9 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
           ),
           Expanded(
             child: Padding(
-              // The sheet fills the space under the kop card: a fixed A4 ratio
-              // left empty bands above and below on tall phones. The wider
-              // side margin keeps it reading as a sheet, not another card.
-              padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
+              // The sheet fills the space under the kop card, at the same
+              // width as that card and the bottom button.
+              padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGutter),
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(

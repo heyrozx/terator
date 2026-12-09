@@ -37,10 +37,20 @@ class _HtmlPreviewState extends State<HtmlPreview> {
     }
   }
 
+  // Lays the letter out on an A4-wide (794px) page, as the PDF does, then
+  // scales that page down to the frame width so nothing is cut off.
   String _page(String body) =>
-      '<!doctype html><html><head><meta charset="utf-8"></head>'
-      '<body style="margin:0;font-family:Times New Roman,serif">$body</body>'
-      '</html>';
+      '<!doctype html><html><head><meta charset="utf-8">'
+      '<style>html,body{margin:0;overflow-x:hidden}'
+      '#page{width:794px;transform-origin:0 0;'
+      'font-family:Times New Roman,serif}</style></head>'
+      '<body><div id="page">$body</div><script>'
+      'function fit(){var p=document.getElementById("page");'
+      'var s=document.documentElement.clientWidth/794;'
+      'p.style.transform="scale("+s+")";'
+      'document.body.style.height=(p.offsetHeight*s)+"px";}'
+      'window.addEventListener("resize",fit);fit();'
+      '</script></body></html>';
 
   @override
   Widget build(BuildContext context) => HtmlElementView(viewType: _viewType);
