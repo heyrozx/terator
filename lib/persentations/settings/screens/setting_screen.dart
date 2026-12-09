@@ -211,8 +211,8 @@ class _PremiumStatus extends StatelessWidget {
                 ? 'Semua template dan kop surat terbuka, tanpa iklan.'
                 : 'Premium membuka semua template, kop surat, dan '
                     'menghilangkan iklan.',
-            style:
-                kBody.copyWith(color: isPremium ? kTextSecondary : kPremiumText),
+            style: kBody.copyWith(
+                color: isPremium ? kTextSecondary : kPremiumText),
           ),
           // Premium users never see the upgrade sheet here (CHANGELOG 1.4.1).
           if (!isPremium) ...[

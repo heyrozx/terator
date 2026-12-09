@@ -41,8 +41,8 @@ class _FaqItemState extends State<FaqItem> {
         trailing: AnimatedRotation(
           turns: _expanded ? 0.5 : 0,
           duration: duration,
-          child: const Icon(LucideIcons.chevronDown,
-              color: kTextMuted, size: 20),
+          child:
+              const Icon(LucideIcons.chevronDown, color: kTextMuted, size: 20),
         ),
         title: Text(widget.title, style: kLabel.copyWith(height: 1.4)),
         children: [

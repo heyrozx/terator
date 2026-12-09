@@ -14,7 +14,7 @@ class CustomSnackbar {
       behavior: SnackBarBehavior.floating,
       backgroundColor: kInk,
       elevation: 0,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 16),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kRadiusMd),

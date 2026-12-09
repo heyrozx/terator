@@ -295,7 +295,8 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   color: kTextSecondary, size: 20),
         ),
         title: title,
-        subtitle: logo != null ? 'Ketuk untuk mengganti' : 'Ketuk untuk memilih',
+        subtitle:
+            logo != null ? 'Ketuk untuk mengganti' : 'Ketuk untuk memilih',
         trailing: logo != null
             ? TextButton(
                 onPressed: onRemove,

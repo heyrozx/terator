@@ -160,7 +160,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
     if (date == null || date.isEmpty) return '';
     try {
       return _shownFormat.format(_storedFormat.parse(date));
-    } catch (_) {
+    } on FormatException {
       // An unparseable timestamp should not break the whole list.
       return '';
     }

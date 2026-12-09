@@ -55,8 +55,8 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     text,
-                    style: kBody.copyWith(
-                        fontSize: 15, height: 1.65, color: kInk),
+                    style:
+                        kBody.copyWith(fontSize: 15, height: 1.65, color: kInk),
                   ),
                 ),
             ],
