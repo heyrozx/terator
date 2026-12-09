@@ -33,6 +33,7 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final designs = KopSuratDesigns.all;
     return Scaffold(
       backgroundColor: kSurface,
       appBar: AppTheme.modernAppBar(
@@ -41,69 +42,71 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
         context: context,
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
+        // The tint of the selected option reaches past the paper, so the list
+        // is inset less than the gutter and the paper lines up with the text.
+        padding: const EdgeInsets.fromLTRB(kGutter - 12, 8, kGutter - 12, 24),
         children: [
-          const Text(
-            'Pilih desain yang dipakai sebagai default. Kotak abu-abu '
-            'menunjukkan posisi logo yang belum diunggah.',
-            style: kBody,
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              'Pilih desain yang dipakai sebagai default. Kotak abu-abu '
+              'menunjukkan posisi logo yang belum diunggah.',
+              style: kBody,
+            ),
           ),
-          const SizedBox(height: 12),
-          ...KopSuratDesigns.all.map(_buildDesignCard),
+          const SizedBox(height: 8),
+          for (final design in designs) _buildOption(design),
         ],
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
-          color: kCardWhite,
-          child: AppTheme.primaryButton(
-            label: 'Simpan desain',
-            icon: LucideIcons.check,
-            onTap: _save,
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: kSurface,
+          border: Border(top: BorderSide(color: kBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+            child: AppTheme.primaryButton(
+              label: 'Simpan desain',
+              onTap: _save,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildDesignCard(KopSuratDesign design) {
+  /// A design as a sheet of paper with its name below. The selected one sits
+  /// on a brand tint and carries a check; there is no outline.
+  Widget _buildOption(KopSuratDesign design) {
     final bool selected = _designId == design.id;
     return Padding(
-      padding: const EdgeInsets.only(bottom: kGap),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
         selected: selected,
         button: true,
         child: Material(
-          // Selected = tint fill (AppTheme.selectedDecoration), no outline.
-          color: selected ? kPrimarySoft : kCardWhite,
+          color: selected ? kPrimarySoft : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(kRadiusLg),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => setState(() => _designId = design.id),
-            child: Column(
-              children: [
-                // The preview stays on white so it reads as the letter paper;
-                // the paper shadow separates it from a white tile.
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: kCardWhite,
-                    borderRadius: BorderRadius.circular(kRadiusPaper),
-                    boxShadow: kShadowPaper,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              child: Column(
+                children: [
+                  KopPaper(
+                    child: KopDesignPreview(
+                      kop: widget.kop,
+                      designId: design.id,
+                      showBothLogos: true,
+                    ),
                   ),
-                  child: KopDesignPreview(
-                    kop: widget.kop,
-                    designId: design.id,
-                    showBothLogos: true,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-                  child: Row(
+                  const SizedBox(height: 10),
+                  Row(
                     children: [
                       Expanded(
                         child: Column(
@@ -113,8 +116,7 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
                               design.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: kLabel.copyWith(
-                                  color: selected ? kPrimaryDark : kInk),
+                              style: kLabel,
                             ),
                             const SizedBox(height: 2),
                             Text(design.description, style: kCaption),
@@ -122,15 +124,18 @@ class _KopDesignScreenState extends State<KopDesignScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Icon(
-                        selected ? LucideIcons.circleCheck : LucideIcons.circle,
-                        color: selected ? kPrimary : kTextMuted,
-                        size: 22,
+                      // Fixed slot so names don't shift when the check moves.
+                      SizedBox(
+                        width: 22,
+                        child: selected
+                            ? const Icon(LucideIcons.circleCheck,
+                                color: kPrimary, size: 22)
+                            : null,
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

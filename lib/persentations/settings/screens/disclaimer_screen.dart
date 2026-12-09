@@ -35,27 +35,28 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
         alignment: Alignment.topCenter,
         // Keeps prose lines at a readable length on tablets.
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
+          constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
+            padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 32),
             children: [
-              const Text('Ketentuan penggunaan', style: kTitle),
-              const SizedBox(height: 6),
+              const Text('Ketentuan penggunaan', style: kTitleLarge),
+              const SizedBox(height: 8),
               const Text(
                 'Baca ketentuan ini sebelum memakai surat dari Terator.',
                 style: kBody,
               ),
               const BannerAdWidget(
-                margin: EdgeInsets.only(top: 16),
+                margin: EdgeInsets.only(top: 20),
                 placement: BannerPlacement.disclaimerPage,
               ),
-              const SizedBox(height: kGutter),
+              const SizedBox(height: kSectionGap),
               for (final text in _paragraphs)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     text,
-                    style: kBody.copyWith(fontSize: 15, height: 1.6),
+                    style: kBody.copyWith(
+                        fontSize: 15, height: 1.65, color: kInk),
                   ),
                 ),
             ],

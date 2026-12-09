@@ -147,62 +147,79 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       body: _isLoading
           ? const _KopSuratSkeleton()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
+              padding: const EdgeInsets.only(top: 8, bottom: 24),
               children: [
                 _buildPremiumNotice(),
-                const Text(
-                  'Setelah disimpan, aktifkan "Gunakan kop surat" di halaman '
-                  'detail surat. Semua surat yang diaktifkan memakai kop ini.',
-                  style: kBody,
+                const Padding(
+                  padding: kPaddingPage,
+                  child: Text(
+                    'Setelah disimpan, aktifkan "Gunakan kop surat" di halaman '
+                    'detail surat. Semua surat yang diaktifkan memakai kop ini.',
+                    style: kBody,
+                  ),
                 ),
-                const SizedBox(height: kSectionGap),
-                AppTheme.sectionHeader(
-                  title: 'Logo',
-                  subtitle:
-                      'Gunakan gambar persegi dengan latar transparan atau putih',
+                _sectionHeader(
+                  'Logo',
+                  'Gunakan gambar persegi dengan latar transparan atau putih',
                 ),
-                _buildLogoPicker(
+                _buildLogoRow(
                   path: _kop.logoPath,
                   title: 'Logo utama',
                   onPick: () => _pickLogo(),
                   onRemove: () =>
                       setState(() => _kop = _kop.copyWith(clearLogo: true)),
                 ),
-                const SizedBox(height: kGap),
-                _buildLogoPicker(
+                const RowDivider(indent: kGutter + _logoSize + 14),
+                _buildLogoRow(
                   path: _kop.secondaryLogoPath,
                   title: 'Logo kedua (opsional)',
                   onPick: () => _pickLogo(secondary: true),
                   onRemove: () => setState(
                       () => _kop = _kop.copyWith(clearSecondaryLogo: true)),
                 ),
-                const SizedBox(height: kSectionGap),
-                AppTheme.sectionHeader(
-                  title: 'Identitas instansi',
-                  subtitle: 'Teks yang tampil di kop surat',
+                _sectionHeader(
+                  'Identitas instansi',
+                  'Teks yang tampil di kop surat',
                 ),
-                ..._buildFields(),
-                const SizedBox(height: kSectionGap),
-                AppTheme.sectionHeader(
-                  title: 'Desain',
-                  subtitle: 'Desain default untuk semua surat yang memakai kop',
+                Padding(
+                  padding: kPaddingPage,
+                  child: Column(children: _buildFields()),
                 ),
-                _buildDesignTile(),
+                _sectionHeader(
+                  'Desain',
+                  'Desain default untuk semua surat yang memakai kop',
+                ),
+                _buildDesign(),
               ],
             ),
       bottomNavigationBar: _isLoading
           ? null
-          : SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
-                color: kCardWhite,
-                child: AppTheme.primaryButton(
-                  label: 'Simpan kop surat',
-                  icon: LucideIcons.save,
-                  onTap: _save,
+          : Container(
+              decoration: const BoxDecoration(
+                color: kSurface,
+                border: Border(top: BorderSide(color: kBorder)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
+                  child: AppTheme.primaryButton(
+                    label: 'Simpan kop surat',
+                    onTap: _save,
+                  ),
                 ),
               ),
             ),
+    );
+  }
+
+  static const double _logoSize = 52;
+
+  Widget _sectionHeader(String title, String subtitle) {
+    return AppTheme.sectionHeader(
+      title: title,
+      subtitle: subtitle,
+      padding: const EdgeInsets.fromLTRB(kGutter, kSectionGap + 4, kGutter, 8),
     );
   }
 
@@ -213,11 +230,11 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       builder: (context, state) {
         if (state.isPremium) return const SizedBox.shrink();
         return Container(
-          margin: const EdgeInsets.only(bottom: 12),
+          margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 16),
           padding: const EdgeInsets.fromLTRB(14, 12, 6, 2),
           decoration: BoxDecoration(
             color: kPremiumSoft,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(kRadiusLg),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +247,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   'Anda bisa mengatur kop surat sekarang. Kop baru dipakai di '
                   'surat setelah berlangganan Premium.',
                   style: TextStyle(
-                      fontSize: 13, color: kPremiumText, height: 1.45),
+                      fontSize: 13.5, color: kPremiumText, height: 1.45),
                 ),
               ),
               Align(
@@ -251,78 +268,41 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
     );
   }
 
-  Widget _buildLogoPicker({
+  Widget _buildLogoRow({
     required String? path,
     required String title,
     required VoidCallback onPick,
     required VoidCallback onRemove,
   }) {
     final logo = KopSuratRepository.logoImage(path);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Row(
-        children: [
-          Semantics(
-            button: true,
-            label: logo != null ? 'Ganti $title' : 'Pilih $title',
-            child: InkWell(
-              onTap: onPick,
-              borderRadius: BorderRadius.circular(kRadiusSm),
-              child: Container(
-                width: 64,
-                height: 64,
-                // Canvas fill (not an outline) marks the logo's bounds on
-                // the white card.
-                decoration: BoxDecoration(
-                  color: logo != null ? kSurface : kPrimarySoft,
-                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: logo != null
-                    ? Image(
-                        image: logo, fit: BoxFit.contain, gaplessPlayback: true)
-                    : const Icon(LucideIcons.imagePlus,
-                        color: kPrimary, size: 24),
-              ),
-            ),
+    return Semantics(
+      button: true,
+      label: logo != null ? 'Ganti $title' : 'Pilih $title',
+      child: PlainRow(
+        onTap: onPick,
+        leading: Container(
+          width: _logoSize,
+          height: _logoSize,
+          // White marks the bounds of a logo the way it will sit on paper.
+          decoration: BoxDecoration(
+            color: logo != null ? kCardWhite : kSurfaceVariant,
+            borderRadius: BorderRadius.circular(kRadiusSm),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: kLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 2),
-                Wrap(
-                  spacing: 4,
-                  children: [
-                    TextButton(
-                      onPressed: onPick,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        foregroundColor: kPrimary,
-                      ),
-                      child: Text(logo != null ? 'Ganti logo' : 'Pilih logo'),
-                    ),
-                    if (logo != null)
-                      TextButton(
-                        onPressed: onRemove,
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          foregroundColor: kError,
-                        ),
-                        child: const Text('Hapus'),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
+          clipBehavior: Clip.antiAlias,
+          child: logo != null
+              ? Image(image: logo, fit: BoxFit.contain, gaplessPlayback: true)
+              : const Icon(LucideIcons.imagePlus,
+                  color: kTextSecondary, size: 20),
+        ),
+        title: title,
+        subtitle: logo != null ? 'Ketuk untuk mengganti' : 'Ketuk untuk memilih',
+        trailing: logo != null
+            ? TextButton(
+                onPressed: onRemove,
+                style: TextButton.styleFrom(foregroundColor: kError),
+                child: const Text('Hapus'),
+              )
+            : null,
       ),
     );
   }
@@ -352,7 +332,7 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
       IconData icon,
       {int maxLines = 1, TextInputType? keyboardType, bool last = false}) {
     return Padding(
-      padding: EdgeInsets.only(bottom: last ? 0 : kGap),
+      padding: EdgeInsets.only(bottom: last ? 0 : kGap + 2),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
@@ -367,60 +347,38 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
     );
   }
 
-  /// Opens [KopDesignScreen]; shows the current default design as a preview.
-  Widget _buildDesignTile() {
+  Future<void> _chooseDesign() async {
+    final designId = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => KopDesignScreen(kop: _currentKop)),
+    );
+    if (designId != null && mounted) {
+      setState(() => _kop = _kop.copyWith(designId: designId));
+    }
+  }
+
+  /// The current default design on paper, with a row that opens
+  /// [KopDesignScreen].
+  Widget _buildDesign() {
     final design = KopSuratDesigns.byId(_kop.designId);
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () async {
-            final designId = await Navigator.push<String>(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => KopDesignScreen(kop: _currentKop)),
-            );
-            if (designId != null && mounted) {
-              setState(() => _kop = _kop.copyWith(designId: designId));
-            }
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                child: KopDesignPreview(kop: _currentKop, designId: design.id),
-              ),
-              const Divider(height: 1, color: kBorder),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(design.name,
-                              style: kLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 2),
-                          const Text('Ketuk untuk memilih desain lain',
-                              style: kCaption),
-                        ],
-                      ),
-                    ),
-                    const Icon(LucideIcons.chevronRight,
-                        color: kTextMuted, size: 18),
-                  ],
-                ),
-              ),
-            ],
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 4),
+          child: GestureDetector(
+            onTap: _chooseDesign,
+            child: KopPaper(
+              child: KopDesignPreview(kop: _currentKop, designId: design.id),
+            ),
           ),
         ),
-      ),
+        PlainRow(
+          title: design.name,
+          subtitle: 'Ketuk untuk memilih desain lain',
+          trailing: const RowChevron(),
+          onTap: _chooseDesign,
+        ),
+      ],
     );
   }
 }
@@ -431,27 +389,45 @@ class _KopSuratSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget logoRow() => const Padding(
+          padding: EdgeInsets.symmetric(vertical: 13),
+          child: Row(
+            children: [
+              SkeletonBox(width: 52, height: 52),
+              SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SkeletonBox(width: 120, height: 14),
+                    SizedBox(height: 6),
+                    SkeletonBox(width: 90, height: 12),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 24),
-      children: const [
-        SkeletonBox(height: 14),
-        SizedBox(height: 6),
-        SkeletonBox(width: 220, height: 14),
-        SizedBox(height: kSectionGap),
-        SkeletonBox(width: 80, height: 16),
-        SizedBox(height: kGap),
-        SkeletonBox(height: 88, radius: 14),
-        SizedBox(height: kGap),
-        SkeletonBox(height: 88, radius: 14),
-        SizedBox(height: kSectionGap),
-        SkeletonBox(width: 140, height: 16),
-        SizedBox(height: kGap),
-        SkeletonBox(height: 52, radius: kRadiusMd),
-        SizedBox(height: kGap),
-        SkeletonBox(height: 52, radius: kRadiusMd),
-        SizedBox(height: kGap),
-        SkeletonBox(height: 52, radius: kRadiusMd),
+      padding: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 24),
+      children: [
+        const SkeletonBox(height: 14),
+        const SizedBox(height: 6),
+        const SkeletonBox(width: 220, height: 14),
+        const SizedBox(height: kSectionGap + 4),
+        const SkeletonBox(width: 80, height: 18),
+        const SizedBox(height: kGap),
+        logoRow(),
+        const Divider(height: 1, thickness: 1, color: kBorder),
+        logoRow(),
+        const SizedBox(height: kSectionGap),
+        const SkeletonBox(width: 160, height: 18),
+        const SizedBox(height: kGap),
+        for (var i = 0; i < 3; i++) ...[
+          const SkeletonBox(height: 52, radius: kRadiusMd),
+          const SizedBox(height: kGap + 2),
+        ],
       ],
     );
   }

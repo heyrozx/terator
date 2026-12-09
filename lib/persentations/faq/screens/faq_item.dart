@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/styles.dart';
 
+/// One question of the FAQ: a plain row on the canvas that opens in place.
+/// The screen separates items with hairlines.
 class FaqItem extends StatefulWidget {
   final String title;
   final String description;
@@ -24,40 +26,28 @@ class _FaqItemState extends State<FaqItem> {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final duration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
-    return Container(
-      margin: const EdgeInsets.only(bottom: kGap),
-      clipBehavior: Clip.antiAlias,
-      decoration: AppTheme.cardDecoration(radius: 14),
-      child: Material(
-        color: Colors.transparent,
-        child: ExpansionTile(
-          shape: const Border(),
-          collapsedShape: const Border(),
-          minTileHeight: 52,
-          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          expandedCrossAxisAlignment: CrossAxisAlignment.start,
-          expansionAnimationStyle: AnimationStyle(duration: duration),
-          onExpansionChanged: (value) => setState(() => _expanded = value),
-          trailing: AnimatedRotation(
-            turns: _expanded ? 0.5 : 0,
-            duration: duration,
-            child: Icon(LucideIcons.chevronDown,
-                color: _expanded ? kPrimary : kTextMuted, size: 20),
-          ),
-          title: Text(
-            widget.title,
-            style: const TextStyle(
-              color: kInk,
-              fontSize: 14.5,
-              fontWeight: FontWeight.w600,
-              height: 1.35,
-            ),
-          ),
-          children: [
-            Text(widget.description, style: kBody),
-          ],
+    return Material(
+      color: Colors.transparent,
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        minTileHeight: 56,
+        tilePadding:
+            const EdgeInsets.symmetric(horizontal: kGutter, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(kGutter, 0, 48, 18),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        expansionAnimationStyle: AnimationStyle(duration: duration),
+        onExpansionChanged: (value) => setState(() => _expanded = value),
+        trailing: AnimatedRotation(
+          turns: _expanded ? 0.5 : 0,
+          duration: duration,
+          child: const Icon(LucideIcons.chevronDown,
+              color: kTextMuted, size: 20),
         ),
+        title: Text(widget.title, style: kLabel.copyWith(height: 1.4)),
+        children: [
+          Text(widget.description, style: kBody.copyWith(fontSize: 14.5)),
+        ],
       ),
     );
   }

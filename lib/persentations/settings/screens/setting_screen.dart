@@ -14,7 +14,8 @@ import 'package:terator/persentations/subscription/widgets/premium_gate.dart';
 import 'package:terator/utils/custom_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// "Pengaturan" tab. It has no app bar of its own: Navbar provides it.
+/// "Pengaturan" tab. Navbar's app bar shows only the logo, so the page title
+/// lives in the body.
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
 
@@ -27,6 +28,9 @@ class _SettingScreenState extends State<SettingScreen> {
       'https://play.google.com/store/apps/dev?id=8918426189046119136';
   final String _urlApp =
       'https://play.google.com/store/apps/details?id=com.caraguna.terator';
+
+  // Text of a row starts after the gutter, a 20px icon and PlainRow's gap.
+  static const double _dividerIndent = kGutter + 20 + 14;
 
   Future<void> _launchUrl(String url) async {
     if (!await launchUrl(Uri.parse(url),
@@ -56,84 +60,100 @@ class _SettingScreenState extends State<SettingScreen> {
     return Scaffold(
       backgroundColor: kSurface,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 96),
+        padding: const EdgeInsets.only(bottom: 96),
         children: [
-          BannerAdWidget(
-            margin: const EdgeInsets.only(bottom: 12),
+          const PageTitle(title: 'Pengaturan'),
+          const BannerAdWidget(
+            margin: EdgeInsets.fromLTRB(kGutter, 0, kGutter, 16),
             placement: BannerPlacement.settingPage,
           ),
           BlocBuilder<SubscriptionCubit, SubscriptionState>(
-            builder: (context, state) => _PremiumStatusCard(state: state),
+            builder: (context, state) => _PremiumStatus(state: state),
           ),
-          _group('Surat', [
-            BlocBuilder<SubscriptionCubit, SubscriptionState>(
-              builder: (context, state) {
-                // Open for everyone so free users can discover the feature;
-                // applying it to letters stays premium-only.
-                return _tile(
-                  icon: LucideIcons.stamp,
-                  title: 'Kop surat',
-                  badge: state.isPremium ? null : const PremiumBadge(),
-                  onTap: () => _push(const KopSuratScreen()),
-                );
-              },
-            ),
-          ]),
-          _group('Bantuan', [
-            _tile(
-              icon: LucideIcons.bookOpen,
-              title: 'Panduan aplikasi',
-              onTap: () => _push(const OnboardingScreen(fromSettings: true)),
-            ),
-            _tile(
-              icon: LucideIcons.circleHelp,
-              title: 'Pertanyaan umum (FAQ)',
-              onTap: () => _push(const FaqScreen()),
-            ),
-          ]),
-          _group('Langganan', [
-            _tile(
-              icon: LucideIcons.rotateCcw,
-              title: 'Pulihkan pembelian',
-              subtitle: 'Untuk Premium yang sudah dibeli di Google Play',
-              trailing: const SizedBox.shrink(),
-              onTap: _restorePurchases,
-            ),
-          ]),
-          _group('Tentang', [
-            _tile(
-              icon: LucideIcons.info,
-              title: 'Tentang aplikasi',
-              onTap: () => _push(const AboutScreen()),
-            ),
-            _tile(
-              icon: LucideIcons.scale,
-              title: 'Disclaimer',
-              onTap: () => _push(const DisclaimerScreen()),
-            ),
-            _tile(
-              icon: LucideIcons.refreshCw,
-              title: 'Cek pembaruan',
-              trailing: _externalIcon,
-              onTap: () => _launchUrl(_urlApp),
-            ),
-            _tile(
-              icon: LucideIcons.layoutGrid,
-              title: 'Aplikasi lainnya',
-              trailing: _externalIcon,
-              onTap: () => _launchUrl(_urlDeveloper),
-            ),
-          ]),
-          const SizedBox(height: kSectionGap),
+          AppTheme.overline('Surat'),
+          BlocBuilder<SubscriptionCubit, SubscriptionState>(
+            builder: (context, state) {
+              // Open for everyone so free users can discover the feature;
+              // applying it to letters stays premium-only.
+              return PlainRow(
+                leading: _icon(LucideIcons.stamp),
+                title: 'Kop surat',
+                trailing: state.isPremium
+                    ? const RowChevron()
+                    : const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PremiumBadge(compact: true),
+                          SizedBox(width: 8),
+                          RowChevron(),
+                        ],
+                      ),
+                onTap: () => _push(const KopSuratScreen()),
+              );
+            },
+          ),
+          AppTheme.overline('Bantuan'),
+          PlainRow(
+            leading: _icon(LucideIcons.bookOpen),
+            title: 'Panduan aplikasi',
+            trailing: const RowChevron(),
+            onTap: () => _push(const OnboardingScreen(fromSettings: true)),
+          ),
+          const RowDivider(indent: _dividerIndent),
+          PlainRow(
+            leading: _icon(LucideIcons.circleHelp),
+            title: 'Pertanyaan umum (FAQ)',
+            trailing: const RowChevron(),
+            onTap: () => _push(const FaqScreen()),
+          ),
+          AppTheme.overline('Langganan'),
+          PlainRow(
+            leading: _icon(LucideIcons.rotateCcw),
+            title: 'Pulihkan pembelian',
+            subtitle: 'Untuk Premium yang sudah dibeli di Google Play',
+            onTap: _restorePurchases,
+          ),
+          AppTheme.overline('Tentang'),
+          PlainRow(
+            leading: _icon(LucideIcons.info),
+            title: 'Tentang aplikasi',
+            trailing: const RowChevron(),
+            onTap: () => _push(const AboutScreen()),
+          ),
+          const RowDivider(indent: _dividerIndent),
+          PlainRow(
+            leading: _icon(LucideIcons.scale),
+            title: 'Disclaimer',
+            trailing: const RowChevron(),
+            onTap: () => _push(const DisclaimerScreen()),
+          ),
+          const RowDivider(indent: _dividerIndent),
+          PlainRow(
+            leading: _icon(LucideIcons.refreshCw),
+            title: 'Cek pembaruan',
+            subtitle: 'Buka Terator di Google Play',
+            trailing: _externalIcon,
+            onTap: () => _launchUrl(_urlApp),
+          ),
+          const RowDivider(indent: _dividerIndent),
+          PlainRow(
+            leading: _icon(LucideIcons.layoutGrid),
+            title: 'Aplikasi lainnya',
+            trailing: _externalIcon,
+            onTap: () => _launchUrl(_urlDeveloper),
+          ),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),
             builder: (context, snapshot) {
               if (!snapshot.hasData) return const SizedBox.shrink();
-              return Text(
-                'Terator versi ${snapshot.data!.version}',
-                style: kCaption.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()]),
-                textAlign: TextAlign.center,
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    kGutter, kSectionGap + 8, kGutter, 0),
+                child: Text(
+                  'Terator versi ${snapshot.data!.version}',
+                  style: kCaption.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()]),
+                ),
               );
             },
           ),
@@ -145,170 +165,58 @@ class _SettingScreenState extends State<SettingScreen> {
   static const Widget _externalIcon =
       Icon(LucideIcons.externalLink, color: kTextMuted, size: 18);
 
-  Widget _group(String title, List<Widget> tiles) {
-    return Padding(
-      padding: const EdgeInsets.only(top: kSectionGap),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: kGap),
-            child: Text(title,
-                style: kCaption.copyWith(fontWeight: FontWeight.w600)),
-          ),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: AppTheme.cardDecoration(radius: 14),
-            child: Material(
-              color: Colors.transparent,
-              child: Column(
-                children: [
-                  for (var i = 0; i < tiles.length; i++) ...[
-                    // Indented to the title so the icon column reads unbroken.
-                    if (i > 0)
-                      const Divider(
-                          height: 1,
-                          thickness: 1,
-                          indent: _tileTextStart,
-                          color: kBorder),
-                    tiles[i],
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static const double _tileTextStart = 14 + 36 + 12;
-
-  Widget _tile({
-    required IconData icon,
-    required String title,
-    required VoidCallback onTap,
-    String? subtitle,
-    Widget? badge,
-    Widget? trailing,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: kPrimarySoft,
-                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
-                ),
-                child: Icon(icon, color: kPrimary, size: 18),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w500,
-                                color: kInk),
-                          ),
-                        ),
-                        if (badge != null) ...[
-                          const SizedBox(width: 8),
-                          badge,
-                        ],
-                      ],
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(subtitle,
-                          style: kCaption,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              trailing ??
-                  const Icon(LucideIcons.chevronRight,
-                      color: kTextMuted, size: 18),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  static Widget _icon(IconData icon) => Icon(icon, size: 20, color: kInk);
 }
 
-class _PremiumStatusCard extends StatelessWidget {
+/// One block at the top: soft gold with the upgrade action for free users,
+/// a quiet sunken note for Premium users.
+class _PremiumStatus extends StatelessWidget {
   final SubscriptionState state;
-  const _PremiumStatusCard({required this.state});
+  const _PremiumStatus({required this.state});
 
   @override
   Widget build(BuildContext context) {
     final isPremium = state.isPremium;
     return Container(
-      padding: const EdgeInsets.all(kGutter),
-      decoration: AppTheme.cardDecoration(radius: 14),
+      margin: kPaddingPage,
+      padding: const EdgeInsets.all(16),
+      decoration: isPremium
+          ? AppTheme.cardDecoration()
+          : BoxDecoration(
+              color: kPremiumSoft,
+              borderRadius: BorderRadius.circular(kRadiusLg),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: kPremiumSoft,
-                  borderRadius: BorderRadius.circular(kRadiusSm + 2),
-                ),
-                child: const Icon(LucideIcons.crown,
-                    color: kPremiumText, size: 20),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isPremium ? 'Premium aktif' : 'Akun gratis',
-                      style: kLabel.copyWith(fontSize: 15.5),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isPremium
-                          ? 'Semua template, kop surat, tanpa iklan'
-                          : 'Buka template Premium, kop surat, tanpa iklan',
-                      style: kCaption.copyWith(fontSize: 12.5),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                child: Text(
+                  isPremium ? 'Premium aktif' : 'Anda memakai versi gratis',
+                  style: kSectionTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (isPremium) ...[
+                const SizedBox(width: 8),
+                const PremiumBadge(),
+              ],
             ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            isPremium
+                ? 'Semua template dan kop surat terbuka, tanpa iklan.'
+                : 'Premium membuka semua template, kop surat, dan '
+                    'menghilangkan iklan.',
+            style:
+                kBody.copyWith(color: isPremium ? kTextSecondary : kPremiumText),
           ),
           // Premium users never see the upgrade sheet here (CHANGELOG 1.4.1).
           if (!isPremium) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             AppTheme.primaryButton(
               label: 'Lihat paket Premium',
               icon: LucideIcons.crown,

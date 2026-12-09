@@ -91,7 +91,7 @@ class KopDesignPreview extends StatelessWidget {
         textAlign: textAlign,
         style: TextStyle(
             fontSize: d.nameSize * 0.65 * scale,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: _hex(d.nameColor),
             height: 1.2));
     final subtitle = kop.subtitle.trim().isEmpty
@@ -211,6 +211,51 @@ class KopDesignPreview extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The top of a white letter sheet holding a [KopDesignPreview], so a kop is
+/// judged on paper rather than on the canvas. [linesBelow] hints at the
+/// letter body under the kop.
+class KopPaper extends StatelessWidget {
+  final Widget child;
+  final bool linesBelow;
+  const KopPaper({super.key, required this.child, this.linesBelow = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      decoration: BoxDecoration(
+        color: kCardWhite,
+        borderRadius: BorderRadius.circular(kRadiusPaper),
+        boxShadow: kShadowPaper,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          child,
+          if (linesBelow) ...[
+            const SizedBox(height: 12),
+            for (final f in const [0.9, 1.0, 0.6])
+              FractionallySizedBox(
+                widthFactor: f,
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  height: 3,
+                  margin: const EdgeInsets.only(bottom: 5),
+                  decoration: BoxDecoration(
+                    color: kSurfaceVariant,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }
