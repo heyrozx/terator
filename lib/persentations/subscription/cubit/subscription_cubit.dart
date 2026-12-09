@@ -57,7 +57,12 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       _updateStatusFromCustomerInfo(customerInfo);
     } catch (e) {
       if (kDebugMode) print('RevenueCat checkStatus error: $e');
-      emit(const SubscriptionState(status: SubscriptionStatus.inactive));
+      // A failed re-check (e.g. offline) must not take Premium away from a
+      // user already known to be Premium; only an unknown status falls back
+      // to free.
+      if (!state.isPremium) {
+        emit(const SubscriptionState(status: SubscriptionStatus.inactive));
+      }
     }
   }
 
@@ -75,6 +80,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
   /// Restore purchases and re-check status.
   Future<bool> restorePurchases() async {
     if (kIsWeb) return true;
+    final previous = state;
     try {
       emit(state.copyWith(status: SubscriptionStatus.loading));
       final customerInfo = await Purchases.restorePurchases();
@@ -82,8 +88,12 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       return state.isPremium;
     } catch (e) {
       if (kDebugMode) print('RevenueCat restore error: $e');
-      emit(state.copyWith(status: SubscriptionStatus.inactive));
-      return false;
+      // A failed restore keeps the status the user had before, so a Premium
+      // user is not downgraded by a network error.
+      emit(previous.status == SubscriptionStatus.loading
+          ? const SubscriptionState(status: SubscriptionStatus.inactive)
+          : previous);
+      return previous.isPremium;
     }
   }
 

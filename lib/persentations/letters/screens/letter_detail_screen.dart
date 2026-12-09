@@ -199,125 +199,134 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
   Widget build(BuildContext context) {
     final bool isPremiumLetter = premiumLetterMap[widget.keyLetter] == true;
 
-    return Scaffold(
-      backgroundColor: kSurface,
-      appBar: AppTheme.modernAppBar(
-        title: widget.title,
-        showBack: true,
-        context: context,
-        actions: [
-          BlocBuilder<BookmarkCubit, BookmarkState>(
-            builder: (context, state) {
-              final bool isBookmarked = state.keys.contains(widget.keyLetter);
-              return IconButton(
-                tooltip:
-                    isBookmarked ? 'Hapus dari bookmark' : 'Simpan ke bookmark',
-                icon: Icon(
-                  isBookmarked
-                      ? LucideIcons.bookmarkCheck
-                      : LucideIcons.bookmark,
-                  color: isBookmarked ? kPrimary : kInk,
-                  size: 22,
-                ),
-                onPressed: () async {
-                  await context.read<BookmarkCubit>().toggle(
-                        letterKey: widget.keyLetter,
-                        title: widget.title,
-                        subtitle: widget.subtitle,
-                        categoryTitle: widget.categoryTitle,
+    // Premium can become active while this screen is open (paywall, restore,
+    // or RevenueCat answering late at startup): render the preview again so
+    // the kop surat appears.
+    return BlocListener<SubscriptionCubit, SubscriptionState>(
+        listenWhen: (prev, curr) => !prev.isPremium && curr.isPremium,
+        listener: (context, _) => _generatePdf(),
+        child: Scaffold(
+          backgroundColor: kSurface,
+          appBar: AppTheme.modernAppBar(
+            title: widget.title,
+            showBack: true,
+            context: context,
+            actions: [
+              BlocBuilder<BookmarkCubit, BookmarkState>(
+                builder: (context, state) {
+                  final bool isBookmarked =
+                      state.keys.contains(widget.keyLetter);
+                  return IconButton(
+                    tooltip: isBookmarked
+                        ? 'Hapus dari bookmark'
+                        : 'Simpan ke bookmark',
+                    icon: Icon(
+                      isBookmarked
+                          ? LucideIcons.bookmarkCheck
+                          : LucideIcons.bookmark,
+                      color: isBookmarked ? kPrimary : kInk,
+                      size: 22,
+                    ),
+                    onPressed: () async {
+                      await context.read<BookmarkCubit>().toggle(
+                            letterKey: widget.keyLetter,
+                            title: widget.title,
+                            subtitle: widget.subtitle,
+                            categoryTitle: widget.categoryTitle,
+                          );
+                      if (!context.mounted) return;
+                      CustomSnackbar.show(
+                        context,
+                        type: SnackbarType.success,
+                        message: isBookmarked
+                            ? 'Template dihapus dari bookmark'
+                            : 'Template disimpan ke bookmark',
                       );
-                  if (!context.mounted) return;
-                  CustomSnackbar.show(
-                    context,
-                    type: SnackbarType.success,
-                    message: isBookmarked
-                        ? 'Template dihapus dari bookmark'
-                        : 'Template disimpan ke bookmark',
+                    },
                   );
                 },
-              );
-            },
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: Column(
-        children: [
-          CardGroup(
-            margin: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
-            children: [_buildKopSwitch()],
-          ),
-          Expanded(
-            child: Padding(
-              // The sheet fills the space under the kop card, at the same
-              // width as that card and the bottom button.
-              padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGutter),
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: kCardWhite,
-                  borderRadius: BorderRadius.circular(kRadiusPaper),
-                  boxShadow: kShadowPaper,
+          body: Column(
+            children: [
+              CardGroup(
+                margin: const EdgeInsets.fromLTRB(kGutter, 8, kGutter, 0),
+                children: [_buildKopSwitch()],
+              ),
+              Expanded(
+                child: Padding(
+                  // The sheet fills the space under the kop card, at the same
+                  // width as that card and the bottom button.
+                  padding:
+                      const EdgeInsets.fromLTRB(kGutter, 12, kGutter, kGutter),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: kCardWhite,
+                      borderRadius: BorderRadius.circular(kRadiusPaper),
+                      boxShadow: kShadowPaper,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _buildPreviewBody(),
+                  ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: _buildPreviewBody(),
+              ),
+            ],
+          ),
+          bottomNavigationBar: DecoratedBox(
+            decoration: const BoxDecoration(
+              color: kCardWhite,
+              border: Border(top: BorderSide(color: kBorder)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: kGutter, vertical: 12),
+                child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
+                  builder: (context, subState) {
+                    final locked = isPremiumLetter && !subState.isPremium;
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (locked) ...[
+                          const Row(
+                            children: [
+                              PremiumBadge(compact: true),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Template ini khusus pengguna Premium',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: kCaption,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        AppTheme.primaryButton(
+                          label: 'Gunakan template ini',
+                          icon: locked ? LucideIcons.lock : LucideIcons.filePen,
+                          onTap: () {
+                            if (locked) {
+                              _showPremiumGate();
+                              return;
+                            }
+                            _useTemplate();
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: kCardWhite,
-          border: Border(top: BorderSide(color: kBorder)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: kGutter, vertical: 12),
-            child: BlocBuilder<SubscriptionCubit, SubscriptionState>(
-              builder: (context, subState) {
-                final locked = isPremiumLetter && !subState.isPremium;
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (locked) ...[
-                      const Row(
-                        children: [
-                          PremiumBadge(compact: true),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Template ini khusus pengguna Premium',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: kCaption,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    AppTheme.primaryButton(
-                      label: 'Gunakan template ini',
-                      icon: locked ? LucideIcons.lock : LucideIcons.filePen,
-                      onTap: () {
-                        if (locked) {
-                          _showPremiumGate();
-                          return;
-                        }
-                        _useTemplate();
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
+        ));
   }
 
   Widget _buildKopSwitch() {

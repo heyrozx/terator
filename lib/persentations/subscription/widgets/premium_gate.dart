@@ -13,6 +13,7 @@ class PremiumGate {
   /// Returns true if user upgraded successfully.
   static Future<bool> show(BuildContext context) async {
     bool upgraded = false;
+    bool openPaywall = false;
 
     await AppTheme.showModernBottomSheet(
       context: context,
@@ -40,11 +41,9 @@ class PremiumGate {
                 return AppTheme.primaryButton(
                   label: 'Lihat paket Premium',
                   icon: LucideIcons.crown,
-                  onTap: () async {
+                  onTap: () {
+                    openPaywall = true;
                     Navigator.pop(ctx);
-                    final result =
-                        await context.read<SubscriptionCubit>().showPaywall();
-                    upgraded = result;
                   },
                 );
               }),
@@ -88,6 +87,11 @@ class PremiumGate {
       ),
     );
 
+    // The paywall opens after the sheet has closed, and show() waits for it,
+    // so callers get the real purchase result.
+    if (openPaywall && context.mounted) {
+      upgraded = await context.read<SubscriptionCubit>().showPaywall();
+    }
     return upgraded;
   }
 }

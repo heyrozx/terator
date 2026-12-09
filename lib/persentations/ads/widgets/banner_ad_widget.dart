@@ -33,7 +33,9 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   Widget build(BuildContext context) {
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
       builder: (context, state) {
-        if (!kIsWeb && !state.isPremium) {
+        // Only once the status is known to be free: a Premium user must not
+        // see an ad load while RevenueCat is still answering at startup.
+        if (!kIsWeb && state.status == SubscriptionStatus.inactive) {
           return BannerAdWidgetUI(
             placement: widget.placement,
             margin: widget.margin,

@@ -63,10 +63,11 @@ class _AccountScreenState extends State<AccountScreen> {
     super.initState();
   }
 
-  void _openCreate({required bool isPremium, required int accountCount}) {
+  Future<void> _openCreate(
+      {required bool isPremium, required int accountCount}) async {
     if (!isPremium && accountCount > 3) {
-      PremiumGate.show(context);
-      return;
+      // Open the form right away once the user has just bought Premium.
+      if (!await PremiumGate.show(context) || !mounted) return;
     }
 
     Navigator.push(context, MaterialPageRoute(builder: (builder) {

@@ -318,8 +318,8 @@ class _MyFileScreenState extends State<MyFileScreen> {
     String kop = '';
     if (enabled) {
       if (!context.read<SubscriptionCubit>().state.isPremium) {
-        await PremiumGate.show(context);
-        return false;
+        // Carry on with the kop once the user has just bought Premium.
+        if (!await PremiumGate.show(context)) return false;
       }
       kop = await KopSuratRepository().configuredHtml();
       if (kop.isEmpty) {
@@ -530,7 +530,11 @@ class _MyFileScreenState extends State<MyFileScreen> {
         ],
       ),
     );
-    controller.dispose();
+    // Not disposed: the sheet's future completes as soon as it starts
+    // closing, and the field still rebuilds during the exit animation, so
+    // disposing here threw "TextEditingController was used after being
+    // disposed". It holds no outside listeners and is collected with the
+    // sheet.
   }
 
   Future<void> _showDeleteDialog(LetterModel letter) async {
