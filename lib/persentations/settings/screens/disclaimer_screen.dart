@@ -51,7 +51,8 @@ class _DisclaimerScreenState extends State<DisclaimerScreen> {
               ),
               const SizedBox(height: kSectionGap),
               Container(
-                padding: const EdgeInsets.fromLTRB(kGutter, kGutter, kGutter, 0),
+                padding:
+                    const EdgeInsets.fromLTRB(kGutter, kGutter, kGutter, 0),
                 decoration: AppTheme.cardDecoration(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

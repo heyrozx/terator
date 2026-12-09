@@ -163,21 +163,21 @@ class _KopSuratScreenState extends State<KopSuratScreen> {
                   'Gunakan gambar persegi dengan latar transparan atau putih',
                 ),
                 CardGroup(children: [
-                _buildLogoRow(
-                  path: _kop.logoPath,
-                  title: 'Logo utama',
-                  onPick: () => _pickLogo(),
-                  onRemove: () =>
-                      setState(() => _kop = _kop.copyWith(clearLogo: true)),
-                ),
-                const RowDivider(indent: kGutter + _logoSize + 16),
-                _buildLogoRow(
-                  path: _kop.secondaryLogoPath,
-                  title: 'Logo kedua (opsional)',
-                  onPick: () => _pickLogo(secondary: true),
-                  onRemove: () => setState(
-                      () => _kop = _kop.copyWith(clearSecondaryLogo: true)),
-                ),
+                  _buildLogoRow(
+                    path: _kop.logoPath,
+                    title: 'Logo utama',
+                    onPick: () => _pickLogo(),
+                    onRemove: () =>
+                        setState(() => _kop = _kop.copyWith(clearLogo: true)),
+                  ),
+                  const RowDivider(indent: kGutter + _logoSize + 16),
+                  _buildLogoRow(
+                    path: _kop.secondaryLogoPath,
+                    title: 'Logo kedua (opsional)',
+                    onPick: () => _pickLogo(secondary: true),
+                    onRemove: () => setState(
+                        () => _kop = _kop.copyWith(clearSecondaryLogo: true)),
+                  ),
                 ]),
                 _sectionHeader(
                   'Identitas instansi',

@@ -159,8 +159,7 @@ class PremiumBenefitList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < _benefits.length; i++) ...[
-          if (i > 0)
-            RowDivider(indent: (inCard ? kGutter : 0) + 30),
+          if (i > 0) RowDivider(indent: (inCard ? kGutter : 0) + 30),
           Padding(
             padding: EdgeInsets.symmetric(
                 horizontal: inCard ? kGutter : 0, vertical: 12),

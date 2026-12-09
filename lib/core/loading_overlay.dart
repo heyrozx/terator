@@ -12,10 +12,7 @@ class LoadingOverlay {
         width: 72,
         height: 72,
         padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: kSurface,
-          borderRadius: BorderRadius.circular(kRadiusLg),
-        ),
+        decoration: AppTheme.cardDecoration(),
         child: const CircularProgressIndicator(
           color: kPrimary,
           strokeWidth: 3,

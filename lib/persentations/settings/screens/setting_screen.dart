@@ -77,78 +77,78 @@ class _SettingScreenState extends State<SettingScreen> {
               // applying it to letters stays premium-only.
               return CardGroup(children: [
                 PlainRow(
-                leading: _icon(LucideIcons.stamp),
-                title: 'Kop surat',
-                trailing: state.isPremium
-                    ? const RowChevron()
-                    : const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          PremiumBadge(compact: true),
-                          SizedBox(width: 8),
-                          RowChevron(),
-                        ],
-                      ),
-                onTap: () => _push(const KopSuratScreen()),
-              ),
+                  leading: _icon(LucideIcons.stamp),
+                  title: 'Kop surat',
+                  trailing: state.isPremium
+                      ? const RowChevron()
+                      : const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PremiumBadge(compact: true),
+                            SizedBox(width: 8),
+                            RowChevron(),
+                          ],
+                        ),
+                  onTap: () => _push(const KopSuratScreen()),
+                ),
               ]);
             },
           ),
           AppTheme.overline('Bantuan'),
           CardGroup(children: [
-          PlainRow(
-            leading: _icon(LucideIcons.bookOpen),
-            title: 'Panduan aplikasi',
-            trailing: const RowChevron(),
-            onTap: () => _push(const OnboardingScreen(fromSettings: true)),
-          ),
-          const RowDivider(indent: _dividerIndent),
-          PlainRow(
-            leading: _icon(LucideIcons.circleHelp),
-            title: 'Pertanyaan umum (FAQ)',
-            trailing: const RowChevron(),
-            onTap: () => _push(const FaqScreen()),
-          ),
+            PlainRow(
+              leading: _icon(LucideIcons.bookOpen),
+              title: 'Panduan aplikasi',
+              trailing: const RowChevron(),
+              onTap: () => _push(const OnboardingScreen(fromSettings: true)),
+            ),
+            const RowDivider(indent: _dividerIndent),
+            PlainRow(
+              leading: _icon(LucideIcons.circleHelp),
+              title: 'Pertanyaan umum (FAQ)',
+              trailing: const RowChevron(),
+              onTap: () => _push(const FaqScreen()),
+            ),
           ]),
           AppTheme.overline('Langganan'),
           CardGroup(children: [
-          PlainRow(
-            leading: _icon(LucideIcons.rotateCcw),
-            title: 'Pulihkan pembelian',
-            subtitle: 'Untuk Premium yang sudah dibeli di Google Play',
-            onTap: _restorePurchases,
-          ),
+            PlainRow(
+              leading: _icon(LucideIcons.rotateCcw),
+              title: 'Pulihkan pembelian',
+              subtitle: 'Untuk Premium yang sudah dibeli di Google Play',
+              onTap: _restorePurchases,
+            ),
           ]),
           AppTheme.overline('Tentang'),
           CardGroup(children: [
-          PlainRow(
-            leading: _icon(LucideIcons.info),
-            title: 'Tentang aplikasi',
-            trailing: const RowChevron(),
-            onTap: () => _push(const AboutScreen()),
-          ),
-          const RowDivider(indent: _dividerIndent),
-          PlainRow(
-            leading: _icon(LucideIcons.scale),
-            title: 'Disclaimer',
-            trailing: const RowChevron(),
-            onTap: () => _push(const DisclaimerScreen()),
-          ),
-          const RowDivider(indent: _dividerIndent),
-          PlainRow(
-            leading: _icon(LucideIcons.refreshCw),
-            title: 'Cek pembaruan',
-            subtitle: 'Buka Terator di Google Play',
-            trailing: _externalIcon,
-            onTap: () => _launchUrl(_urlApp),
-          ),
-          const RowDivider(indent: _dividerIndent),
-          PlainRow(
-            leading: _icon(LucideIcons.layoutGrid),
-            title: 'Aplikasi lainnya',
-            trailing: _externalIcon,
-            onTap: () => _launchUrl(_urlDeveloper),
-          ),
+            PlainRow(
+              leading: _icon(LucideIcons.info),
+              title: 'Tentang aplikasi',
+              trailing: const RowChevron(),
+              onTap: () => _push(const AboutScreen()),
+            ),
+            const RowDivider(indent: _dividerIndent),
+            PlainRow(
+              leading: _icon(LucideIcons.scale),
+              title: 'Disclaimer',
+              trailing: const RowChevron(),
+              onTap: () => _push(const DisclaimerScreen()),
+            ),
+            const RowDivider(indent: _dividerIndent),
+            PlainRow(
+              leading: _icon(LucideIcons.refreshCw),
+              title: 'Cek pembaruan',
+              subtitle: 'Buka Terator di Google Play',
+              trailing: _externalIcon,
+              onTap: () => _launchUrl(_urlApp),
+            ),
+            const RowDivider(indent: _dividerIndent),
+            PlainRow(
+              leading: _icon(LucideIcons.layoutGrid),
+              title: 'Aplikasi lainnya',
+              trailing: _externalIcon,
+              onTap: () => _launchUrl(_urlDeveloper),
+            ),
           ]),
           FutureBuilder<PackageInfo>(
             future: PackageInfo.fromPlatform(),

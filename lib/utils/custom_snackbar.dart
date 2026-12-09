@@ -12,45 +12,53 @@ class CustomSnackbar {
       Duration? duration}) {
     final snackBar = SnackBar(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: kInk,
+      // The SnackBar itself is transparent so the toast below can carry
+      // Fluent's floating shadow, which SnackBar's elevation cannot.
+      backgroundColor: Colors.transparent,
       elevation: 0,
       margin: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-      ),
-      content: Row(
-        crossAxisAlignment: title == null || message == null
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          Icon(_icon(type), color: _color(type), size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (title != null)
-                  Text(title,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          height: 1.35)),
-                if (title != null && message != null) const SizedBox(height: 2),
-                if (message != null)
-                  Text(message,
-                      style: TextStyle(
-                          color: title == null
-                              ? Colors.white
-                              : Colors.white.withValues(alpha: 0.85),
-                          fontSize: 13,
-                          height: 1.4)),
-              ],
+      padding: EdgeInsets.zero,
+      content: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: kInk,
+          borderRadius: BorderRadius.circular(kRadiusLg),
+          boxShadow: kShadowFloating,
+        ),
+        child: Row(
+          crossAxisAlignment: title == null || message == null
+              ? CrossAxisAlignment.center
+              : CrossAxisAlignment.start,
+          children: [
+            Icon(_icon(type), color: _color(type), size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title != null)
+                    Text(title,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            height: 1.35)),
+                  if (title != null && message != null)
+                    const SizedBox(height: 2),
+                  if (message != null)
+                    Text(message,
+                        style: TextStyle(
+                            color: title == null
+                                ? Colors.white
+                                : Colors.white.withValues(alpha: 0.85),
+                            fontSize: 13,
+                            height: 1.4)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       duration: duration ?? const Duration(seconds: 3),
     );
