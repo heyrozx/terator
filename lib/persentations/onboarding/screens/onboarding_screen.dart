@@ -56,20 +56,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _StepInfo(
       'Akun',
       'Buat Akun Surat',
-      'Simpan nama, alamat, pendidikan, dan tanda tangan sekali. Data ini '
-          'terisi otomatis di setiap surat.',
+      'Simpan nama, alamat, pendidikan, dan tanda tangan sekali, lalu data '
+          'ini terisi otomatis di setiap surat.',
     ),
     _StepInfo(
       'Kop',
       'Atur kop surat',
-      'Tambahkan kop berisi logo dan identitas instansi. Langkah ini '
-          'opsional dan khusus pengguna Premium.',
+      'Tambahkan logo dan identitas instansi di bagian atas surat, opsional '
+          'dan khusus pengguna Premium.',
     ),
     _StepInfo(
       'Template',
       'Pilih template dan buat surat',
-      'Pilih kategori dan template, isi data surat, pilih Akun Surat, lalu '
-          'simpan sebagai PDF. Hasilnya tersimpan di File Saya.',
+      'Pilih template, isi data surat, pilih Akun Surat, lalu simpan '
+          'sebagai PDF di File Saya.',
     ),
   ];
 
@@ -203,7 +203,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           children: [
             _buildHeader(),
-            _buildStepIndicator(),
             Expanded(
               child: _isLoading
                   ? _buildLoading()
@@ -211,8 +210,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       duration: _motion(context, 200),
                       child: SingleChildScrollView(
                         key: ValueKey(_step),
-                        padding: const EdgeInsets.fromLTRB(
-                            kGutter, kGap, kGutter, kGutter),
+                        padding: const EdgeInsets.only(bottom: kGutter),
                         child: _buildStepContent(),
                       ),
                     ),
@@ -226,19 +224,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildLoading() {
     return const Padding(
-      padding: EdgeInsets.fromLTRB(kGutter, kGap, kGutter, kGutter),
+      padding: EdgeInsets.fromLTRB(kGutter, 16, kGutter, kGutter),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SkeletonBox(width: 90, height: 12),
-          SizedBox(height: 10),
-          SkeletonBox(width: 220, height: 24),
+          Center(child: SkeletonBox(width: 110, height: 155, radius: 3)),
+          SizedBox(height: 28),
+          SkeletonBox(width: 220, height: 26),
           SizedBox(height: 14),
           SkeletonBox(height: 14),
           SizedBox(height: 8),
           SkeletonBox(width: 240, height: 14),
-          SizedBox(height: 20),
-          SkeletonBox(height: 50, radius: kRadiusMd),
         ],
       ),
     );
@@ -246,37 +242,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(kGutter, 8, 4, 0),
+      padding: const EdgeInsets.fromLTRB(kGutter, 6, 8, 0),
       child: Row(
         children: [
           Image.asset(
             'assets/img/terator_mark.png',
-            height: 32,
+            height: 24,
             fit: BoxFit.contain,
             semanticLabel: 'Terator',
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Panduan memulai',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: kTitle),
-                SizedBox(height: 2),
-                Text(
-                  'Tiga langkah sampai surat pertama jadi PDF',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: kCaption,
-                ),
-              ],
-            ),
-          ),
+          const SizedBox(width: 16),
+          Expanded(child: _buildStepIndicator()),
           TextButton(
             onPressed: _finish,
-            style: TextButton.styleFrom(foregroundColor: kTextSecondary),
+            style: TextButton.styleFrom(
+              foregroundColor: kTextSecondary,
+              minimumSize: const Size(48, 48),
+            ),
             child: const Text('Lewati'),
           ),
         ],
@@ -284,71 +266,45 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  /// Three short bars: ink for the current step and steps already reached,
+  /// hairline colour for the rest. Each bar is a 48dp tap target.
   Widget _buildStepIndicator() {
-    final children = <Widget>[];
-    for (int i = 0; i < _steps.length; i++) {
-      if (i > 0) {
-        final reached = i <= _step;
-        children.add(Expanded(
-          child: Container(
-            height: 2,
-            margin: const EdgeInsets.only(bottom: 22),
-            color: reached ? kPrimary : kSurfaceVariant,
-          ),
-        ));
-      }
-      children.add(_buildStepDot(i));
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
-      child: Row(children: children),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (int i = 0; i < _steps.length; i++) _buildStepBar(i),
+      ],
     );
   }
 
-  Widget _buildStepDot(int i) {
+  Widget _buildStepBar(int i) {
     final active = i == _step;
-    final done = _isStepDone(i) && !active;
-    final reached = i <= _step || done;
-    return InkWell(
-      borderRadius: BorderRadius.circular(kRadiusSm),
-      // Jumping ahead still requires an Akun Surat.
-      onTap: () => i > _stepAccount && !_hasAccount ? _next() : _goTo(i),
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          children: [
-            AnimatedContainer(
-              duration: _motion(context, 200),
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: reached ? kPrimary : kSurfaceVariant,
-              ),
-              child: Center(
-                child: done
-                    ? const Icon(LucideIcons.check,
-                        color: Colors.white, size: 16)
-                    : Text(
-                        '${i + 1}',
-                        style: TextStyle(
-                          color: reached ? Colors.white : kTextMuted,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
+    final reached = i <= _step || _isStepDone(i);
+    return Tooltip(
+      message: 'Langkah ${i + 1}: ${_steps[i].label}',
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: 'Langkah ${i + 1} dari ${_steps.length}, ${_steps[i].label}',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(kRadiusSm),
+          // Jumping ahead still requires an Akun Surat.
+          onTap: () => i > _stepAccount && !_hasAccount ? _next() : _goTo(i),
+          child: SizedBox(
+            width: 40,
+            height: 48,
+            child: Center(
+              child: AnimatedContainer(
+                duration: _motion(context, 200),
+                width: active ? 28 : 18,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: reached ? kInk : kBorder,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              _steps[i].label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? kInk : kTextMuted,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -359,26 +315,129 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Langkah ${_step + 1} dari ${_steps.length}',
-          style: kCaption.copyWith(color: kPrimaryDark),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: 180,
+          width: double.infinity,
+          child: ExcludeSemantics(child: _buildIllustration()),
         ),
-        const SizedBox(height: 6),
-        Text(step.title, style: kTitle),
-        const SizedBox(height: 8),
-        Text(step.description, style: kBody),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
+        Padding(
+          padding: kPaddingPage,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Langkah ${_step + 1} dari ${_steps.length}'.toUpperCase(),
+                style: kOverline,
+              ),
+              const SizedBox(height: 8),
+              Text(step.title, style: kTitleLarge),
+              const SizedBox(height: 10),
+              Text(step.description, style: kBody),
+              const SizedBox(height: kSectionGap),
+            ],
+          ),
+        ),
         _buildStepAction(),
       ],
+    );
+  }
+
+  /// Each step is drawn with the same paper sheets the app uses for letters,
+  /// so the guide previews what the user will actually see.
+  Widget _buildIllustration() {
+    switch (_step) {
+      case _stepAccount:
+        return Center(
+          child: SizedBox(
+            width: 190,
+            height: 180,
+            child: Stack(
+              children: [
+                const Positioned(
+                  left: 20,
+                  top: 4,
+                  child: PaperThumbnail(width: 118, seed: 2),
+                ),
+                Positioned(right: 0, bottom: 0, child: _signatureSlip()),
+              ],
+            ),
+          ),
+        );
+      case _stepKop:
+        return const Center(
+          child: PaperThumbnail(width: 124, seed: 4, withKop: true),
+        );
+      case _stepTemplate:
+      default:
+        return Center(
+          child: SizedBox(
+            width: 220,
+            height: 180,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Transform.translate(
+                  offset: const Offset(-52, 10),
+                  child: Transform.rotate(
+                    angle: -0.12,
+                    child: const PaperThumbnail(width: 104, seed: 5),
+                  ),
+                ),
+                Transform.translate(
+                  offset: const Offset(52, 10),
+                  child: Transform.rotate(
+                    angle: 0.12,
+                    child: const PaperThumbnail(width: 104, seed: 1),
+                  ),
+                ),
+                const PaperThumbnail(width: 116, seed: 3, withKop: true),
+              ],
+            ),
+          ),
+        );
+    }
+  }
+
+  /// A slip of paper with a signature over a line, like the bottom of a
+  /// signed letter: the signature saved in the Akun Surat.
+  Widget _signatureSlip() {
+    return Container(
+      width: 104,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: kCardWhite,
+        borderRadius: BorderRadius.circular(kRadiusPaper),
+        boxShadow: kShadowPaper,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(LucideIcons.signature, color: kInk, size: 30),
+          const SizedBox(height: 4),
+          Container(height: 1, color: kInk.withValues(alpha: 0.45)),
+          const SizedBox(height: 6),
+          Container(
+            width: 52,
+            height: 3,
+            decoration: BoxDecoration(
+              color: kBorder,
+              borderRadius: BorderRadius.circular(1),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildStepAction() {
     switch (_step) {
       case _stepAccount:
-        return _buildAccountAction();
+        return Padding(padding: kPaddingPage, child: _buildAccountAction());
       case _stepKop:
-        return _buildKopAction();
+        return Padding(padding: kPaddingPage, child: _buildKopAction());
       case _stepTemplate:
       default:
         return _buildTemplateAction();
@@ -394,16 +453,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       );
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _statusCard(
-          icon: LucideIcons.circleCheck,
-          iconColor: kSuccess,
-          background: kSuccessSoft,
-          title: 'Akun Surat siap',
-          subtitle: '$_accountCount akun tersimpan dan bisa dipilih saat '
-              'membuat surat.',
+        _statusLine(
+          'Akun Surat siap. $_accountCount akun tersimpan dan bisa dipilih '
+          'saat membuat surat.',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         AppTheme.secondaryButton(
           label: 'Tambah akun lain',
           icon: LucideIcons.plus,
@@ -420,16 +476,34 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _statusCard(
-                icon: LucideIcons.crown,
-                iconColor: kPremiumText,
-                background: kPremiumSoft,
-                title: 'Fitur Premium',
-                subtitle: 'Kop surat bisa diatur sekarang, tapi baru tampil '
-                    'di surat setelah upgrade ke Premium. Langkah ini boleh '
-                    'dilewati.',
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: kPremiumSoft,
+                  borderRadius: BorderRadius.circular(kRadiusMd),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(LucideIcons.crown,
+                          color: kPremiumText, size: 18),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Kop surat bisa diatur sekarang, tapi baru tampil di '
+                        'surat setelah upgrade ke Premium. Langkah ini boleh '
+                        'dilewati.',
+                        style:
+                            kBody.copyWith(color: kPremiumText, fontSize: 13.5),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               _kopConfigured
                   ? AppTheme.secondaryButton(
                       label: 'Ubah kop surat',
@@ -438,30 +512,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     )
                   : AppTheme.primaryButton(
                       label: 'Atur kop surat',
-                      icon: LucideIcons.fileText,
+                      icon: LucideIcons.stamp,
                       onTap: _setupKop,
                     ),
               const SizedBox(height: 4),
-              TextButton.icon(
+              TextButton(
                 onPressed: () => PremiumGate.show(context),
-                icon: const Icon(LucideIcons.crown, size: 18),
-                label: const Text('Lihat paket Premium'),
+                style: TextButton.styleFrom(
+                  foregroundColor: kPrimary,
+                  minimumSize: const Size(48, 48),
+                ),
+                child: const Text(
+                  'Lihat paket Premium',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           );
         }
         if (_kopConfigured) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _statusCard(
-                icon: LucideIcons.circleCheck,
-                iconColor: kSuccess,
-                background: kSuccessSoft,
-                title: 'Kop surat siap',
-                subtitle: 'Aktifkan "Gunakan Kop Surat" di halaman detail '
-                    'template untuk memakainya.',
+              _statusLine(
+                'Kop surat siap. Aktifkan "Gunakan Kop Surat" di halaman '
+                'detail template untuk memakainya.',
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               AppTheme.secondaryButton(
                 label: 'Ubah kop surat',
                 icon: LucideIcons.pencil,
@@ -472,7 +549,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }
         return AppTheme.primaryButton(
           label: 'Atur kop surat',
-          icon: LucideIcons.fileText,
+          icon: LucideIcons.stamp,
           onTap: _setupKop,
         );
       },
@@ -481,96 +558,37 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _buildTemplateAction() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Pilih kategori surat', style: kSectionTitle),
-        const SizedBox(height: kGap),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            crossAxisSpacing: kGap,
-            mainAxisSpacing: kGap,
-            mainAxisExtent: 84,
+        AppTheme.overline('Pilih kategori surat',
+            padding: const EdgeInsets.fromLTRB(kGutter, 0, kGutter, 6)),
+        for (int i = 0; i < letterCategories.length; i++) ...[
+          if (i > 0) const RowDivider(indent: 54),
+          PlainRow(
+            leading: Icon(letterCategories[i]['icon'] as IconData,
+                color: kInk, size: 20),
+            title: letterCategories[i]['label'] as String,
+            trailing: const RowChevron(),
+            onTap: () => _openCategory(letterCategories[i]),
           ),
-          itemCount: letterCategories.length,
-          itemBuilder: (context, i) {
-            final cat = letterCategories[i];
-            return Material(
-              color: kCardWhite,
-              borderRadius: BorderRadius.circular(14),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => _openCategory(cat),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: kPrimarySoft,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(cat['icon'] as IconData,
-                            color: kPrimary, size: 20),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        cat['label'],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: kInk,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
+        ],
       ],
     );
   }
 
-  Widget _statusCard({
-    required IconData icon,
-    required Color iconColor,
-    required Color background,
-    required String title,
-    required String subtitle,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(kRadiusMd),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: iconColor, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: kLabel),
-                const SizedBox(height: 2),
-                Text(subtitle, style: kCaption.copyWith(color: kTextSecondary)),
-              ],
-            ),
-          ),
-        ],
-      ),
+  /// Confirmation that a step is already done: a check and one sentence,
+  /// no box.
+  Widget _statusLine(String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 1),
+          child: Icon(LucideIcons.circleCheck, color: kSuccess, size: 19),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: kBody.copyWith(color: kInk))),
+      ],
     );
   }
 
@@ -586,9 +604,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final bool nextIsPrimary = !_isLoading && !_stepActionIsPrimary;
 
     return Container(
-      // White on the tinted canvas; the contrast separates it, no line.
       padding: const EdgeInsets.fromLTRB(kGutter, 12, kGutter, 12),
-      color: kCardWhite,
+      decoration: const BoxDecoration(
+        color: kSurface,
+        border: Border(top: BorderSide(color: kBorder)),
+      ),
       child: Row(
         children: [
           if (_step > 0) ...[

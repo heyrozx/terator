@@ -28,9 +28,9 @@ class PremiumGate {
                 title: 'Buka fitur Premium',
                 subtitle: 'Berlangganan Premium untuk membuka fitur berikut.',
               ),
-              const SizedBox(height: kGutter),
+              const SizedBox(height: 12),
               const PremiumBenefitList(),
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
 
               // Google Play Subscriptions policy: terms before the paywall.
               const SubscriptionTerms(),
@@ -92,7 +92,8 @@ class PremiumGate {
   }
 }
 
-/// Crown tile + title, shared by the premium sheet and SubscriptionScreen.
+/// Serif headline with a one-line explanation, shared by the premium sheet
+/// and SubscriptionScreen. [trailing] sits after the title (e.g. a badge).
 class PremiumHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -106,43 +107,28 @@ class PremiumHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: kPremium,
-            borderRadius: BorderRadius.circular(kRadiusMd),
-          ),
-          child: const Icon(LucideIcons.crown, color: kInk, size: 24),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      title,
-                      style: kSectionTitle.copyWith(fontSize: 18),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (trailing != null) ...[
-                    const SizedBox(width: 8),
-                    trailing!,
-                  ],
-                ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                title,
+                style: kTitleLarge,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 2),
-              Text(subtitle, style: kCaption.copyWith(fontSize: 13)),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 10),
+              trailing!,
             ],
-          ),
+          ],
         ),
+        const SizedBox(height: 6),
+        Text(subtitle, style: kBody),
       ],
     );
   }
@@ -152,62 +138,61 @@ class PremiumHeader extends StatelessWidget {
 /// templates (`premiumLetterMap`), kop surat on letters, the Akun Surat limit
 /// in `AccountScreen` (free users stop at 4) and `BannerAdWidget`.
 class PremiumBenefitList extends StatelessWidget {
-  const PremiumBenefitList({super.key});
+  /// Hairline between rows; off inside a tinted block, where spacing alone
+  /// separates them.
+  final bool divided;
+  const PremiumBenefitList({super.key, this.divided = true});
 
   static const List<_Benefit> _benefits = [
-    _Benefit(LucideIcons.fileText, 'Template surat Premium',
+    _Benefit('Template surat Premium',
         'Semua template bertanda Premium bisa dipakai.'),
-    _Benefit(LucideIcons.stamp, 'Kop surat di surat',
-        'Pasang kop instansi Anda di surat yang dibuat.'),
-    _Benefit(LucideIcons.users, 'Lebih dari 4 Akun Surat',
+    _Benefit(
+        'Kop surat di surat', 'Pasang kop instansi Anda di surat yang dibuat.'),
+    _Benefit('Lebih dari 4 Akun Surat',
         'Simpan data lebih banyak orang untuk dibuatkan surat.'),
-    _Benefit(LucideIcons.megaphoneOff, 'Tanpa iklan',
-        'Banner iklan tidak tampil lagi di aplikasi.'),
+    _Benefit('Tanpa iklan', 'Banner iklan tidak tampil lagi di aplikasi.'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final benefit in _benefits)
+        for (int i = 0; i < _benefits.length; i++) ...[
+          if (i > 0 && divided)
+            const Divider(height: 1, thickness: 1, indent: 30, color: kBorder),
           Padding(
-            padding: const EdgeInsets.only(bottom: kGap),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: kPremiumSoft,
-                    borderRadius: BorderRadius.circular(kRadiusSm),
-                  ),
-                  child: Icon(benefit.icon, color: kPremiumText, size: 16),
+                const Padding(
+                  padding: EdgeInsets.only(top: 1),
+                  child: Icon(LucideIcons.check, color: kInk, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(benefit.title, style: kLabel.copyWith(fontSize: 14)),
-                      const SizedBox(height: 1),
-                      Text(benefit.desc,
-                          style: kCaption.copyWith(fontSize: 12.5)),
+                      Text(_benefits[i].title, style: kLabel),
+                      const SizedBox(height: 2),
+                      Text(_benefits[i].desc,
+                          style: kCaption.copyWith(color: kTextSecondary)),
                     ],
                   ),
                 ),
               ],
             ),
           ),
+        ],
       ],
     );
   }
 }
 
 class _Benefit {
-  final IconData icon;
   final String title;
   final String desc;
-  const _Benefit(this.icon, this.title, this.desc);
+  const _Benefit(this.title, this.desc);
 }

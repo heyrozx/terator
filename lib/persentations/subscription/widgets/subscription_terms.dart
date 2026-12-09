@@ -52,16 +52,9 @@ class _SubscriptionTermsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Background, shape and serif title come from the app's dialog theme.
     return AlertDialog(
-      backgroundColor: kCardWhite,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(kRadiusLg),
-      ),
-      title: const Text(
-        'Ketentuan langganan',
-        style: kSectionTitle,
-      ),
+      title: const Text('Ketentuan langganan'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -115,7 +108,10 @@ class _SubscriptionTermsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(foregroundColor: kPrimary),
+          style: TextButton.styleFrom(
+            foregroundColor: kInk,
+            minimumSize: const Size(48, 48),
+          ),
           child: const Text(
             'Tutup',
             style: TextStyle(fontWeight: FontWeight.w600),
@@ -131,8 +127,8 @@ class _SubscriptionTermsDialog extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('•  ', style: kBody),
-          Expanded(child: Text(text, style: kBody.copyWith(fontSize: 13))),
+          Text('\u2022  ', style: kBody.copyWith(color: kTextMuted)),
+          Expanded(child: Text(text, style: kBody.copyWith(fontSize: 13.5))),
         ],
       ),
     );
