@@ -389,7 +389,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
             builder: (context, setSheetState) =>
                 _buildKopSwitch(letter, setSheetState),
           ),
-          const _SheetDivider(),
+          const _SheetDivider(groupBreak: true),
           _buildActionTile(
             icon: LucideIcons.eye,
             title: 'Lihat surat',
@@ -443,7 +443,7 @@ class _MyFileScreenState extends State<MyFileScreen> {
               convert(letter.html ?? '', letter.title ?? '');
             },
           ),
-          const _SheetDivider(),
+          const _SheetDivider(groupBreak: true),
           _buildActionTile(
             icon: LucideIcons.trash2,
             title: 'Hapus surat',
@@ -567,14 +567,21 @@ const double _dividerIndent = kGutter + 34 + 16;
 
 const EdgeInsets _listMargin = EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0);
 
-/// Hairline between the rows of the options sheet, aligned with their text.
+/// Hairline between the rows of the options sheet, aligned with their text
+/// (icon 20 + the row's 16 gap). A [groupBreak] runs full width and sets the
+/// kop setting and the destructive action apart from the file actions.
 class _SheetDivider extends StatelessWidget {
-  const _SheetDivider();
+  final bool groupBreak;
+  const _SheetDivider({this.groupBreak = false});
 
   @override
   Widget build(BuildContext context) {
-    // Icon 20 + the row's 16 gap.
-    return const Divider(height: 1, thickness: 1, indent: 36, color: kBorder);
+    return Divider(
+      height: groupBreak ? 17 : 1,
+      thickness: 1,
+      indent: groupBreak ? 0 : 36,
+      color: kBorder,
+    );
   }
 }
 

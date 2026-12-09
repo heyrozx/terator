@@ -216,8 +216,7 @@ class _AccountScreenState extends State<AccountScreen> {
           shrinkWrap: true,
           padding: EdgeInsets.zero,
           itemCount: state.hasReachMax ? accounts.length : accounts.length + 1,
-          separatorBuilder: (_, __) =>
-              const RowDivider(indent: _dividerIndent),
+          separatorBuilder: (_, __) => const RowDivider(indent: _dividerIndent),
           itemBuilder: (context, index) {
             if (index >= accounts.length) return const _AccountRowSkeleton();
             final account = accounts[index];

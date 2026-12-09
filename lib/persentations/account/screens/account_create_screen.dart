@@ -213,8 +213,8 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
         overlayColor: WidgetStateProperty.all(Colors.transparent),
         labelStyle: const TextStyle(
             fontFamily: kFontFamily, fontWeight: FontWeight.w600, fontSize: 14),
-        unselectedLabelStyle:
-            const TextStyle(fontFamily: kFontFamily, fontWeight: FontWeight.w400, fontSize: 14),
+        unselectedLabelStyle: const TextStyle(
+            fontFamily: kFontFamily, fontWeight: FontWeight.w400, fontSize: 14),
         tabs: const [
           Tab(height: 48, text: 'Data diri'),
           Tab(height: 48, text: 'Pendidikan'),
