@@ -1,5 +1,7 @@
-// Generates the Google Play store listing images in ../ from the raw app
-// screenshots in ./screens. Run from anywhere with Playwright available:
+// Generates the Google Play listing images in ../ from the raw app
+// screenshots in ./screens (390 × 844 pt captured at 3×, light app theme).
+// Needs Node.js with Playwright (Chromium). Fonts come from assets/fonts,
+// so no internet is needed:
 //   node store/source/generate.js
 const fs = require('fs');
 const path = require('path');
@@ -7,193 +9,197 @@ const { chromium } = require('playwright');
 
 const SRC = __dirname;
 const OUT = path.join(SRC, '..');
+const ROOT = path.join(SRC, '..', '..');
 
-const dataUri = (file) =>
-  `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
+const dataUri = (file, type = 'image/png') =>
+  `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
 const screen = (name) => dataUri(path.join(SRC, 'screens', `${name}.png`));
+const font = (w) => dataUri(path.join(ROOT, 'assets', 'fonts', `Roboto-${w}.ttf`), 'font/ttf');
+const LOGO = dataUri(path.join(ROOT, 'assets', 'img', 'ic_launcher.png'));
 const icon = (name) =>
   fs.readFileSync(path.join(SRC, 'icons', `${name}.svg`), 'utf8')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/width="24"/, 'width="100%"').replace(/height="24"/, 'height="100%"');
-const LOGO = dataUri(path.join(SRC, '..', '..', 'assets', 'img', 'ic_launcher.png'));
+
+// App colours (lib/core/styles.dart).
+const BRAND = '#3B3FE6';
+const BRAND_DARK = '#2A2DB8';
+const BRAND_SOFT = '#EBEBFC';
+const INK = '#242424';
+const CANVAS = '#F5F5F5';
+
+// Screens are 390 pt wide; the mockup adds a 30 pt status bar above them.
+const SCREEN_W = 390;
+const SCREEN_H = 844 + 30;
 
 const BASE_CSS = `
+  @font-face { font-family: Roboto; font-weight: 400; src: url(${font(400)}); }
+  @font-face { font-family: Roboto; font-weight: 500; src: url(${font(500)}); }
+  @font-face { font-family: Roboto; font-weight: 700; src: url(${font(700)}); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Poppins', sans-serif; overflow: hidden; position: relative; }
-  .bg-dark { background: radial-gradient(120% 80% at 10% 0%, #6366F1 0%, #4F46E5 35%, #5B21B6 75%, #4C1D95 100%); color: #fff; }
-  .bg-light { background: linear-gradient(180deg, #F5F3FF 0%, #EEF2FF 55%, #E0E7FF 100%); color: #1E293B; }
-  .blob { position: absolute; border-radius: 50%; filter: blur(60px); }
-  .ring { position: absolute; border-radius: 50%; border: 3px solid currentColor; opacity: .14; }
-  .dots { position: absolute; background-image: radial-gradient(currentColor 3px, transparent 3.5px); background-size: 34px 34px; opacity: .18; }
-  .wave { position: absolute; opacity: .22; }
-  .phone { position: absolute; border-radius: 9.5%/4.4%; background: #0F172A; padding: 2.4%;
-           box-shadow: 0 40px 80px rgba(15, 23, 42, .35), 0 12px 24px rgba(15, 23, 42, .25), inset 0 0 0 2px #334155; }
-  .phone img { display: block; width: 100%; border-radius: 7.6%/3.5%; }
-  .screen { border-radius: 7.6%/3.4%; overflow: hidden; background: #fff; }
-  .screen img { border-radius: 0; }
-  .status { position: relative; aspect-ratio: 412 / 26; display: flex; align-items: center; justify-content: space-between;
-            padding: 0 6%; color: #fff; font-weight: 600; font-size: calc(var(--w) * 0.032); background: #4F46E5; }
-  .status .cam { position: absolute; left: 50%; top: 50%; width: 4.4%; aspect-ratio: 1; transform: translate(-50%, -50%);
-                 border-radius: 50%; background: #020617; box-shadow: 0 0 0 2px #1E293B; }
-  .status .sys { display: flex; align-items: center; gap: calc(var(--w) * 0.012); }
-  .status svg { height: calc(var(--w) * 0.034); width: auto; }
-  .chip { position: absolute; display: flex; align-items: center; gap: 14px; background: #fff; color: #1E293B;
-          border-radius: 999px; padding: 18px 30px 18px 18px; font-weight: 600; font-size: 30px;
-          box-shadow: 0 18px 40px rgba(30, 27, 75, .28); white-space: nowrap; }
-  .chip .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
-  .chip .ic svg { width: 60%; height: 60%; }
+  body { font-family: Roboto, sans-serif; overflow: hidden; position: relative;
+         -webkit-font-smoothing: antialiased; }
+  .brand { background: ${BRAND}; color: #fff; }
+  .light { background: ${BRAND_SOFT}; color: ${INK}; }
+  .copy { position: absolute; z-index: 10; }
+  .copy h1 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.08; }
+  .copy p { font-weight: 400; line-height: 1.35; margin-top: 22px; }
+  .brand .copy p { color: rgba(255,255,255,.82); }
+  .light .copy p { color: #4A4A5A; }
+  .tag { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px 10px 14px;
+         border-radius: 999px; font-weight: 700; font-size: 28px; margin-bottom: 26px; }
+  .tag svg { width: 30px; height: 30px; }
+  .tag.premium { background: #FBF1D3; color: #6E4B00; }
+
+  /* Phone: graphite metal frame, black bezel, punch-hole camera, glass glare,
+     power + volume keys on the right edge. All sizes scale with --w. */
+  .phone { position: absolute; width: var(--w); transform-origin: 50% 50%;
+           border-radius: calc(var(--w) * .135);
+           padding: calc(var(--w) * .012);
+           background: linear-gradient(135deg, #5B5F66 0%, #2B2E33 22%, #4A4E55 48%, #1E2024 75%, #3C4046 100%);
+           box-shadow: 0 calc(var(--w) * .09) calc(var(--w) * .16) rgba(20, 22, 60, .30),
+                       0 calc(var(--w) * .02) calc(var(--w) * .04) rgba(20, 22, 60, .22); }
+  .phone .bezel { position: relative; border-radius: calc(var(--w) * .123);
+                  padding: calc(var(--w) * .024); background: #050505;
+                  box-shadow: inset 0 0 0 calc(var(--w) * .002) #2E3135; }
+  .phone .screen { position: relative; overflow: hidden; border-radius: calc(var(--w) * .10);
+                   aspect-ratio: ${SCREEN_W} / ${SCREEN_H}; background: ${CANVAS}; }
+  .phone .view { position: relative; overflow: hidden; aspect-ratio: ${SCREEN_W} / 844; }
+  .phone .zoom { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; }
+  .phone .status { height: calc(var(--sw) * ${30 / SCREEN_W}); display: flex; align-items: center;
+                   justify-content: space-between; padding: 0 7%; color: ${INK};
+                   font-weight: 500; font-size: calc(var(--sw) * .036); background: ${CANVAS}; }
+  .phone .status .sys { display: flex; gap: calc(var(--sw) * .014); align-items: center; }
+  .phone .status svg { height: calc(var(--sw) * .032); width: auto; }
+  .phone .shot { display: block; width: 100%; }
+  .phone .cam { position: absolute; z-index: 3; left: 50%; top: calc(var(--sw) * ${15 / SCREEN_W});
+                width: calc(var(--sw) * .034); aspect-ratio: 1; transform: translate(-50%, -50%);
+                border-radius: 50%;
+                background: radial-gradient(circle at 35% 35%, #3A4A6A 0 14%, #0B0F1A 30%, #000 70%);
+                box-shadow: 0 0 0 calc(var(--sw) * .004) #151515; }
+  .phone .glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+                  background: linear-gradient(118deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 34%); }
+  .phone .key { position: absolute; right: calc(var(--w) * -.011); width: calc(var(--w) * .016);
+                border-radius: calc(var(--w) * .01);
+                background: linear-gradient(90deg, #1E2024, #575B62 60%, #2B2E33); }
+  .phone .key.power { top: 25%; height: 8%; }
+  .phone .key.vol { top: 35%; height: 14%; }
 `;
 
-const COLORS = {
-  indigo: ['#4F46E5', '#EEF2FF'], violet: ['#7C3AED', '#F5F3FF'], green: ['#10B981', '#ECFDF5'],
-  orange: ['#F97316', '#FFF7ED'], pink: ['#EC4899', '#FDF2F8'], blue: ['#0EA5E9', '#F0F9FF'],
-  amber: ['#D97706', '#FFFBEB'], red: ['#EF4444', '#FEF2F2'],
-};
-
-const chip = ({ name, color, text, x, y, rot = 0 }) => {
-  const [fg, bg] = COLORS[color];
-  return `<div class="chip" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)"><span class="ic" style="background:${bg};color:${fg}">${icon(name)}</span>${text}</div>`;
-};
 const STATUS_ICONS = `
   <svg viewBox="0 0 18 12"><path fill="currentColor" d="M1 9h2v3H1zM5 6.5h2V12H5zM9 4h2v8H9zM13 1h2v11h-2z"/></svg>
   <svg viewBox="0 0 16 12"><path fill="currentColor" d="M8 12 0 3.6A11.4 11.4 0 0 1 8 0a11.4 11.4 0 0 1 8 3.6z"/></svg>
   <svg viewBox="0 0 24 12"><rect x=".75" y=".75" width="19.5" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="13" height="7" rx="1" fill="currentColor"/><rect x="21.5" y="4" width="1.75" height="4" rx=".8" fill="currentColor"/></svg>`;
-// Phone frame with a status bar whose color is sampled from the
-// screenshot's app bar (see SAMPLE_SCRIPT), so the punch-hole camera sits
-// in the status bar instead of over the app's title.
-const phone = ({ img, x, y, w, rot = 0, z = 1, pad }) =>
-  `<div class="phone" style="--w:${w}px;left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg);z-index:${z}${pad ? `;padding:${pad}px` : ''}">
-    <div class="screen"><div class="status"><span>09.41</span><span class="cam"></span><span class="sys">${STATUS_ICONS}</span></div><img src="${screen(img)}"></div></div>`;
 
-const SAMPLE_SCRIPT = `<script>
-  addEventListener('load', () => { for (const img of document.querySelectorAll('.screen img')) {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = 4;
-    const g = c.getContext('2d');
-    g.drawImage(img, 0, 0);
-    const px = (x) => { const d = g.getImageData(x, 1, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; };
-    img.previousElementSibling.style.background =
-      'linear-gradient(90deg,' + px(2) + ',' + px(c.width - 3) + ')';
-  } });
-</script>`;
-
-// Shared background decoration; `tone` picks colors that read on dark/light.
-const decor = (tone, W, H) => {
-  const dark = tone === 'dark';
-  const blobA = dark ? 'rgba(167,139,250,.55)' : 'rgba(129,140,248,.45)';
-  const blobB = dark ? 'rgba(56,189,248,.35)' : 'rgba(244,114,182,.30)';
-  const line = dark ? '#fff' : '#4F46E5';
-  return `
-    <div class="blob" style="width:${W * 0.7}px;height:${W * 0.7}px;left:${-W * 0.25}px;top:${H * 0.45}px;background:${blobA}"></div>
-    <div class="blob" style="width:${W * 0.6}px;height:${W * 0.6}px;right:${-W * 0.2}px;top:${-W * 0.15}px;background:${blobB}"></div>
-    <div class="ring" style="color:${line};width:${W * 0.55}px;height:${W * 0.55}px;right:${-W * 0.18}px;top:${H * 0.38}px"></div>
-    <div class="ring" style="color:${line};width:${W * 0.32}px;height:${W * 0.32}px;left:${-W * 0.1}px;top:${H * 0.2}px"></div>
-    <div class="dots" style="color:${line};width:${W * 0.22}px;height:${W * 0.14}px;right:${W * 0.05}px;top:${H * 0.3}px"></div>
-    <div class="dots" style="color:${line};width:${W * 0.18}px;height:${W * 0.18}px;left:${W * 0.04}px;bottom:${H * 0.06}px"></div>
-    <svg class="wave" style="left:0;top:${H * 0.62}px" width="${W}" height="120" viewBox="0 0 1080 120" fill="none">
-      <path d="M0 60 C 180 0, 360 120, 540 60 S 900 0, 1080 60" stroke="${line}" stroke-width="4"/>
-      <path d="M0 90 C 180 30, 360 150, 540 90 S 900 30, 1080 90" stroke="${line}" stroke-width="2"/>
-    </svg>`;
+/**
+ * A phone mockup at (x, y) of width w. `zoom` > 1 enlarges the screen
+ * contents inside the glass (focus on part of the app); `fx`/`fy` (0..1)
+ * pick which point of the screen stays in view while zoomed.
+ */
+const phone = ({ img, x, y, w, rot = 0, z = 1, zoom = 1, fx = 0, fy = 0 }) => {
+  const sw = w * (1 - 2 * 0.012 - 2 * 0.024);
+  const tx = -(zoom - 1) * fx * 100;
+  const ty = -(zoom - 1) * fy * 100;
+  return `<div class="phone" style="--w:${w}px;--sw:${sw}px;left:${x}px;top:${y}px;transform:rotate(${rot}deg);z-index:${z}">
+    <span class="key power"></span><span class="key vol"></span>
+    <div class="bezel"><div class="screen">
+      <div class="status"><span>09.41</span><span class="sys">${STATUS_ICONS}</span></div>
+      <div class="view"><div class="zoom" style="transform:translate(${tx}%, ${ty}%) scale(${zoom})">
+        <img class="shot" src="${screen(img)}">
+      </div></div>
+      <span class="cam"></span><span class="glare"></span>
+    </div></div></div>`;
 };
 
-const page = (W, H, cls, body) => `<!doctype html><html><head><meta charset="utf-8">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>${BASE_CSS} body{width:${W}px;height:${H}px}</style></head>
-  <body class="${cls}">${body}${SAMPLE_SCRIPT}</body></html>`;
+const page = (w, h, cls, body) =>
+  `<!doctype html><html><head><meta charset="utf-8"><style>${BASE_CSS}</style></head>
+   <body class="${cls}" style="width:${w}px;height:${h}px">${body}</body></html>`;
 
-const headline = ({ title, sub, tone, top = 120, size = 84 }) => `
-  <div style="position:absolute;left:80px;right:80px;top:${top}px;text-align:center;z-index:5">
-    <h1 style="font-size:${size}px;line-height:1.12;font-weight:800;letter-spacing:-1px">${title}</h1>
-    <p style="margin-top:26px;font-size:38px;line-height:1.45;font-weight:500;opacity:${tone === 'dark' ? 0.88 : 0.75}">${sub}</p>
-  </div>`;
+const copy = ({ x = 84, y = 120, w = 912, title, sub, size = 78, subSize = 36, tag = '', align = 'left' }) =>
+  `<div class="copy" style="left:${x}px;top:${y}px;width:${w}px;text-align:${align}">
+     ${tag}<h1 style="font-size:${size}px">${title}</h1>
+     ${sub ? `<p style="font-size:${subSize}px">${sub}</p>` : ''}</div>`;
 
-// ─── Phone screenshots (1080x1920) ───
-const PW = 1080, PH = 1920;
+const PREMIUM_TAG = `<span class="tag premium">${icon('crown')}Premium</span>`;
 
-const hero = () => page(PW, PH, 'bg-dark', `
-  ${decor('dark', PW, PH)}
-  ${headline({ tone: 'dark', top: 110, size: 76, title: 'Buat Surat Resmi<br>dalam Hitungan Menit', sub: '100+ template surat resmi siap pakai' })}
-  ${phone({ img: 'home', x: 60, y: 600, w: 580, rot: -8, z: 2 })}
-  ${phone({ img: 'template-list', x: 445, y: 690, w: 580, rot: 7, z: 3 })}
-`);
+const PW = 1080;
+const PH = 1920;
 
-const feature = ({ img, tone, title, sub, chips = [] }) => page(PW, PH, tone === 'dark' ? 'bg-dark' : 'bg-light', `
-  ${decor(tone, PW, PH)}
-  ${headline({ tone, title, sub })}
-  ${phone({ img, x: 130, y: 520, w: 820, z: 2 })}
-  <div style="position:absolute;z-index:6">${chips.map(chip).join('')}</div>
-`);
-
+// Each listing screenshot: one message, one or two phones. Phones are
+// allowed to run off the canvas; the crop is part of the composition.
 const SCREENS = [
-  ['01-buat-surat-resmi', hero()],
-  ['02-template-surat', feature({
-    img: 'template-list', tone: 'dark', title: '100+ Template Surat',
-    sub: 'Sekolah, pekerjaan, desa, bisnis, kesehatan, dan lainnya',
-  })],
-  ['03-akun-surat', feature({
-    img: 'akun-surat', tone: 'dark', title: 'Simpan Data Diri Sekali',
-    sub: 'Nama, alamat, dan tanda tangan terisi otomatis di setiap surat',
-  })],
-  ['04-isi-data-surat', feature({
-    img: 'isi-data-surat', tone: 'dark', title: 'Isi Data Surat dengan Mudah',
-    sub: 'Lengkapi detail surat lewat formulir sederhana',
-  })],
-  ['05-edit-surat', feature({
-    img: 'editor', tone: 'dark', title: 'Edit Surat Sesukamu',
-    sub: 'Ubah isi dan format teks sebelum surat disimpan',
-  })],
-  ['06-kop-surat', feature({
-    img: 'desain-kop', tone: 'dark', title: 'Kop Surat Profesional',
-    sub: 'Tambahkan logo dan identitas instansi dengan pilihan desain kop',
-    chips: [{ name: 'crown', color: 'amber', text: 'Fitur Premium', x: 700, y: 470, rot: 4 }],
-  })],
-  ['07-file-saya', feature({
-    img: 'file-saya', tone: 'dark', title: 'Simpan & Bagikan PDF',
-    sub: 'Semua surat tersimpan rapi di menu File Saya',
-  })],
-  ['08-preview-surat', feature({
-    img: 'preview-surat', tone: 'dark', title: 'Lihat Preview Sebelum Dipakai',
-    sub: 'Cek isi template lebih dulu, lalu gunakan dengan satu ketukan',
-  })],
+  ['01-buat-surat-resmi', page(PW, PH, 'brand', `
+    ${copy({ title: 'Bikin surat resmi dalam hitungan menit', sub: 'Pilih template, isi data, surat siap dipakai.' })}
+    ${phone({ img: 'home', x: 150, y: 560, w: 780, rot: -4 })}`)],
+
+  ['02-template-surat', page(PW, PH, 'light', `
+    ${copy({ title: '200+ template surat siap pakai', sub: 'Sekolah, pekerjaan, desa, bisnis, keuangan, kesehatan, dan lainnya.' })}
+    ${phone({ img: 'list-pekerjaan', x: 200, y: 600, w: 940, zoom: 1.2, fx: 0, fy: 0.06 })}`)],
+
+  ['03-isi-data-surat', page(PW, PH, 'brand', `
+    ${copy({ title: 'Isi data sekali, langsung masuk ke surat', sub: 'Isian yang dilewati tetap ditandai, jadi mudah dilengkapi nanti.' })}
+    ${phone({ img: 'pilih-akun', x: 560, y: 720, w: 620, rot: 6, z: 1 })}
+    ${phone({ img: 'form', x: 60, y: 640, w: 640, rot: -4, z: 2 })}`)],
+
+  ['04-edit-surat', page(PW, PH, 'light', `
+    ${copy({ title: 'Edit isi surat sesuka Anda', sub: 'Ubah kalimat, tebalkan, atau atur huruf sebelum disimpan.' })}
+    ${phone({ img: 'editor', x: 90, y: 560, w: 1000, rot: -7, zoom: 1.4, fx: 0.04, fy: 0 })}`)],
+
+  ['05-kop-surat', page(PW, PH, 'brand', `
+    ${copy({ tag: PREMIUM_TAG, title: 'Kop surat instansi otomatis di atas surat', sub: 'Atur logo dan identitas sekali, pakai di surat mana pun.' })}
+    ${phone({ img: 'kop-surat', x: 580, y: 780, w: 600, rot: 7, z: 1 })}
+    ${phone({ img: 'detail-kop', x: 60, y: 720, w: 640, rot: -4, z: 2 })}`)],
+
+  ['06-akun-surat', page(PW, PH, 'light', `
+    ${copy({ title: 'Simpan data beberapa orang sekaligus', sub: 'Untuk diri sendiri, anak, atau rekan kerja. Tinggal pilih saat membuat surat.' })}
+    ${phone({ img: 'akun-surat', x: 160, y: 620, w: 980, zoom: 1.25, fx: 0, fy: 0.08 })}`)],
+
+  ['07-file-saya', page(PW, PH, 'brand', `
+    ${copy({ title: 'Semua surat tersimpan, siap jadi PDF', sub: 'Buka lagi, ubah, bagikan, atau unduh kapan saja.' })}
+    ${phone({ img: 'file-saya', x: 150, y: 600, w: 780, rot: 4 })}`)],
+
+  ['08-preview-surat', page(PW, PH, 'light', `
+    ${copy({ title: 'Lihat hasilnya sebelum dipakai', sub: 'Pratinjau surat lengkap dengan data contoh.' })}
+    ${phone({ img: 'detail', x: 110, y: 560, w: 1000, rot: -3, zoom: 1.35, fx: 0.08, fy: 0.34 })}`)],
 ];
 
-// ─── Feature graphic (1024x500) ───
-const featureGraphic = () => page(1024, 500, 'bg-dark', `
-  <div class="blob" style="width:520px;height:520px;left:-200px;top:120px;background:rgba(167,139,250,.55)"></div>
-  <div class="blob" style="width:420px;height:420px;right:-120px;top:-180px;background:rgba(56,189,248,.35)"></div>
-  <div class="ring" style="color:#fff;width:380px;height:380px;right:-60px;top:200px"></div>
-  <div class="dots" style="color:#fff;width:150px;height:90px;left:40px;top:28px;background-size:22px 22px;background-image:radial-gradient(currentColor 2px, transparent 2.5px)"></div>
-  <div style="position:absolute;left:64px;top:118px;width:470px;z-index:5">
+// ─── Feature graphic (1024 × 500) ───
+const featureGraphic = () => page(1024, 500, 'brand', `
+  <div class="copy" style="left:64px;top:92px;width:520px">
     <div style="display:flex;align-items:center;gap:18px">
-      <img src="${LOGO}" style="width:84px;height:84px;border-radius:22px;box-shadow:0 10px 24px rgba(15,23,42,.3)">
-      <div>
-        <div style="font-size:46px;font-weight:800;line-height:1">Terator</div>
-        <div style="font-size:18px;font-weight:500;opacity:.85;margin-top:6px">Template Surat Generator</div>
-      </div>
+      <img src="${LOGO}" style="width:80px;height:80px;border-radius:20px;box-shadow:0 8px 20px rgba(10,12,60,.3)">
+      <div style="font-size:44px;font-weight:700;letter-spacing:-0.02em">Terator</div>
     </div>
-    <div style="font-size:34px;font-weight:700;line-height:1.25;margin-top:30px">Buat surat resmi dalam hitungan menit</div>
-    <div style="font-size:18px;font-weight:500;opacity:.85;margin-top:12px">100+ template · Kop surat · Simpan PDF</div>
+    <h1 style="font-size:46px;margin-top:30px">Bikin surat resmi dalam hitungan menit</h1>
+    <p style="font-size:22px;margin-top:16px">200+ template · Kop surat · Simpan PDF</p>
   </div>
-  ${phone({ img: 'home', x: 560, y: 50, w: 230, rot: -8, z: 2, pad: 7 })}
-  ${phone({ img: 'file-saya', x: 740, y: 90, w: 230, rot: 7, z: 3, pad: 7 })}
+  ${phone({ img: 'detail-kop', x: 600, y: 40, w: 300, rot: -8, z: 2 })}
+  ${phone({ img: 'home', x: 790, y: 110, w: 280, rot: 7, z: 1 })}
 `);
 
 (async () => {
   const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
   const render = async (html, w, h, file) => {
     const p = await browser.newPage({ viewport: { width: w, height: h } });
-    await p.setContent(html, { waitUntil: 'networkidle' });
+    await p.setContent(html, { waitUntil: 'load' });
     await p.evaluate(() => document.fonts.ready);
-    await p.screenshot({ path: file, type: 'png' });
+    // Opaque PNG (Play Console rejects images with an alpha channel).
+    await p.screenshot({ path: file, type: 'png', omitBackground: false });
     await p.close();
     console.log('wrote', path.relative(OUT, file));
   };
+  const only = process.argv[2];
   for (const [name, html] of SCREENS) {
+    if (only && !name.startsWith(only)) continue;
     await render(html, PW, PH, path.join(OUT, 'phone-screenshots', `${name}.png`));
   }
-  await render(featureGraphic(), 1024, 500, path.join(OUT, 'feature-graphic', 'feature-graphic.png'));
-  await render(
-    `<!doctype html><style>*{margin:0}</style><img src="${LOGO}" style="display:block;width:512px;height:512px">`,
-    512, 512, path.join(OUT, 'app-icon', 'app-icon-512.png'));
+  if (!only || only === 'feature') {
+    await render(featureGraphic(), 1024, 500, path.join(OUT, 'feature-graphic', 'feature-graphic.png'));
+  }
+  if (!only) {
+    await render(
+      `<!doctype html><style>*{margin:0}</style><img src="${LOGO}" style="display:block;width:512px;height:512px">`,
+      512, 512, path.join(OUT, 'app-icon', 'app-icon-512.png'));
+  }
   await browser.close();
 })();

@@ -10,22 +10,24 @@ Semua gambar untuk halaman toko Terator di Play Console (Pertumbuhan pengguna �
 
 Urutan screenshot ponsel:
 
-1. `01-buat-surat-resmi` — dua mockup bertumpuk (Beranda + daftar template)
-2. `02-template-surat` — daftar 100+ template
-3. `03-akun-surat` — simpan data diri sekali
-4. `04-isi-data-surat` — formulir isi data surat
-5. `05-edit-surat` — editor surat (tanpa kop; kop tampil saat preview & download)
-6. `06-kop-surat` — desain kop surat (ditandai Fitur Premium)
-7. `07-file-saya` — surat tersimpan sebagai PDF
-8. `08-preview-surat` — preview template
+1. `01-buat-surat-resmi` — Beranda
+2. `02-template-surat` — daftar template (diperbesar)
+3. `03-isi-data-surat` — isi data surat + pilih Akun Surat
+4. `04-edit-surat` — editor surat (diperbesar)
+5. `05-kop-surat` — kop surat di pratinjau + pengaturan kop (ditandai Premium)
+6. `06-akun-surat` — daftar Akun Surat (diperbesar)
+7. `07-file-saya` — surat tersimpan
+8. `08-preview-surat` — pratinjau surat (diperbesar)
 
 Semua file PNG 24-bit tanpa alpha dan di bawah 8 MB, sesuai syarat Play Console.
 
 ## Membuat ulang
 
-Screenshot asli aplikasi ada di `source/screens/` (diambil dari build web dengan data contoh). Ikon mahkota pada label Fitur Premium (`source/icons/`) berasal dari [Lucide](https://lucide.dev) (lisensi ISC). Untuk membuat ulang semua gambar setelah mengubah teks atau desain di `source/generate.js`:
+Screenshot asli aplikasi ada di `source/screens/` (390 × 844 pt, diambil 3× dari build web dengan data contoh; kop surat memakai instansi fiktif). Mockup ponsel (bingkai, kamera, tombol daya dan volume) digambar dengan CSS di `source/generate.js`; tiap mockup bisa diperbesar (`zoom`) dan boleh terpotong di tepi gambar. Ikon mahkota (`source/icons/`) berasal dari [Lucide](https://lucide.dev) (lisensi ISC). Font Roboto diambil dari `assets/fonts`, jadi tidak perlu internet.
 
 ```bash
-# butuh Node.js + Playwright (Chromium) dan koneksi internet untuk font Poppins
-node store/source/generate.js
+# butuh Node.js + Playwright (Chromium)
+node store/source/generate.js          # semua gambar
+node store/source/generate.js 05       # hanya screenshot 05
+node store/source/generate.js feature  # hanya grafik fitur
 ```
