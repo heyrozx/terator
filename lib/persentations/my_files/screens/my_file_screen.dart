@@ -73,19 +73,31 @@ class _MyFileScreenState extends State<MyFileScreen> {
       return;
     }
     LoadingOverlay.show(context);
-    var targetPath = await _localPath;
-    var targetFileName = name;
-    var html = '<div style="margin: 105px 90px">$htmlData</div>';
+    try {
+      var targetPath = await _localPath;
+      var targetFileName = name;
+      var html = '<div style="margin: 105px 90px">$htmlData</div>';
 
-    var generatedPdfFile = await HtmlToPdfConverter().convertHtmlToPdf(
-        html: html, targetDirectory: targetPath!, targetName: targetFileName);
+      var generatedPdfFile = await HtmlToPdfConverter().convertHtmlToPdf(
+          html: html, targetDirectory: targetPath!, targetName: targetFileName);
 
-    await FlutterFileSaver().writeFileAsBytes(
-      fileName: "$targetFileName - ${getRandomString(5).toUpperCase()}.pdf",
-      bytes: await generatedPdfFile.readAsBytes(),
-    );
+      await FlutterFileSaver().writeFileAsBytes(
+        fileName: "$targetFileName - ${getRandomString(5).toUpperCase()}.pdf",
+        bytes: await generatedPdfFile.readAsBytes(),
+      );
+    } catch (e) {
+      // Without this the loading overlay stayed on screen for good.
+      if (kDebugMode) print('PDF export error: $e');
+      LoadingOverlay.hide();
+      if (!mounted) return;
+      Navigator.pop(context);
+      CustomSnackbar.show(context,
+          type: SnackbarType.failure, message: "PDF gagal dibuat. Coba lagi.");
+      return;
+    }
 
     LoadingOverlay.hide();
+    if (!mounted) return;
     Navigator.pop(context);
 
     CustomSnackbar.show(context,

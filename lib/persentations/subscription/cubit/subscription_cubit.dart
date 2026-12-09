@@ -35,9 +35,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       }
 
       // Listen to CustomerInfo updates (purchase, restore, etc.)
-      Purchases.addCustomerInfoUpdateListener((customerInfo) {
-        _updateStatusFromCustomerInfo(customerInfo);
-      });
+      Purchases.addCustomerInfoUpdateListener(_onCustomerInfoUpdated);
 
       // Initial status check
       await checkStatus();
@@ -47,6 +45,18 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
       // set ke inactive agar app tetap bisa berjalan
       emit(const SubscriptionState(status: SubscriptionStatus.inactive));
     }
+  }
+
+  // Kept as a field so close() can unregister it: purchases_flutter holds
+  // listeners in a static list, and an update reaching a closed cubit would
+  // throw and stop the remaining listeners from being called.
+  late final CustomerInfoUpdateListener _onCustomerInfoUpdated =
+      _updateStatusFromCustomerInfo;
+
+  @override
+  Future<void> close() {
+    Purchases.removeCustomerInfoUpdateListener(_onCustomerInfoUpdated);
+    return super.close();
   }
 
   /// Check current subscription status from RevenueCat.
