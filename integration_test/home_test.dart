@@ -25,10 +25,9 @@ const _popularTitles = {
 
 /// A free template that is not on the "Sering dipakai" strip, so its title
 /// appears once on Beranda.
-String get _freeKey => allTemplates
-    .firstWhere((l) =>
-        !isPremiumTemplate(l['key']) && !_popularTitles.contains(l['title']))
-    ['key'] as String;
+String get _freeKey => allTemplates.firstWhere((l) =>
+    !isPremiumTemplate(l['key']) &&
+    !_popularTitles.contains(l['title']))['key'] as String;
 
 String get _premiumKey =>
     allTemplates.firstWhere((l) => isPremiumTemplate(l['key']))['key']
@@ -38,7 +37,8 @@ List<String> _previewHtmls() => callsTo('convertHtmlToPdf')
     .map((c) => (c.arguments as Map)['html'] as String)
     .toList();
 
-Switch _kopSwitch(WidgetTester tester) => tester.widget<Switch>(find.byType(Switch));
+Switch _kopSwitch(WidgetTester tester) =>
+    tester.widget<Switch>(find.byType(Switch));
 
 void main() {
   initHarness();
@@ -71,8 +71,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('Beranda headline counts the registry templates',
-      (tester) async {
+  testWidgets('Beranda headline counts the registry templates', (tester) async {
     await pumpApp(tester);
     final count = allTemplates.map((l) => l['key']).toSet().length;
     expect(find.text('$count template surat resmi, tinggal isi data Anda.'),
@@ -94,7 +93,8 @@ void main() {
     await tapOn(tester, find.text(title));
     expect(find.byType(LetterDetailScreen), findsOneWidget);
     expect(
-        tester.widget<LetterDetailScreen>(find.byType(LetterDetailScreen))
+        tester
+            .widget<LetterDetailScreen>(find.byType(LetterDetailScreen))
             .keyLetter,
         _freeKey);
 
@@ -225,7 +225,8 @@ void main() {
     await tapOn(tester, find.text('Gunakan template ini'));
     expect(premiumGateSheet, findsNothing);
     expect(
-        find.byType(LetterVariableFormScreen)
+        find
+            .byType(LetterVariableFormScreen)
             .evaluate()
             .followedBy(find.byType(LetterChooseAccountScreen).evaluate()),
         isNotEmpty);
@@ -241,8 +242,7 @@ void main() {
     expect(_previewHtmls().last, isNot(contains('PT Maju Bersama')));
 
     await tapOn(tester, find.byType(Switch));
-    expect(find.text('Atur kop surat dulu sebelum memakainya'),
-        findsOneWidget);
+    expect(find.text('Atur kop surat dulu sebelum memakainya'), findsOneWidget);
     expect(find.byType(KopSuratScreen), findsOneWidget);
     await pumpUntilFound(tester, fieldLabeled('Nama instansi'));
     await tester.enterText(fieldLabeled('Nama instansi'), 'PT Maju Bersama');
@@ -251,8 +251,7 @@ void main() {
     expect(find.byType(KopSuratScreen), findsNothing);
     await pumpUntilFound(tester, find.text('Pratinjau gagal dimuat'));
     expect(_kopSwitch(tester).value, isTrue);
-    expect(await prefValue(tester, 'kop_surat_enabled_letters'),
-        [_premiumKey]);
+    expect(await prefValue(tester, 'kop_surat_enabled_letters'), [_premiumKey]);
     expect(_previewHtmls().last, contains('PT Maju Bersama'));
 
     // Off again: kop leaves the preview.

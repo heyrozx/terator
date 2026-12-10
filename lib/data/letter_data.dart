@@ -73,7 +73,7 @@ import 'package:terator/data/letter_functions/pekerjaan/surat_lamaran_pekerjaan.
 import 'package:terator/data/letter_functions/pekerjaan/surat_pengunduran_diri.dart';
 import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_izin_cuti_kerja.dart';
 import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_magang_kerja.dart';
-import 'package:terator/data/letter_functions/pekerjaan/surat_pernyataan_kesediaan_bekerja_penuh_waktu.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_pernyataan_kesediaan_bekerja_paruh_waktu.dart';
 import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_kenaikan_gaji.dart';
 import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_kenaikan_jabatan.dart';
 import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_mutasi_kerja.dart';
@@ -685,6 +685,11 @@ class LetterData {
           {
             "key": "surat_permohonan_peminjaman_ruangan_kampus",
             "title": "Surat Permohonan Peminjaman Ruangan Kampus",
+            "subtitle": "Kuliah/Kampus"
+          },
+          {
+            "key": "surat_pernyataan_kesanggupan_membayar_ukt",
+            "title": "Surat Pernyataan Kesanggupan Membayar UKT",
             "subtitle": "Kuliah/Kampus"
           },
           // 1.8.1: surat baru (Premium)
@@ -1888,9 +1893,9 @@ List<Map<String, dynamic>> letterDataMap(String? image,
     {
       "key": "surat_pernyataan_kesediaan_bekerja_paruh_waktu",
       "title": "Surat Pernyataan Kesediaan Bekerja Paruh Waktu",
-      "html": suratPernyataanKesediaanBekerjaPenuhWaktu(
+      "html": suratPernyataanKesediaanBekerjaParuhWaktu(
           letter, image, account, vars),
-      "variables": suratPernyataanKesediaanBekerjaPenuhWaktuVariables
+      "variables": suratPernyataanKesediaanBekerjaParuhWaktuVariables
     },
     {
       "key": "surat_lamaran_pekerjaan",

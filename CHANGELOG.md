@@ -1,4 +1,4 @@
-## 1.8.1 (22) - DRAFT
+## 1.8.1 (22) - RELEASED
 
 * 80 template surat baru: 10 per kategori, semuanya Premium
 * Ketuk judul di halaman detail template untuk melihat judul lengkap dan deskripsi singkat surat; semua surat kini punya deskripsi
@@ -7,6 +7,9 @@
 * Banner iklan dipindah: Pengaturan (di bawah kartu Premium) dan Beranda (di bawah Sering dipakai)
 * Jarak antara kolom pencarian dan daftar Akun Surat ditambah
 * Surat Keterangan Domisili: perbaikan salah ketik judul dan baris Pekerjaan yang sebelumnya terisi agama
+* Surat Pernyataan Kesediaan Bekerja Paruh Waktu kini benar-benar berisi pernyataan kerja paruh waktu (sebelumnya berisi penuh waktu), lengkap dengan hari dan jam kerja
+* Surat Pernyataan Kesanggupan Membayar UKT kini muncul di kategori Sekolah (Kuliah/Kampus)
+* Integration test baru untuk Edit Akun Surat (hapus akun, tanda tangan dan ketebalannya) dan modal judul template
 
 ## 1.8.0 (21) - RELEASED
 

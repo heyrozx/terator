@@ -48,7 +48,8 @@ void main() {
     // An old bookmark still opens its template.
     await tapOn(tester, find.text('Surat Lamaran Pekerjaan'));
     expect(
-        tester.widget<LetterDetailScreen>(find.byType(LetterDetailScreen))
+        tester
+            .widget<LetterDetailScreen>(find.byType(LetterDetailScreen))
             .keyLetter,
         'surat_lamaran_pekerjaan');
     expect(find.byTooltip('Hapus dari bookmark'), findsOneWidget);
@@ -143,7 +144,10 @@ void main() {
     await tapOn(tester, find.text('Kop surat'));
     await pumpUntilFound(tester, find.text('Simpan kop surat'));
     expect(
-        tester.widget<TextField>(fieldLabeled('Nama instansi')).controller!.text,
+        tester
+            .widget<TextField>(fieldLabeled('Nama instansi'))
+            .controller!
+            .text,
         'SMA Negeri 1 Sidoarjo');
     expect(find.text('Terakreditasi A'), findsWidgets);
     await scrollToFind(tester, find.text('Pendidikan'), screen: KopSuratScreen);

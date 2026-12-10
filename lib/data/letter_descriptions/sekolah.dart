@@ -1,4 +1,6 @@
 const Map<String, String> sekolahLetterDescriptions = {
+  'surat_pernyataan_kesanggupan_membayar_ukt':
+      'Pernyataan mahasiswa atau orang tua yang menyanggupi pembayaran Uang Kuliah Tunggal (UKT). Biasanya dilampirkan saat daftar ulang atau pengajuan penundaan UKT.',
   'surat_izin_tidak_masuk_sekolah':
       'Surat pemberitahuan dari orang tua kepada wali kelas bahwa anak tidak bisa masuk sekolah. Dipakai saat anak sakit atau ada keperluan keluarga.',
   'surat_permohonan_pindah_sekolah':

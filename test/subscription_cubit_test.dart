@@ -61,8 +61,8 @@ Future<void> _pushCustomerInfo({required bool premium}) async {
   await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .handlePlatformMessage(
     'purchases_flutter',
-    codec.encodeMethodCall(MethodCall('Purchases-CustomerInfoUpdated',
-        customerInfoJson(premium: premium))),
+    codec.encodeMethodCall(MethodCall(
+        'Purchases-CustomerInfoUpdated', customerInfoJson(premium: premium))),
     (_) {},
   );
 }
@@ -170,8 +170,7 @@ void main() {
       await cubit.restorePurchases();
       await Future<void>.delayed(Duration.zero);
       await sub.cancel();
-      expect(states,
-          [SubscriptionStatus.loading, SubscriptionStatus.active]);
+      expect(states, [SubscriptionStatus.loading, SubscriptionStatus.active]);
     });
   });
 
@@ -216,8 +215,7 @@ void main() {
     });
   });
 
-  test('a CustomerInfo update pushed by the SDK switches the status',
-      () async {
+  test('a CustomerInfo update pushed by the SDK switches the status', () async {
     final cubit = await _initialized(premium: false);
     await _pushCustomerInfo(premium: true);
     expect(cubit.state.isPremium, isTrue);

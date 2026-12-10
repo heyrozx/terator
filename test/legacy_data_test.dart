@@ -261,8 +261,8 @@ void main() {
     });
 
     test('kop letter keys saved by older versions still exist', () {
-      final keys = (legacyKopPrefs['kop_surat_enabled_letters'] as List)
-          .cast<String>();
+      final keys =
+          (legacyKopPrefs['kop_surat_enabled_letters'] as List).cast<String>();
       for (final key in keys) {
         expect(LetterData.html(key), isNotEmpty, reason: key);
       }

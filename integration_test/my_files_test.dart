@@ -228,16 +228,16 @@ void main() {
 
     await _options(tester, 'Izin anak sakit');
     await tapOn(tester, find.byType(Switch));
-    await pumpUntilFound(tester,
-        find.byWidgetPredicate((w) => w is Switch && w.value == true));
+    await pumpUntilFound(
+        tester, find.byWidgetPredicate((w) => w is Switch && w.value == true));
     var html = await storedHtml();
     expect(KopSuratRepository.hasKop(html), isTrue);
     expect(html, contains('PT Maju Bersama'));
     expect(html, contains('ISI-SURAT-SEKOLAH'));
 
     await tapOn(tester, find.byType(Switch));
-    await pumpUntilFound(tester,
-        find.byWidgetPredicate((w) => w is Switch && w.value == false));
+    await pumpUntilFound(
+        tester, find.byWidgetPredicate((w) => w is Switch && w.value == false));
     html = await storedHtml();
     expect(KopSuratRepository.hasKop(html), isFalse);
     expect(html, '<p>ISI-SURAT-SEKOLAH</p>');

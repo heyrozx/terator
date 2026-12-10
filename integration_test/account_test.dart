@@ -26,8 +26,10 @@ void main() {
 
     // Nothing filled: stays on the form with errors on the first tab.
     await tapOn(tester, find.text('Simpan akun'));
-    expect(find.text('Ada isian wajib yang masih kosong. Lengkapi kolom '
-        'bertanda *.'), findsOneWidget);
+    expect(
+        find.text('Ada isian wajib yang masih kosong. Lengkapi kolom '
+            'bertanda *.'),
+        findsOneWidget);
     expect(find.text('Nama lengkap wajib diisi'), findsOneWidget);
     expect(find.text('Jenis kelamin wajib diisi'), findsOneWidget);
     expect(find.byType(AccountCreateScreen), findsOneWidget);

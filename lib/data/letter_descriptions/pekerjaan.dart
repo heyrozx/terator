@@ -8,7 +8,7 @@ const Map<String, String> pekerjaanLetterDescriptions = {
   'surat_pengunduran_diri':
       'Surat resmi dari karyawan kepada perusahaan untuk mengundurkan diri dari pekerjaannya. Biasanya diajukan paling lambat 30 hari sebelum tanggal berhenti bekerja.',
   'surat_pernyataan_kesediaan_bekerja_paruh_waktu':
-      'Surat pernyataan kesediaan bekerja sesuai ketentuan waktu kerja yang ditetapkan perusahaan. Biasanya dilampirkan saat melamar atau menerima tawaran kerja.',
+      'Pernyataan calon karyawan bahwa ia bersedia bekerja paruh waktu sesuai hari dan jam yang disepakati. Biasanya diminta saat menerima tawaran kerja paruh waktu.',
   'surat_lamaran_pekerjaan':
       'Surat lamaran untuk melamar posisi tertentu di sebuah perusahaan, berisi data diri dan daftar lampiran. Dipakai saat mengirim berkas lamaran kerja.',
   'surat_permohonan_kenaikan_gaji':

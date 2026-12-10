@@ -70,17 +70,27 @@ Future<void> main() async {
     expect(duplicates, isEmpty);
   });
 
-  // Registered templates that no category lists, so no screen can open
-  // them. Already the case in the last release (v1.7.2); kept here so the
-  // test documents it instead of hiding it. Remove a key once it is listed.
-  const knownUnlisted = {'surat_pernyataan_kesanggupan_membayar_ukt'};
-
   test('every listed template has a letterDataMap entry and vice versa', () {
     expect(listedKeys.toSet().difference(registryKeys.toSet()), isEmpty,
         reason: 'listed in listLetters() but missing from letterDataMap');
-    expect(
-        registryKeys.toSet().difference(listedKeys.toSet()), knownUnlisted,
+    expect(registryKeys.toSet().difference(listedKeys.toSet()), isEmpty,
         reason: 'in letterDataMap but not reachable from any category');
+  });
+
+  test('no template is listed twice or registered twice', () {
+    expect(listedKeys.length, listedKeys.toSet().length);
+    expect(registryKeys.length, registryKeys.toSet().length);
+  });
+
+  test('every listed template has a short description', () {
+    for (final key in listedKeys) {
+      final description = LetterData.description(key);
+      expect(description, isNotNull, reason: '$key has no description');
+      expect(description!.trim(), isNotEmpty,
+          reason: '$key has no description');
+      expect(description.length, lessThanOrEqualTo(200),
+          reason: '$key description is too long');
+    }
   });
 
   test('every listed template has a title, matching its registry entry', () {
@@ -111,8 +121,8 @@ Future<void> main() async {
   });
 
   test('every premiumLetterMap key exists in the registry', () {
-    expect(premiumLetterMap.keys.toSet().difference(listedKeys.toSet()),
-        isEmpty);
+    expect(
+        premiumLetterMap.keys.toSet().difference(listedKeys.toSet()), isEmpty);
     expect(premiumLetterMap.values, everyElement(isTrue));
   });
 

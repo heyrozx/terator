@@ -35,8 +35,9 @@ Future<void> _scrollTo(WidgetTester tester, Finder finder, {bool up = false}) =>
                 matching: find.byType(Scrollable))
             .first);
 
-List<String> _launchedUrls() =>
-    callsTo('launch').map((c) => (c.arguments as Map)['url'] as String).toList();
+List<String> _launchedUrls() => callsTo('launch')
+    .map((c) => (c.arguments as Map)['url'] as String)
+    .toList();
 
 void main() {
   initHarness();
@@ -89,8 +90,10 @@ void main() {
     await tapOn(tester, find.text('Kop surat'));
     expect(find.byType(KopSuratScreen), findsOneWidget);
     await pumpUntilFound(tester, find.text('Simpan kop surat'));
-    expect(find.textContaining('Kop baru dipakai di surat setelah '
-        'berlangganan Premium'), findsOneWidget);
+    expect(
+        find.textContaining('Kop baru dipakai di surat setelah '
+            'berlangganan Premium'),
+        findsOneWidget);
 
     await tapOn(tester, find.text('Lihat Premium'));
     expect(premiumGateSheet, findsOneWidget);
@@ -119,8 +122,8 @@ void main() {
     expect(find.textContaining('Kop baru dipakai di surat'), findsNothing);
 
     await tester.enterText(fieldLabeled('Nama instansi'), 'PT Maju Bersama');
-    await tester.enterText(fieldLabeled('Sub-judul atau tagline (opsional)'),
-        'Divisi SDM');
+    await tester.enterText(
+        fieldLabeled('Sub-judul atau tagline (opsional)'), 'Divisi SDM');
     await tester.enterText(fieldLabeled('Alamat'), 'Jl. Merdeka No. 17');
     await tester.enterText(fieldLabeled('No. telepon'), '(021) 1234567');
     await tester.enterText(fieldLabeled('Email'), 'info@majubersama.co.id');
@@ -199,8 +202,7 @@ void main() {
     await _scrollTo(tester, find.text('Tentang aplikasi'), up: true);
 
     await tapOn(tester, find.text('Tentang aplikasi'));
-    expect(find.text('Template Surat Generator · versi 1.7.2'),
-        findsOneWidget);
+    expect(find.text('Template Surat Generator · versi 1.7.2'), findsOneWidget);
     await tapOn(tester, find.text('PT Nexadream Inovasi Digital'));
     expect(_launchedUrls().single, contains('nexadream'));
   });
