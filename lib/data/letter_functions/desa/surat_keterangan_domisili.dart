@@ -19,7 +19,7 @@ String suratKeteranganDomisili(
 
   String html = """
     <p style="text-align: center;">
-      <b>SURAT KETERANGAN DOMILI</b>
+      <b>SURAT KETERANGAN DOMISILI</b>
     </p>
     <p><br></p>
     <p style="text-align: justify; ">

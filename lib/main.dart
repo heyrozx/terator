@@ -122,17 +122,18 @@ ThemeData _buildTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: kCardWhite,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
+      // Underline borders keep a floating label inside the filled box.
+      border: const UnderlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
         borderSide: BorderSide.none,
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
+      enabledBorder: const UnderlineInputBorder(
+        borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
         borderSide: BorderSide.none,
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(kRadiusMd),
-        borderSide: const BorderSide(color: kPrimary, width: 1.5),
+      focusedBorder: const UnderlineInputBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(kRadiusMd)),
+        borderSide: BorderSide(color: kPrimary, width: 2),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     ),

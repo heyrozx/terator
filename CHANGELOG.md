@@ -1,3 +1,13 @@
+## 1.8.1 (22) - DRAFT
+
+* 80 template surat baru: 10 per kategori, semuanya Premium
+* Ketuk judul di halaman detail template untuk melihat judul lengkap dan deskripsi singkat surat; semua surat kini punya deskripsi
+* Label kolom isian kini berada di dalam kotak isian
+* Edit Akun Surat: kanvas tanda tangan selebar layar dengan pilihan ketebalan garis (Tipis/Sedang/Tebal), tombol hapus akun di pojok kanan atas, tab bar tanpa latar putih, banner iklan menempel di atas tombol Simpan perubahan
+* Banner iklan dipindah: Pengaturan (di bawah kartu Premium) dan Beranda (di bawah Sering dipakai)
+* Jarak antara kolom pencarian dan daftar Akun Surat ditambah
+* Perbaikan salah ketik judul Surat Keterangan Domisili
+
 ## 1.8.0 (21) - RELEASED
 
 * Tampilan aplikasi dirombak total: warna mengikuti logo, font Roboto, kartu dan bayangan lebih lembut, navigasi bawah mengambang

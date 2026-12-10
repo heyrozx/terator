@@ -102,7 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
         slivers: [
           SliverToBoxAdapter(child: _buildIntro()),
           SliverToBoxAdapter(child: _buildPopularSection(context)),
-          SliverToBoxAdapter(child: _buildCategoryList(context)),
           SliverToBoxAdapter(
             child: BannerAdWidget(
               margin: const EdgeInsets.only(
@@ -110,6 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
               placement: BannerPlacement.homePage,
             ),
           ),
+          SliverToBoxAdapter(child: _buildCategoryList(context)),
           SliverToBoxAdapter(child: _buildBookmarkSection(context)),
           SliverToBoxAdapter(child: _buildTutorialRow()),
           SliverToBoxAdapter(

@@ -328,7 +328,8 @@ class _AccountScreenState extends State<AccountScreen> {
 // Text start of a row: gutter + 40px avatar + 16px gap.
 const double _dividerIndent = kGutter + 40 + 16;
 
-const EdgeInsets _listMargin = EdgeInsets.fromLTRB(kGutter, kGap, kGutter, 0);
+const EdgeInsets _listMargin =
+    EdgeInsets.fromLTRB(kGutter, kGap + 8, kGutter, 0);
 
 class _AccountRow extends StatelessWidget {
   final AccountModel account;

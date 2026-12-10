@@ -30,10 +30,16 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   bool isReloadBack = false;
   String? signatureText;
 
-  final double _currentSliderValue = 5;
   Color penColor = Colors.black;
-  double strokeWith = 3.0;
   StrokeCap strokeCap = StrokeCap.round;
+
+  /// Pen widths offered on the signature tab (label, width).
+  static const List<(String, double)> _penWidths = [
+    ('Tipis', 3),
+    ('Sedang', 5),
+    ('Tebal', 8),
+  ];
+  double _penWidth = 5;
 
   final _nameController = TextEditingController();
   final _parentNameController = TextEditingController();
@@ -162,15 +168,90 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
 
   late SignatureView _signatureView;
 
-  void refreshCanvas() {
+  void refreshCanvas({String? data}) {
     _signatureView = SignatureView(
+      data: data,
       backgroundColor: Colors.transparent,
       penStyle: Paint()
         ..color = penColor
         ..strokeCap = strokeCap
-        ..strokeWidth = _currentSliderValue,
+        ..strokeWidth = _penWidth,
     );
-    _signatureView.createState();
+  }
+
+  /// The pen width applies to the whole canvas, so a new canvas is built
+  /// with the strokes drawn so far, redrawn at the new width.
+  void _changePenWidth(double width) {
+    if (width == _penWidth) return;
+    final strokes = _signatureView.isEmpty
+        ? null
+        : _signatureView.exportListOffsetToString();
+    setState(() {
+      _penWidth = width;
+      refreshCanvas(data: strokes);
+    });
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await _confirmSheet(
+      title: 'Hapus akun ini?',
+      message: 'Akun "${widget.account.name}" akan dihapus. Surat yang sudah '
+          'tersimpan tidak ikut terhapus.',
+      confirmLabel: 'Hapus akun',
+    );
+    if (confirmed != true || !mounted) return;
+    LoadingOverlay.show(context);
+    await _accountRepo.delete(widget.account.id!);
+    LoadingOverlay.hide();
+    if (!mounted) return;
+    Navigator.pop(context, true);
+    CustomSnackbar.show(context,
+        type: SnackbarType.success, message: 'Akun dihapus');
+  }
+
+  Future<bool?> _confirmSheet({
+    required String title,
+    required String message,
+    required String confirmLabel,
+  }) {
+    return AppTheme.showModernBottomSheet<bool>(
+      context: context,
+      child: Builder(
+        builder: (sheetContext) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(title, style: kSectionTitle),
+            const SizedBox(height: 8),
+            Text(message, style: kBody),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(
+                  child: AppTheme.secondaryButton(
+                    label: 'Batal',
+                    onTap: () => Navigator.pop(sheetContext, false),
+                  ),
+                ),
+                const SizedBox(width: kGap),
+                Expanded(
+                  child: SizedBox(
+                    height: 48,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: kError,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(confirmLabel),
+                      onPressed: () => Navigator.pop(sheetContext, true),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -195,6 +276,14 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
         title: widget.account.name ?? 'Ubah akun',
         showBack: true,
         context: context,
+        actions: [
+          IconButton(
+            tooltip: 'Hapus akun',
+            onPressed: _delete,
+            icon: const Icon(LucideIcons.trash2, color: kError, size: 22),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       backgroundColor: kSurface,
       body: Form(
@@ -202,10 +291,6 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
         child: Column(
           children: [
             _buildTabBar(),
-            BannerAdWidget(
-              margin: const EdgeInsets.fromLTRB(kGutter, 4, kGutter, 0),
-              placement: BannerPlacement.editAccountPage,
-            ),
             Expanded(
               child: TabBarView(
                 controller: _tabController,
@@ -225,10 +310,9 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   }
 
   Widget _buildTabBar() {
-    // White strip with a hairline below, so the tabs read as one header.
+    // Sits on the page surface; a hairline below closes the header.
     return DecoratedBox(
       decoration: const BoxDecoration(
-        color: kCardWhite,
         border: Border(bottom: BorderSide(color: kBorder)),
       ),
       child: TabBar(
@@ -342,9 +426,6 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   }
 
   Widget _buildSignatureTab() {
-    final double size = (MediaQuery.of(context).size.width - kGutter * 2) >= 256
-        ? 256
-        : (MediaQuery.of(context).size.width - kGutter * 2);
     return _buildTabPage([
       AppTheme.sectionHeader(
         title: 'Tanda tangan Anda',
@@ -352,33 +433,63 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
             'memakai tanda tangan.',
         padding: const EdgeInsets.only(bottom: 16),
       ),
-      Center(
-        child: Container(
-          width: size,
-          height: size,
-          // White card to sign on, with the signing line.
-          decoration: AppTheme.cardDecoration(),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(kRadiusLg),
-            child: Stack(
-              children: [
-                const Positioned(
-                  left: 28,
-                  right: 28,
-                  bottom: 56,
-                  child: Divider(height: 1, thickness: 1, color: kBorder),
-                ),
-                if (signatureText != null)
-                  Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    alignment: Alignment.center,
-                    child: Image.memory(
-                        const Base64Decoder().convert(signatureText ?? '')),
+      Container(
+        width: double.infinity,
+        height: 240,
+        // White card to sign on, with the signing line.
+        decoration: AppTheme.cardDecoration(),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(kRadiusLg),
+          child: Stack(
+            children: [
+              const Positioned(
+                left: 28,
+                right: 28,
+                bottom: 56,
+                child: Divider(height: 1, thickness: 1, color: kBorder),
+              ),
+              if (signatureText != null)
+                Positioned.fill(
+                  child: Image.memory(
+                    const Base64Decoder().convert(signatureText ?? ''),
+                    fit: BoxFit.contain,
                   ),
-                _signatureView,
-              ],
-            ),
+                ),
+              _signatureView,
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      const Text('Ketebalan garis', style: kSectionTitle),
+      const SizedBox(height: 8),
+      SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<double>(
+          showSelectedIcon: false,
+          segments: [
+            for (final (label, width) in _penWidths)
+              ButtonSegment(
+                value: width,
+                label: Text(label),
+                icon: Container(
+                  width: 18,
+                  height: width.clamp(2, 6),
+                  decoration: BoxDecoration(
+                    color: kInk,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+          ],
+          selected: {_penWidth},
+          onSelectionChanged: (selection) => _changePenWidth(selection.first),
+          style: SegmentedButton.styleFrom(
+            backgroundColor: kCardWhite,
+            selectedBackgroundColor: kPrimary.withValues(alpha: 0.12),
+            selectedForegroundColor: kPrimary,
+            foregroundColor: kInk,
+            side: const BorderSide(color: kBorder),
           ),
         ),
       ),
@@ -408,9 +519,19 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
       ),
       child: SafeArea(
         top: false,
-        child: AppTheme.primaryButton(
-          label: 'Simpan perubahan',
-          onTap: () => submit(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Sticky above the save button on every tab.
+            const BannerAdWidget(
+              margin: EdgeInsets.only(bottom: 12),
+              placement: BannerPlacement.editAccountPage,
+            ),
+            AppTheme.primaryButton(
+              label: 'Simpan perubahan',
+              onTap: () => submit(),
+            ),
+          ],
         ),
       ),
     );

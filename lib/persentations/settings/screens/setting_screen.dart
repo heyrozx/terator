@@ -64,12 +64,12 @@ class _SettingScreenState extends State<SettingScreen> {
             bottom: kSectionGap + MediaQuery.paddingOf(context).bottom),
         children: [
           const PageTitle(title: 'Pengaturan'),
-          const BannerAdWidget(
-            margin: EdgeInsets.fromLTRB(kGutter, 0, kGutter, 16),
-            placement: BannerPlacement.settingPage,
-          ),
           BlocBuilder<SubscriptionCubit, SubscriptionState>(
             builder: (context, state) => _PremiumStatus(state: state),
+          ),
+          const BannerAdWidget(
+            margin: EdgeInsets.fromLTRB(kGutter, 16, kGutter, 0),
+            placement: BannerPlacement.settingPage,
           ),
           AppTheme.overline('Surat'),
           BlocBuilder<SubscriptionCubit, SubscriptionState>(

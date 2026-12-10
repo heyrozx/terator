@@ -130,12 +130,18 @@ class AppTheme {
             : null,
         filled: true,
         fillColor: kCardWhite,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
+        // Underline (not outline) borders keep the floating label inside
+        // the filled box instead of lifting it above the field's edge.
+        border: const UnderlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
           borderSide: BorderSide.none,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(kRadiusMd),
+        enabledBorder: const UnderlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
+          borderSide: BorderSide.none,
+        ),
+        disabledBorder: const UnderlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(kRadiusMd)),
           borderSide: BorderSide.none,
         ),
         // Fluent's focus cue: a brand underline, not a full outline.
@@ -241,7 +247,15 @@ class AppTheme {
     bool showBack = false,
     BuildContext? context,
     PreferredSizeWidget? bottom,
+    VoidCallback? onTitleTap,
   }) {
+    final titleText = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+          color: kInk, fontWeight: FontWeight.w600, fontSize: 18),
+    );
     return AppBar(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -250,13 +264,22 @@ class AppTheme {
       surfaceTintColor: Colors.transparent,
       foregroundColor: kInk,
       titleSpacing: showBack ? 0 : kGutter,
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-            color: kInk, fontWeight: FontWeight.w600, fontSize: 18),
-      ),
+      title: onTitleTap == null
+          ? titleText
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onTitleTap,
+              // The chevron hints that the (possibly cut) title opens more.
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: titleText),
+                  const SizedBox(width: 4),
+                  const Icon(LucideIcons.chevronDown,
+                      color: kTextMuted, size: 18),
+                ],
+              ),
+            ),
       leading: showBack && context != null
           ? IconButton(
               tooltip: 'Kembali',
@@ -270,11 +293,11 @@ class AppTheme {
     );
   }
 
-  static Future<void> showModernBottomSheet({
+  static Future<T?> showModernBottomSheet<T>({
     required BuildContext context,
     required Widget child,
   }) {
-    return showModalBottomSheet<void>(
+    return showModalBottomSheet<T>(
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       context: context,
