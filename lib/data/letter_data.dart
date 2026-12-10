@@ -1,3 +1,4 @@
+import 'package:terator/data/letter_descriptions.dart';
 import 'package:terator/data/letter_functions/bisnis/surat_kesepakatan_kerja.dart';
 import 'package:terator/data/letter_functions/bisnis/surat_keterangan_tempat_usaha.dart';
 import 'package:terator/data/letter_functions/bisnis/surat_penawaran_barang.dart';
@@ -210,6 +211,86 @@ import 'package:terator/data/letter_functions/kesehatan/surat_pernyataan_menangg
 import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_klaim_asuransi_kesehatan.dart';
 import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_izin_kontrol_kesehatan.dart';
 import 'package:terator/data/letter_functions/kesehatan/surat_persetujuan_imunisasi_anak.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_pindah_kelas.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_surat_keterangan_lulus.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_izin_kegiatan_osis.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_perbaikan_data_siswa.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_kunjungan_edukasi.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_penggantian_dosen_pembimbing.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_ujian_skripsi.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_surat_keterangan_bebas_pustaka.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_transkrip_nilai.dart';
+import 'package:terator/data/letter_functions/sekolah/surat_permohonan_konversi_nilai_mbkm.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_pembayaran_thr.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_izin_pulang_lebih_awal.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_izin_datang_terlambat.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_pembatalan_pengunduran_diri.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_pengembalian_ijazah.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_laporan_kecelakaan_kerja.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_perubahan_data_karyawan.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_pengangkatan_karyawan_tetap.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_pengaduan_karyawan.dart';
+import 'package:terator/data/letter_functions/pekerjaan/surat_permohonan_pembayaran_upah_lembur.dart';
+import 'package:terator/data/letter_functions/desa/surat_pengantar_pindah_datang.dart';
+import 'package:terator/data/letter_functions/desa/surat_pengantar_pembuatan_kia.dart';
+import 'package:terator/data/letter_functions/desa/surat_keterangan_anak_yatim_piatu.dart';
+import 'package:terator/data/letter_functions/desa/surat_keterangan_kepemilikan_rumah.dart';
+import 'package:terator/data/letter_functions/desa/surat_keterangan_terdampak_bencana.dart';
+import 'package:terator/data/letter_functions/desa/surat_permohonan_peminjaman_balai_desa.dart';
+import 'package:terator/data/letter_functions/desa/surat_pemberitahuan_kerja_bakti.dart';
+import 'package:terator/data/letter_functions/desa/surat_pemberitahuan_iuran_warga.dart';
+import 'package:terator/data/letter_functions/desa/surat_pengunduran_diri_ketua_rt.dart';
+import 'package:terator/data/letter_functions/desa/surat_permohonan_izin_pemakaman.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_penawaran_kerjasama_usaha.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_penolakan_penawaran_bisnis.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_pemberitahuan_keterlambatan_pengiriman.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_permohonan_penundaan_pembayaran_usaha.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_pemberitahuan_perubahan_rekening_usaha.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_undangan_peluncuran_produk.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_garansi_produk.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_ucapan_terima_kasih_mitra_bisnis.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_permohonan_kerjasama_endorsement.dart';
+import 'package:terator/data/letter_functions/bisnis/surat_jalan_pengiriman_barang.dart';
+import 'package:terator/data/letter_functions/umum/surat_permohonan_narasumber_kegiatan.dart';
+import 'package:terator/data/letter_functions/umum/surat_permohonan_kerja_sama_kegiatan.dart';
+import 'package:terator/data/letter_functions/umum/surat_pemberitahuan_berhalangan_hadir.dart';
+import 'package:terator/data/letter_functions/umum/surat_pernyataan_kesediaan_menjadi_relawan.dart';
+import 'package:terator/data/letter_functions/umum/surat_permohonan_klarifikasi.dart';
+import 'package:terator/data/letter_functions/umum/surat_pengajuan_keberatan_keputusan.dart';
+import 'package:terator/data/letter_functions/umum/surat_pencabutan_surat_kuasa.dart';
+import 'package:terator/data/letter_functions/umum/surat_penyampaian_laporan_pertanggungjawaban.dart';
+import 'package:terator/data/letter_functions/umum/surat_mandat_perwakilan.dart';
+import 'package:terator/data/letter_functions/umum/surat_permohonan_perbaikan_data.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_permohonan_penerbitan_akta_kelahiran.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_permohonan_perbaikan_data_ktp.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_kuasa_pengambilan_uang_pensiun.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_pemberitahuan_berhenti_sewa_rumah.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_taukil_wali_nikah.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_perjanjian_pinjam_pakai_barang.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_pernyataan_penanggung_biaya_perjalanan.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_keberatan_gangguan_tetangga.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_kuasa_ahli_waris.dart';
+import 'package:terator/data/letter_functions/pribadi/surat_pernyataan_kesediaan_menjadi_wali_anak.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_pembukaan_rekening.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_rekening_koran.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_klaim_asuransi_kendaraan.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_pencairan_jht.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_sanggahan_transaksi.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_perbaikan_data_slik.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_perjanjian_jual_beli_cicilan.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_pernyataan_tidak_memiliki_pinjaman.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_pengaktifan_rekening.dart';
+import 'package:terator/data/letter_functions/keuangan/surat_permohonan_pengurangan_pbb.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_reaktivasi_bpjs_kesehatan.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_kuasa_pengurusan_bpjs_kesehatan.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_pernyataan_bebas_penyakit_menular.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_medical_check_up.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_penyuluhan_kesehatan.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_peminjaman_ambulans.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_rehabilitasi_narkoba.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_pengaduan_pelayanan_kesehatan.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_permohonan_penjadwalan_ulang_operasi.dart';
+import 'package:terator/data/letter_functions/kesehatan/surat_izin_mendampingi_keluarga_rawat_inap.dart';
 
 // Letter key => Premium true/false
 // Each category has minimum 7 premium letters.
@@ -357,6 +438,87 @@ final premiumLetterMap = {
   'surat_permohonan_klaim_asuransi_kesehatan': true,
   'surat_permohonan_izin_kontrol_kesehatan': true,
   'surat_persetujuan_imunisasi_anak': true,
+  // ─── 1.8.1: 10 surat baru per kategori, semuanya Premium ───
+  'surat_permohonan_pindah_kelas': true,
+  'surat_permohonan_surat_keterangan_lulus': true,
+  'surat_permohonan_izin_kegiatan_osis': true,
+  'surat_permohonan_perbaikan_data_siswa': true,
+  'surat_permohonan_kunjungan_edukasi': true,
+  'surat_permohonan_penggantian_dosen_pembimbing': true,
+  'surat_permohonan_ujian_skripsi': true,
+  'surat_permohonan_surat_keterangan_bebas_pustaka': true,
+  'surat_permohonan_transkrip_nilai': true,
+  'surat_permohonan_konversi_nilai_mbkm': true,
+  'surat_permohonan_pembayaran_thr': true,
+  'surat_izin_pulang_lebih_awal': true,
+  'surat_izin_datang_terlambat': true,
+  'surat_permohonan_pembatalan_pengunduran_diri': true,
+  'surat_permohonan_pengembalian_ijazah': true,
+  'surat_laporan_kecelakaan_kerja': true,
+  'surat_permohonan_perubahan_data_karyawan': true,
+  'surat_permohonan_pengangkatan_karyawan_tetap': true,
+  'surat_pengaduan_karyawan': true,
+  'surat_permohonan_pembayaran_upah_lembur': true,
+  'surat_pengantar_pindah_datang': true,
+  'surat_pengantar_pembuatan_kia': true,
+  'surat_keterangan_anak_yatim_piatu': true,
+  'surat_keterangan_kepemilikan_rumah': true,
+  'surat_keterangan_terdampak_bencana': true,
+  'surat_permohonan_peminjaman_balai_desa': true,
+  'surat_pemberitahuan_kerja_bakti': true,
+  'surat_pemberitahuan_iuran_warga': true,
+  'surat_pengunduran_diri_ketua_rt': true,
+  'surat_permohonan_izin_pemakaman': true,
+  'surat_penawaran_kerjasama_usaha': true,
+  'surat_penolakan_penawaran_bisnis': true,
+  'surat_pemberitahuan_keterlambatan_pengiriman': true,
+  'surat_permohonan_penundaan_pembayaran_usaha': true,
+  'surat_pemberitahuan_perubahan_rekening_usaha': true,
+  'surat_undangan_peluncuran_produk': true,
+  'surat_garansi_produk': true,
+  'surat_ucapan_terima_kasih_mitra_bisnis': true,
+  'surat_permohonan_kerjasama_endorsement': true,
+  'surat_jalan_pengiriman_barang': true,
+  'surat_permohonan_narasumber_kegiatan': true,
+  'surat_permohonan_kerja_sama_kegiatan': true,
+  'surat_pemberitahuan_berhalangan_hadir': true,
+  'surat_pernyataan_kesediaan_menjadi_relawan': true,
+  'surat_permohonan_klarifikasi': true,
+  'surat_pengajuan_keberatan_keputusan': true,
+  'surat_pencabutan_surat_kuasa': true,
+  'surat_penyampaian_laporan_pertanggungjawaban': true,
+  'surat_mandat_perwakilan': true,
+  'surat_permohonan_perbaikan_data': true,
+  'surat_permohonan_penerbitan_akta_kelahiran': true,
+  'surat_permohonan_perbaikan_data_ktp': true,
+  'surat_kuasa_pengambilan_uang_pensiun': true,
+  'surat_pemberitahuan_berhenti_sewa_rumah': true,
+  'surat_taukil_wali_nikah': true,
+  'surat_perjanjian_pinjam_pakai_barang': true,
+  'surat_pernyataan_penanggung_biaya_perjalanan': true,
+  'surat_keberatan_gangguan_tetangga': true,
+  'surat_kuasa_ahli_waris': true,
+  'surat_pernyataan_kesediaan_menjadi_wali_anak': true,
+  'surat_permohonan_pembukaan_rekening': true,
+  'surat_permohonan_rekening_koran': true,
+  'surat_permohonan_klaim_asuransi_kendaraan': true,
+  'surat_permohonan_pencairan_jht': true,
+  'surat_sanggahan_transaksi': true,
+  'surat_permohonan_perbaikan_data_slik': true,
+  'surat_perjanjian_jual_beli_cicilan': true,
+  'surat_pernyataan_tidak_memiliki_pinjaman': true,
+  'surat_permohonan_pengaktifan_rekening': true,
+  'surat_permohonan_pengurangan_pbb': true,
+  'surat_permohonan_reaktivasi_bpjs_kesehatan': true,
+  'surat_kuasa_pengurusan_bpjs_kesehatan': true,
+  'surat_pernyataan_bebas_penyakit_menular': true,
+  'surat_permohonan_medical_check_up': true,
+  'surat_permohonan_penyuluhan_kesehatan': true,
+  'surat_permohonan_peminjaman_ambulans': true,
+  'surat_permohonan_rehabilitasi_narkoba': true,
+  'surat_pengaduan_pelayanan_kesehatan': true,
+  'surat_permohonan_penjadwalan_ulang_operasi': true,
+  'surat_izin_mendampingi_keluarga_rawat_inap': true,
 };
 
 class LetterData {
@@ -372,6 +534,9 @@ class LetterData {
     if (data.isEmpty) return '';
     return data[0]['html'];
   }
+
+  /// Short description of the letter behind [key], or null if it has none.
+  static String? description(String key) => letterDescriptions[key];
 
   /// Fillable fields declared by the template behind [key].
   static List<LetterVariable> variables(String key) {
@@ -522,6 +687,57 @@ class LetterData {
             "title": "Surat Permohonan Peminjaman Ruangan Kampus",
             "subtitle": "Kuliah/Kampus"
           },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_pindah_kelas",
+            "title": "Surat Permohonan Pindah Kelas",
+            "subtitle": "SMP/SMA"
+          },
+          {
+            "key": "surat_permohonan_surat_keterangan_lulus",
+            "title": "Surat Permohonan Surat Keterangan Lulus",
+            "subtitle": "SMP/SMA"
+          },
+          {
+            "key": "surat_permohonan_izin_kegiatan_osis",
+            "title": "Surat Permohonan Izin Kegiatan OSIS",
+            "subtitle": "SMP/SMA"
+          },
+          {
+            "key": "surat_permohonan_perbaikan_data_siswa",
+            "title": "Surat Permohonan Perbaikan Data Siswa",
+            "subtitle": "SMP/SMA"
+          },
+          {
+            "key": "surat_permohonan_kunjungan_edukasi",
+            "title": "Surat Permohonan Kunjungan Edukasi",
+            "subtitle": "SMP/SMA"
+          },
+          {
+            "key": "surat_permohonan_penggantian_dosen_pembimbing",
+            "title": "Surat Permohonan Penggantian Dosen Pembimbing",
+            "subtitle": "Kuliah/Kampus"
+          },
+          {
+            "key": "surat_permohonan_ujian_skripsi",
+            "title": "Surat Permohonan Ujian Sidang Skripsi",
+            "subtitle": "Kuliah/Kampus"
+          },
+          {
+            "key": "surat_permohonan_surat_keterangan_bebas_pustaka",
+            "title": "Surat Permohonan Surat Keterangan Bebas Pustaka",
+            "subtitle": "Kuliah/Kampus"
+          },
+          {
+            "key": "surat_permohonan_transkrip_nilai",
+            "title": "Surat Permohonan Transkrip Nilai",
+            "subtitle": "Kuliah/Kampus"
+          },
+          {
+            "key": "surat_permohonan_konversi_nilai_mbkm",
+            "title": "Surat Permohonan Konversi Nilai MBKM",
+            "subtitle": "Kuliah/Kampus"
+          },
         ]
       },
       {
@@ -629,6 +845,47 @@ class LetterData {
           {
             "key": "surat_permohonan_pensiun_dini",
             "title": "Surat Permohonan Pensiun Dini"
+          },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_pembayaran_thr",
+            "title": "Surat Permohonan Pembayaran THR"
+          },
+          {
+            "key": "surat_izin_pulang_lebih_awal",
+            "title": "Surat Izin Pulang Lebih Awal"
+          },
+          {
+            "key": "surat_izin_datang_terlambat",
+            "title": "Surat Izin Datang Terlambat"
+          },
+          {
+            "key": "surat_permohonan_pembatalan_pengunduran_diri",
+            "title": "Surat Permohonan Pembatalan Pengunduran Diri"
+          },
+          {
+            "key": "surat_permohonan_pengembalian_ijazah",
+            "title": "Surat Permohonan Pengembalian Ijazah Asli"
+          },
+          {
+            "key": "surat_laporan_kecelakaan_kerja",
+            "title": "Surat Laporan Kecelakaan Kerja"
+          },
+          {
+            "key": "surat_permohonan_perubahan_data_karyawan",
+            "title": "Surat Permohonan Perubahan Data Karyawan"
+          },
+          {
+            "key": "surat_permohonan_pengangkatan_karyawan_tetap",
+            "title": "Surat Permohonan Pengangkatan Karyawan Tetap"
+          },
+          {
+            "key": "surat_pengaduan_karyawan",
+            "title": "Surat Pengaduan Karyawan kepada HRD"
+          },
+          {
+            "key": "surat_permohonan_pembayaran_upah_lembur",
+            "title": "Surat Permohonan Pembayaran Upah Lembur"
           },
         ]
       },
@@ -746,6 +1003,47 @@ class LetterData {
           {
             "key": "surat_laporan_gangguan_keamanan",
             "title": "Surat Laporan Gangguan Keamanan Lingkungan"
+          },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_pengantar_pindah_datang",
+            "title": "Surat Pengantar Pindah Datang"
+          },
+          {
+            "key": "surat_pengantar_pembuatan_kia",
+            "title": "Surat Pengantar Pembuatan KIA"
+          },
+          {
+            "key": "surat_keterangan_anak_yatim_piatu",
+            "title": "Surat Keterangan Anak Yatim/Piatu"
+          },
+          {
+            "key": "surat_keterangan_kepemilikan_rumah",
+            "title": "Surat Keterangan Kepemilikan Rumah"
+          },
+          {
+            "key": "surat_keterangan_terdampak_bencana",
+            "title": "Surat Keterangan Terdampak Bencana"
+          },
+          {
+            "key": "surat_permohonan_peminjaman_balai_desa",
+            "title": "Surat Permohonan Peminjaman Balai Desa"
+          },
+          {
+            "key": "surat_pemberitahuan_kerja_bakti",
+            "title": "Surat Pemberitahuan Kerja Bakti"
+          },
+          {
+            "key": "surat_pemberitahuan_iuran_warga",
+            "title": "Surat Pemberitahuan Iuran Warga"
+          },
+          {
+            "key": "surat_pengunduran_diri_ketua_rt",
+            "title": "Surat Pengunduran Diri Ketua RT"
+          },
+          {
+            "key": "surat_permohonan_izin_pemakaman",
+            "title": "Surat Permohonan Izin Pemakaman"
           },
         ]
       },
@@ -866,6 +1164,44 @@ class LetterData {
             "key": "surat_perjanjian_bagi_hasil",
             "title": "Surat Perjanjian Bagi Hasil Usaha"
           },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_penawaran_kerjasama_usaha",
+            "title": "Surat Penawaran Kerjasama Usaha"
+          },
+          {
+            "key": "surat_penolakan_penawaran_bisnis",
+            "title": "Surat Penolakan Penawaran"
+          },
+          {
+            "key": "surat_pemberitahuan_keterlambatan_pengiriman",
+            "title": "Surat Pemberitahuan Keterlambatan Pengiriman"
+          },
+          {
+            "key": "surat_permohonan_penundaan_pembayaran_usaha",
+            "title": "Surat Permohonan Penundaan Pembayaran"
+          },
+          {
+            "key": "surat_pemberitahuan_perubahan_rekening_usaha",
+            "title": "Surat Pemberitahuan Perubahan Rekening"
+          },
+          {
+            "key": "surat_undangan_peluncuran_produk",
+            "title": "Surat Undangan Peluncuran Produk"
+          },
+          {"key": "surat_garansi_produk", "title": "Surat Garansi Produk"},
+          {
+            "key": "surat_ucapan_terima_kasih_mitra_bisnis",
+            "title": "Surat Ucapan Terima Kasih kepada Mitra Bisnis"
+          },
+          {
+            "key": "surat_permohonan_kerjasama_endorsement",
+            "title": "Surat Permohonan Kerjasama Endorsement"
+          },
+          {
+            "key": "surat_jalan_pengiriman_barang",
+            "title": "Surat Jalan Pengiriman Barang"
+          },
         ]
       },
       {
@@ -949,6 +1285,44 @@ class LetterData {
             "title": "Surat Permohonan Rekomendasi"
           },
           {"key": "surat_somasi", "title": "Surat Teguran (Somasi)"},
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_narasumber_kegiatan",
+            "title": "Surat Permohonan Narasumber"
+          },
+          {
+            "key": "surat_permohonan_kerja_sama_kegiatan",
+            "title": "Surat Permohonan Kerja Sama Kegiatan"
+          },
+          {
+            "key": "surat_pemberitahuan_berhalangan_hadir",
+            "title": "Surat Pemberitahuan Berhalangan Hadir"
+          },
+          {
+            "key": "surat_pernyataan_kesediaan_menjadi_relawan",
+            "title": "Surat Pernyataan Kesediaan Menjadi Relawan"
+          },
+          {
+            "key": "surat_permohonan_klarifikasi",
+            "title": "Surat Permohonan Klarifikasi"
+          },
+          {
+            "key": "surat_pengajuan_keberatan_keputusan",
+            "title": "Surat Pengajuan Keberatan"
+          },
+          {
+            "key": "surat_pencabutan_surat_kuasa",
+            "title": "Surat Pencabutan Kuasa"
+          },
+          {
+            "key": "surat_penyampaian_laporan_pertanggungjawaban",
+            "title": "Surat Penyampaian Laporan Pertanggungjawaban"
+          },
+          {"key": "surat_mandat_perwakilan", "title": "Surat Mandat"},
+          {
+            "key": "surat_permohonan_perbaikan_data",
+            "title": "Surat Permohonan Perbaikan Data"
+          },
         ]
       },
       {
@@ -1037,6 +1411,45 @@ class LetterData {
             "key": "surat_kuasa_pengurusan_sertifikat_tanah",
             "title": "Surat Kuasa Pengurusan Sertifikat Tanah"
           },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_penerbitan_akta_kelahiran",
+            "title": "Surat Permohonan Penerbitan Akta Kelahiran"
+          },
+          {
+            "key": "surat_permohonan_perbaikan_data_ktp",
+            "title": "Surat Permohonan Perbaikan Data KTP"
+          },
+          {
+            "key": "surat_kuasa_pengambilan_uang_pensiun",
+            "title": "Surat Kuasa Pengambilan Uang Pensiun"
+          },
+          {
+            "key": "surat_pemberitahuan_berhenti_sewa_rumah",
+            "title": "Surat Pemberitahuan Berhenti Sewa Rumah"
+          },
+          {
+            "key": "surat_taukil_wali_nikah",
+            "title": "Surat Taukil Wali Nikah"
+          },
+          {
+            "key": "surat_perjanjian_pinjam_pakai_barang",
+            "title": "Surat Perjanjian Pinjam Pakai Barang"
+          },
+          {
+            "key": "surat_pernyataan_penanggung_biaya_perjalanan",
+            "title":
+                "Surat Pernyataan Penanggung Biaya Perjalanan (Sponsor Visa)"
+          },
+          {
+            "key": "surat_keberatan_gangguan_tetangga",
+            "title": "Surat Keberatan atas Gangguan Tetangga"
+          },
+          {"key": "surat_kuasa_ahli_waris", "title": "Surat Kuasa Ahli Waris"},
+          {
+            "key": "surat_pernyataan_kesediaan_menjadi_wali_anak",
+            "title": "Surat Pernyataan Kesediaan Menjadi Wali Anak"
+          },
         ]
       },
       {
@@ -1113,6 +1526,47 @@ class LetterData {
           {
             "key": "surat_permohonan_pengambilan_jaminan",
             "title": "Surat Permohonan Pengambilan Dokumen Jaminan"
+          },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_pembukaan_rekening",
+            "title": "Surat Permohonan Pembukaan Rekening Bank"
+          },
+          {
+            "key": "surat_permohonan_rekening_koran",
+            "title": "Surat Permohonan Rekening Koran"
+          },
+          {
+            "key": "surat_permohonan_klaim_asuransi_kendaraan",
+            "title": "Surat Permohonan Klaim Asuransi Kendaraan"
+          },
+          {
+            "key": "surat_permohonan_pencairan_jht",
+            "title": "Surat Permohonan Pencairan Jaminan Hari Tua (JHT)"
+          },
+          {
+            "key": "surat_sanggahan_transaksi",
+            "title": "Surat Sanggahan Transaksi"
+          },
+          {
+            "key": "surat_permohonan_perbaikan_data_slik",
+            "title": "Surat Permohonan Perbaikan Data SLIK OJK"
+          },
+          {
+            "key": "surat_perjanjian_jual_beli_cicilan",
+            "title": "Surat Perjanjian Jual Beli Secara Cicilan"
+          },
+          {
+            "key": "surat_pernyataan_tidak_memiliki_pinjaman",
+            "title": "Surat Pernyataan Tidak Memiliki Pinjaman"
+          },
+          {
+            "key": "surat_permohonan_pengaktifan_rekening",
+            "title": "Surat Permohonan Pengaktifan Kembali Rekening"
+          },
+          {
+            "key": "surat_permohonan_pengurangan_pbb",
+            "title": "Surat Permohonan Pengurangan PBB"
           },
         ]
       },
@@ -1234,6 +1688,47 @@ class LetterData {
           {
             "key": "surat_persetujuan_imunisasi_anak",
             "title": "Surat Persetujuan Imunisasi Anak"
+          },
+          // 1.8.1: surat baru (Premium)
+          {
+            "key": "surat_permohonan_reaktivasi_bpjs_kesehatan",
+            "title": "Surat Permohonan Reaktivasi BPJS Kesehatan"
+          },
+          {
+            "key": "surat_kuasa_pengurusan_bpjs_kesehatan",
+            "title": "Surat Kuasa Pengurusan BPJS Kesehatan"
+          },
+          {
+            "key": "surat_pernyataan_bebas_penyakit_menular",
+            "title": "Surat Pernyataan Bebas Penyakit Menular"
+          },
+          {
+            "key": "surat_permohonan_medical_check_up",
+            "title": "Surat Permohonan Medical Check Up"
+          },
+          {
+            "key": "surat_permohonan_penyuluhan_kesehatan",
+            "title": "Surat Permohonan Penyuluhan Kesehatan"
+          },
+          {
+            "key": "surat_permohonan_peminjaman_ambulans",
+            "title": "Surat Permohonan Peminjaman Ambulans"
+          },
+          {
+            "key": "surat_permohonan_rehabilitasi_narkoba",
+            "title": "Surat Permohonan Rehabilitasi Narkoba"
+          },
+          {
+            "key": "surat_pengaduan_pelayanan_kesehatan",
+            "title": "Surat Pengaduan Pelayanan Kesehatan"
+          },
+          {
+            "key": "surat_permohonan_penjadwalan_ulang_operasi",
+            "title": "Surat Permohonan Penjadwalan Ulang Operasi"
+          },
+          {
+            "key": "surat_izin_mendampingi_keluarga_rawat_inap",
+            "title": "Surat Izin Mendampingi Keluarga Rawat Inap"
           },
         ]
       },
@@ -2543,6 +3038,505 @@ List<Map<String, dynamic>> letterDataMap(String? image,
       "title": "Surat Persetujuan Imunisasi Anak",
       "html": suratPersetujuanImunisasiAnak(letter, image, account, vars),
       "variables": suratPersetujuanImunisasiAnakVariables
+    },
+    // ─── 1.8.1 ───
+    {
+      "key": "surat_permohonan_pindah_kelas",
+      "title": "Surat Permohonan Pindah Kelas",
+      "html": suratPermohonanPindahKelas(letter, image, account, vars),
+      "variables": suratPermohonanPindahKelasVariables
+    },
+    {
+      "key": "surat_permohonan_surat_keterangan_lulus",
+      "title": "Surat Permohonan Surat Keterangan Lulus",
+      "html": suratPermohonanSuratKeteranganLulus(letter, image, account, vars),
+      "variables": suratPermohonanSuratKeteranganLulusVariables
+    },
+    {
+      "key": "surat_permohonan_izin_kegiatan_osis",
+      "title": "Surat Permohonan Izin Kegiatan OSIS",
+      "html": suratPermohonanIzinKegiatanOsis(letter, image, account, vars),
+      "variables": suratPermohonanIzinKegiatanOsisVariables
+    },
+    {
+      "key": "surat_permohonan_perbaikan_data_siswa",
+      "title": "Surat Permohonan Perbaikan Data Siswa",
+      "html": suratPermohonanPerbaikanDataSiswa(letter, image, account, vars),
+      "variables": suratPermohonanPerbaikanDataSiswaVariables
+    },
+    {
+      "key": "surat_permohonan_kunjungan_edukasi",
+      "title": "Surat Permohonan Kunjungan Edukasi",
+      "html": suratPermohonanKunjunganEdukasi(letter, image, account, vars),
+      "variables": suratPermohonanKunjunganEdukasiVariables
+    },
+    {
+      "key": "surat_permohonan_penggantian_dosen_pembimbing",
+      "title": "Surat Permohonan Penggantian Dosen Pembimbing",
+      "html": suratPermohonanPenggantianDosenPembimbing(
+          letter, image, account, vars),
+      "variables": suratPermohonanPenggantianDosenPembimbingVariables
+    },
+    {
+      "key": "surat_permohonan_ujian_skripsi",
+      "title": "Surat Permohonan Ujian Sidang Skripsi",
+      "html": suratPermohonanUjianSkripsi(letter, image, account, vars),
+      "variables": suratPermohonanUjianSkripsiVariables
+    },
+    {
+      "key": "surat_permohonan_surat_keterangan_bebas_pustaka",
+      "title": "Surat Permohonan Surat Keterangan Bebas Pustaka",
+      "html": suratPermohonanSuratKeteranganBebasPustaka(
+          letter, image, account, vars),
+      "variables": suratPermohonanSuratKeteranganBebasPustakaVariables
+    },
+    {
+      "key": "surat_permohonan_transkrip_nilai",
+      "title": "Surat Permohonan Transkrip Nilai",
+      "html": suratPermohonanTranskripNilai(letter, image, account, vars),
+      "variables": suratPermohonanTranskripNilaiVariables
+    },
+    {
+      "key": "surat_permohonan_konversi_nilai_mbkm",
+      "title": "Surat Permohonan Konversi Nilai MBKM",
+      "html": suratPermohonanKonversiNilaiMbkm(letter, image, account, vars),
+      "variables": suratPermohonanKonversiNilaiMbkmVariables
+    },
+    {
+      "key": "surat_permohonan_pembayaran_thr",
+      "title": "Surat Permohonan Pembayaran THR",
+      "html": suratPermohonanPembayaranThr(letter, image, account, vars),
+      "variables": suratPermohonanPembayaranThrVariables
+    },
+    {
+      "key": "surat_izin_pulang_lebih_awal",
+      "title": "Surat Izin Pulang Lebih Awal",
+      "html": suratIzinPulangLebihAwal(letter, image, account, vars),
+      "variables": suratIzinPulangLebihAwalVariables
+    },
+    {
+      "key": "surat_izin_datang_terlambat",
+      "title": "Surat Izin Datang Terlambat",
+      "html": suratIzinDatangTerlambat(letter, image, account, vars),
+      "variables": suratIzinDatangTerlambatVariables
+    },
+    {
+      "key": "surat_permohonan_pembatalan_pengunduran_diri",
+      "title": "Surat Permohonan Pembatalan Pengunduran Diri",
+      "html": suratPermohonanPembatalanPengunduranDiri(
+          letter, image, account, vars),
+      "variables": suratPermohonanPembatalanPengunduranDiriVariables
+    },
+    {
+      "key": "surat_permohonan_pengembalian_ijazah",
+      "title": "Surat Permohonan Pengembalian Ijazah Asli",
+      "html": suratPermohonanPengembalianIjazah(letter, image, account, vars),
+      "variables": suratPermohonanPengembalianIjazahVariables
+    },
+    {
+      "key": "surat_laporan_kecelakaan_kerja",
+      "title": "Surat Laporan Kecelakaan Kerja",
+      "html": suratLaporanKecelakaanKerja(letter, image, account, vars),
+      "variables": suratLaporanKecelakaanKerjaVariables
+    },
+    {
+      "key": "surat_permohonan_perubahan_data_karyawan",
+      "title": "Surat Permohonan Perubahan Data Karyawan",
+      "html":
+          suratPermohonanPerubahanDataKaryawan(letter, image, account, vars),
+      "variables": suratPermohonanPerubahanDataKaryawanVariables
+    },
+    {
+      "key": "surat_permohonan_pengangkatan_karyawan_tetap",
+      "title": "Surat Permohonan Pengangkatan Karyawan Tetap",
+      "html": suratPermohonanPengangkatanKaryawanTetap(
+          letter, image, account, vars),
+      "variables": suratPermohonanPengangkatanKaryawanTetapVariables
+    },
+    {
+      "key": "surat_pengaduan_karyawan",
+      "title": "Surat Pengaduan Karyawan kepada HRD",
+      "html": suratPengaduanKaryawan(letter, image, account, vars),
+      "variables": suratPengaduanKaryawanVariables
+    },
+    {
+      "key": "surat_permohonan_pembayaran_upah_lembur",
+      "title": "Surat Permohonan Pembayaran Upah Lembur",
+      "html": suratPermohonanPembayaranUpahLembur(letter, image, account, vars),
+      "variables": suratPermohonanPembayaranUpahLemburVariables
+    },
+    {
+      "key": "surat_pengantar_pindah_datang",
+      "title": "Surat Pengantar Pindah Datang",
+      "html": suratPengantarPindahDatang(letter, image, account, vars),
+      "variables": suratPengantarPindahDatangVariables
+    },
+    {
+      "key": "surat_pengantar_pembuatan_kia",
+      "title": "Surat Pengantar Pembuatan KIA",
+      "html": suratPengantarPembuatanKia(letter, image, account, vars),
+      "variables": suratPengantarPembuatanKiaVariables
+    },
+    {
+      "key": "surat_keterangan_anak_yatim_piatu",
+      "title": "Surat Keterangan Anak Yatim/Piatu",
+      "html": suratKeteranganAnakYatimPiatu(letter, image, account, vars),
+      "variables": suratKeteranganAnakYatimPiatuVariables
+    },
+    {
+      "key": "surat_keterangan_kepemilikan_rumah",
+      "title": "Surat Keterangan Kepemilikan Rumah",
+      "html": suratKeteranganKepemilikanRumah(letter, image, account, vars),
+      "variables": suratKeteranganKepemilikanRumahVariables
+    },
+    {
+      "key": "surat_keterangan_terdampak_bencana",
+      "title": "Surat Keterangan Terdampak Bencana",
+      "html": suratKeteranganTerdampakBencana(letter, image, account, vars),
+      "variables": suratKeteranganTerdampakBencanaVariables
+    },
+    {
+      "key": "surat_permohonan_peminjaman_balai_desa",
+      "title": "Surat Permohonan Peminjaman Balai Desa",
+      "html": suratPermohonanPeminjamanBalaiDesa(letter, image, account, vars),
+      "variables": suratPermohonanPeminjamanBalaiDesaVariables
+    },
+    {
+      "key": "surat_pemberitahuan_kerja_bakti",
+      "title": "Surat Pemberitahuan Kerja Bakti",
+      "html": suratPemberitahuanKerjaBakti(letter, image, account, vars),
+      "variables": suratPemberitahuanKerjaBaktiVariables
+    },
+    {
+      "key": "surat_pemberitahuan_iuran_warga",
+      "title": "Surat Pemberitahuan Iuran Warga",
+      "html": suratPemberitahuanIuranWarga(letter, image, account, vars),
+      "variables": suratPemberitahuanIuranWargaVariables
+    },
+    {
+      "key": "surat_pengunduran_diri_ketua_rt",
+      "title": "Surat Pengunduran Diri Ketua RT",
+      "html": suratPengunduranDiriKetuaRt(letter, image, account, vars),
+      "variables": suratPengunduranDiriKetuaRtVariables
+    },
+    {
+      "key": "surat_permohonan_izin_pemakaman",
+      "title": "Surat Permohonan Izin Pemakaman",
+      "html": suratPermohonanIzinPemakaman(letter, image, account, vars),
+      "variables": suratPermohonanIzinPemakamanVariables
+    },
+    {
+      "key": "surat_penawaran_kerjasama_usaha",
+      "title": "Surat Penawaran Kerjasama Usaha",
+      "html": suratPenawaranKerjasamaUsaha(letter, image, account, vars),
+      "variables": suratPenawaranKerjasamaUsahaVariables
+    },
+    {
+      "key": "surat_penolakan_penawaran_bisnis",
+      "title": "Surat Penolakan Penawaran",
+      "html": suratPenolakanPenawaranBisnis(letter, image, account, vars),
+      "variables": suratPenolakanPenawaranBisnisVariables
+    },
+    {
+      "key": "surat_pemberitahuan_keterlambatan_pengiriman",
+      "title": "Surat Pemberitahuan Keterlambatan Pengiriman",
+      "html": suratPemberitahuanKeterlambatanPengiriman(
+          letter, image, account, vars),
+      "variables": suratPemberitahuanKeterlambatanPengirimanVariables
+    },
+    {
+      "key": "surat_permohonan_penundaan_pembayaran_usaha",
+      "title": "Surat Permohonan Penundaan Pembayaran",
+      "html":
+          suratPermohonanPenundaanPembayaranUsaha(letter, image, account, vars),
+      "variables": suratPermohonanPenundaanPembayaranUsahaVariables
+    },
+    {
+      "key": "surat_pemberitahuan_perubahan_rekening_usaha",
+      "title": "Surat Pemberitahuan Perubahan Rekening",
+      "html": suratPemberitahuanPerubahanRekeningUsaha(
+          letter, image, account, vars),
+      "variables": suratPemberitahuanPerubahanRekeningUsahaVariables
+    },
+    {
+      "key": "surat_undangan_peluncuran_produk",
+      "title": "Surat Undangan Peluncuran Produk",
+      "html": suratUndanganPeluncuranProduk(letter, image, account, vars),
+      "variables": suratUndanganPeluncuranProdukVariables
+    },
+    {
+      "key": "surat_garansi_produk",
+      "title": "Surat Garansi Produk",
+      "html": suratGaransiProduk(letter, image, account, vars),
+      "variables": suratGaransiProdukVariables
+    },
+    {
+      "key": "surat_ucapan_terima_kasih_mitra_bisnis",
+      "title": "Surat Ucapan Terima Kasih kepada Mitra Bisnis",
+      "html": suratUcapanTerimaKasihMitraBisnis(letter, image, account, vars),
+      "variables": suratUcapanTerimaKasihMitraBisnisVariables
+    },
+    {
+      "key": "surat_permohonan_kerjasama_endorsement",
+      "title": "Surat Permohonan Kerjasama Endorsement",
+      "html": suratPermohonanKerjasamaEndorsement(letter, image, account, vars),
+      "variables": suratPermohonanKerjasamaEndorsementVariables
+    },
+    {
+      "key": "surat_jalan_pengiriman_barang",
+      "title": "Surat Jalan Pengiriman Barang",
+      "html": suratJalanPengirimanBarang(letter, image, account, vars),
+      "variables": suratJalanPengirimanBarangVariables
+    },
+    {
+      "key": "surat_permohonan_narasumber_kegiatan",
+      "title": "Surat Permohonan Narasumber",
+      "html": suratPermohonanNarasumberKegiatan(letter, image, account, vars),
+      "variables": suratPermohonanNarasumberKegiatanVariables
+    },
+    {
+      "key": "surat_permohonan_kerja_sama_kegiatan",
+      "title": "Surat Permohonan Kerja Sama Kegiatan",
+      "html": suratPermohonanKerjaSamaKegiatan(letter, image, account, vars),
+      "variables": suratPermohonanKerjaSamaKegiatanVariables
+    },
+    {
+      "key": "surat_pemberitahuan_berhalangan_hadir",
+      "title": "Surat Pemberitahuan Berhalangan Hadir",
+      "html": suratPemberitahuanBerhalanganHadir(letter, image, account, vars),
+      "variables": suratPemberitahuanBerhalanganHadirVariables
+    },
+    {
+      "key": "surat_pernyataan_kesediaan_menjadi_relawan",
+      "title": "Surat Pernyataan Kesediaan Menjadi Relawan",
+      "html":
+          suratPernyataanKesediaanMenjadiRelawan(letter, image, account, vars),
+      "variables": suratPernyataanKesediaanMenjadiRelawanVariables
+    },
+    {
+      "key": "surat_permohonan_klarifikasi",
+      "title": "Surat Permohonan Klarifikasi",
+      "html": suratPermohonanKlarifikasi(letter, image, account, vars),
+      "variables": suratPermohonanKlarifikasiVariables
+    },
+    {
+      "key": "surat_pengajuan_keberatan_keputusan",
+      "title": "Surat Pengajuan Keberatan",
+      "html": suratPengajuanKeberatanKeputusan(letter, image, account, vars),
+      "variables": suratPengajuanKeberatanKeputusanVariables
+    },
+    {
+      "key": "surat_pencabutan_surat_kuasa",
+      "title": "Surat Pencabutan Kuasa",
+      "html": suratPencabutanSuratKuasa(letter, image, account, vars),
+      "variables": suratPencabutanSuratKuasaVariables
+    },
+    {
+      "key": "surat_penyampaian_laporan_pertanggungjawaban",
+      "title": "Surat Penyampaian Laporan Pertanggungjawaban",
+      "html": suratPenyampaianLaporanPertanggungjawaban(
+          letter, image, account, vars),
+      "variables": suratPenyampaianLaporanPertanggungjawabanVariables
+    },
+    {
+      "key": "surat_mandat_perwakilan",
+      "title": "Surat Mandat",
+      "html": suratMandatPerwakilan(letter, image, account, vars),
+      "variables": suratMandatPerwakilanVariables
+    },
+    {
+      "key": "surat_permohonan_perbaikan_data",
+      "title": "Surat Permohonan Perbaikan Data",
+      "html": suratPermohonanPerbaikanData(letter, image, account, vars),
+      "variables": suratPermohonanPerbaikanDataVariables
+    },
+    {
+      "key": "surat_permohonan_penerbitan_akta_kelahiran",
+      "title": "Surat Permohonan Penerbitan Akta Kelahiran",
+      "html":
+          suratPermohonanPenerbitanAktaKelahiran(letter, image, account, vars),
+      "variables": suratPermohonanPenerbitanAktaKelahiranVariables
+    },
+    {
+      "key": "surat_permohonan_perbaikan_data_ktp",
+      "title": "Surat Permohonan Perbaikan Data KTP",
+      "html": suratPermohonanPerbaikanDataKtp(letter, image, account, vars),
+      "variables": suratPermohonanPerbaikanDataKtpVariables
+    },
+    {
+      "key": "surat_kuasa_pengambilan_uang_pensiun",
+      "title": "Surat Kuasa Pengambilan Uang Pensiun",
+      "html": suratKuasaPengambilanUangPensiun(letter, image, account, vars),
+      "variables": suratKuasaPengambilanUangPensiunVariables
+    },
+    {
+      "key": "surat_pemberitahuan_berhenti_sewa_rumah",
+      "title": "Surat Pemberitahuan Berhenti Sewa Rumah",
+      "html": suratPemberitahuanBerhentiSewaRumah(letter, image, account, vars),
+      "variables": suratPemberitahuanBerhentiSewaRumahVariables
+    },
+    {
+      "key": "surat_taukil_wali_nikah",
+      "title": "Surat Taukil Wali Nikah",
+      "html": suratTaukilWaliNikah(letter, image, account, vars),
+      "variables": suratTaukilWaliNikahVariables
+    },
+    {
+      "key": "surat_perjanjian_pinjam_pakai_barang",
+      "title": "Surat Perjanjian Pinjam Pakai Barang",
+      "html": suratPerjanjianPinjamPakaiBarang(letter, image, account, vars),
+      "variables": suratPerjanjianPinjamPakaiBarangVariables
+    },
+    {
+      "key": "surat_pernyataan_penanggung_biaya_perjalanan",
+      "title": "Surat Pernyataan Penanggung Biaya Perjalanan (Sponsor Visa)",
+      "html": suratPernyataanPenanggungBiayaPerjalanan(
+          letter, image, account, vars),
+      "variables": suratPernyataanPenanggungBiayaPerjalananVariables
+    },
+    {
+      "key": "surat_keberatan_gangguan_tetangga",
+      "title": "Surat Keberatan atas Gangguan Tetangga",
+      "html": suratKeberatanGangguanTetangga(letter, image, account, vars),
+      "variables": suratKeberatanGangguanTetanggaVariables
+    },
+    {
+      "key": "surat_kuasa_ahli_waris",
+      "title": "Surat Kuasa Ahli Waris",
+      "html": suratKuasaAhliWaris(letter, image, account, vars),
+      "variables": suratKuasaAhliWarisVariables
+    },
+    {
+      "key": "surat_pernyataan_kesediaan_menjadi_wali_anak",
+      "title": "Surat Pernyataan Kesediaan Menjadi Wali Anak",
+      "html":
+          suratPernyataanKesediaanMenjadiWaliAnak(letter, image, account, vars),
+      "variables": suratPernyataanKesediaanMenjadiWaliAnakVariables
+    },
+    {
+      "key": "surat_permohonan_pembukaan_rekening",
+      "title": "Surat Permohonan Pembukaan Rekening Bank",
+      "html": suratPermohonanPembukaanRekening(letter, image, account, vars),
+      "variables": suratPermohonanPembukaanRekeningVariables
+    },
+    {
+      "key": "surat_permohonan_rekening_koran",
+      "title": "Surat Permohonan Rekening Koran",
+      "html": suratPermohonanRekeningKoran(letter, image, account, vars),
+      "variables": suratPermohonanRekeningKoranVariables
+    },
+    {
+      "key": "surat_permohonan_klaim_asuransi_kendaraan",
+      "title": "Surat Permohonan Klaim Asuransi Kendaraan",
+      "html":
+          suratPermohonanKlaimAsuransiKendaraan(letter, image, account, vars),
+      "variables": suratPermohonanKlaimAsuransiKendaraanVariables
+    },
+    {
+      "key": "surat_permohonan_pencairan_jht",
+      "title": "Surat Permohonan Pencairan Jaminan Hari Tua (JHT)",
+      "html": suratPermohonanPencairanJht(letter, image, account, vars),
+      "variables": suratPermohonanPencairanJhtVariables
+    },
+    {
+      "key": "surat_sanggahan_transaksi",
+      "title": "Surat Sanggahan Transaksi",
+      "html": suratSanggahanTransaksi(letter, image, account, vars),
+      "variables": suratSanggahanTransaksiVariables
+    },
+    {
+      "key": "surat_permohonan_perbaikan_data_slik",
+      "title": "Surat Permohonan Perbaikan Data SLIK OJK",
+      "html": suratPermohonanPerbaikanDataSlik(letter, image, account, vars),
+      "variables": suratPermohonanPerbaikanDataSlikVariables
+    },
+    {
+      "key": "surat_perjanjian_jual_beli_cicilan",
+      "title": "Surat Perjanjian Jual Beli Secara Cicilan",
+      "html": suratPerjanjianJualBeliCicilan(letter, image, account, vars),
+      "variables": suratPerjanjianJualBeliCicilanVariables
+    },
+    {
+      "key": "surat_pernyataan_tidak_memiliki_pinjaman",
+      "title": "Surat Pernyataan Tidak Memiliki Pinjaman",
+      "html":
+          suratPernyataanTidakMemilikiPinjaman(letter, image, account, vars),
+      "variables": suratPernyataanTidakMemilikiPinjamanVariables
+    },
+    {
+      "key": "surat_permohonan_pengaktifan_rekening",
+      "title": "Surat Permohonan Pengaktifan Kembali Rekening",
+      "html": suratPermohonanPengaktifanRekening(letter, image, account, vars),
+      "variables": suratPermohonanPengaktifanRekeningVariables
+    },
+    {
+      "key": "surat_permohonan_pengurangan_pbb",
+      "title": "Surat Permohonan Pengurangan PBB",
+      "html": suratPermohonanPenguranganPbb(letter, image, account, vars),
+      "variables": suratPermohonanPenguranganPbbVariables
+    },
+    {
+      "key": "surat_permohonan_reaktivasi_bpjs_kesehatan",
+      "title": "Surat Permohonan Reaktivasi BPJS Kesehatan",
+      "html":
+          suratPermohonanReaktivasiBpjsKesehatan(letter, image, account, vars),
+      "variables": suratPermohonanReaktivasiBpjsKesehatanVariables
+    },
+    {
+      "key": "surat_kuasa_pengurusan_bpjs_kesehatan",
+      "title": "Surat Kuasa Pengurusan BPJS Kesehatan",
+      "html": suratKuasaPengurusanBpjsKesehatan(letter, image, account, vars),
+      "variables": suratKuasaPengurusanBpjsKesehatanVariables
+    },
+    {
+      "key": "surat_pernyataan_bebas_penyakit_menular",
+      "title": "Surat Pernyataan Bebas Penyakit Menular",
+      "html": suratPernyataanBebasPenyakitMenular(letter, image, account, vars),
+      "variables": suratPernyataanBebasPenyakitMenularVariables
+    },
+    {
+      "key": "surat_permohonan_medical_check_up",
+      "title": "Surat Permohonan Medical Check Up",
+      "html": suratPermohonanMedicalCheckUp(letter, image, account, vars),
+      "variables": suratPermohonanMedicalCheckUpVariables
+    },
+    {
+      "key": "surat_permohonan_penyuluhan_kesehatan",
+      "title": "Surat Permohonan Penyuluhan Kesehatan",
+      "html": suratPermohonanPenyuluhanKesehatan(letter, image, account, vars),
+      "variables": suratPermohonanPenyuluhanKesehatanVariables
+    },
+    {
+      "key": "surat_permohonan_peminjaman_ambulans",
+      "title": "Surat Permohonan Peminjaman Ambulans",
+      "html": suratPermohonanPeminjamanAmbulans(letter, image, account, vars),
+      "variables": suratPermohonanPeminjamanAmbulansVariables
+    },
+    {
+      "key": "surat_permohonan_rehabilitasi_narkoba",
+      "title": "Surat Permohonan Rehabilitasi Narkoba",
+      "html": suratPermohonanRehabilitasiNarkoba(letter, image, account, vars),
+      "variables": suratPermohonanRehabilitasiNarkobaVariables
+    },
+    {
+      "key": "surat_pengaduan_pelayanan_kesehatan",
+      "title": "Surat Pengaduan Pelayanan Kesehatan",
+      "html": suratPengaduanPelayananKesehatan(letter, image, account, vars),
+      "variables": suratPengaduanPelayananKesehatanVariables
+    },
+    {
+      "key": "surat_permohonan_penjadwalan_ulang_operasi",
+      "title": "Surat Permohonan Penjadwalan Ulang Operasi",
+      "html":
+          suratPermohonanPenjadwalanUlangOperasi(letter, image, account, vars),
+      "variables": suratPermohonanPenjadwalanUlangOperasiVariables
+    },
+    {
+      "key": "surat_izin_mendampingi_keluarga_rawat_inap",
+      "title": "Surat Izin Mendampingi Keluarga Rawat Inap",
+      "html":
+          suratIzinMendampingiKeluargaRawatInap(letter, image, account, vars),
+      "variables": suratIzinMendampingiKeluargaRawatInapVariables
     },
   ];
 }

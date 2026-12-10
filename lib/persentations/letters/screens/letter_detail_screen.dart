@@ -190,6 +190,50 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
     super.dispose();
   }
 
+  /// Full title (the app bar may cut it) and what the letter is for.
+  void _showLetterInfo(bool isPremiumLetter) {
+    final description = LetterData.description(widget.keyLetter);
+    final meta = [
+      if (widget.categoryTitle != null) widget.categoryTitle!,
+      if (widget.subtitle != null) widget.subtitle!,
+    ].join(' · ');
+    AppTheme.showModernBottomSheet(
+      context: context,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.title, style: kSectionTitle),
+          if (meta.isNotEmpty || isPremiumLetter) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (meta.isNotEmpty)
+                  Flexible(
+                    child: Text(meta,
+                        style:
+                            const TextStyle(color: kTextMuted, fontSize: 13)),
+                  ),
+                if (meta.isNotEmpty && isPremiumLetter)
+                  const SizedBox(width: 8),
+                if (isPremiumLetter) const PremiumBadge(compact: true),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          Text(
+            description ?? 'Belum ada deskripsi untuk surat ini.',
+            style: kBody,
+          ),
+          const SizedBox(height: 20),
+          AppTheme.secondaryButton(
+            label: 'Tutup',
+            onTap: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _retryPreview() {
     setState(() => _isLoading = true);
     _generatePdf();
@@ -211,6 +255,7 @@ class _LetterDetailScreenState extends State<LetterDetailScreen> {
             title: widget.title,
             showBack: true,
             context: context,
+            onTitleTap: () => _showLetterInfo(isPremiumLetter),
             actions: [
               BlocBuilder<BookmarkCubit, BookmarkState>(
                 builder: (context, state) {
