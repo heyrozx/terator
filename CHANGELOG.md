@@ -2,11 +2,11 @@
 
 * 80 template surat baru: 10 per kategori, semuanya Premium
 * Ketuk judul di halaman detail template untuk melihat judul lengkap dan deskripsi singkat surat; semua surat kini punya deskripsi
-* Label kolom isian kini berada di dalam kotak isian
-* Edit Akun Surat: kanvas tanda tangan selebar layar dengan pilihan ketebalan garis (Tipis/Sedang/Tebal), tombol hapus akun di pojok kanan atas, tab bar tanpa latar putih, banner iklan menempel di atas tombol Simpan perubahan
+* Label kolom isian kini berada di dalam kotak isian dan hanya berwarna biru saat kolom aktif
+* Buat & Edit Akun Surat: kanvas tanda tangan selebar layar dengan pilihan ketebalan garis (Tipis/Sedang/Tebal, coretan yang sudah ada ikut menyesuaikan), tombol hapus akun di pojok kanan atas, tab bar tanpa latar putih, banner iklan menempel di atas tombol Simpan perubahan
 * Banner iklan dipindah: Pengaturan (di bawah kartu Premium) dan Beranda (di bawah Sering dipakai)
 * Jarak antara kolom pencarian dan daftar Akun Surat ditambah
-* Perbaikan salah ketik judul Surat Keterangan Domisili
+* Surat Keterangan Domisili: perbaikan salah ketik judul dan baris Pekerjaan yang sebelumnya terisi agama
 
 ## 1.8.0 (21) - RELEASED
 

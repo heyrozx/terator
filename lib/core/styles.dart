@@ -122,8 +122,18 @@ class AppTheme {
         labelText: isRequired ? '$label *' : label,
         hintText: hint,
         labelStyle: const TextStyle(color: kTextMuted, fontSize: 14),
-        floatingLabelStyle: const TextStyle(
-            color: kPrimary, fontSize: 14, fontWeight: FontWeight.w600),
+        // Brand colour only while the field is focused; muted otherwise.
+        floatingLabelStyle: WidgetStateTextStyle.resolveWith(
+          (states) => TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.error)
+                ? kError
+                : states.contains(WidgetState.focused)
+                    ? kPrimary
+                    : kTextSecondary,
+          ),
+        ),
         hintStyle: const TextStyle(color: kTextMuted, fontSize: 14),
         prefixIcon: prefixIcon != null
             ? Icon(prefixIcon, color: kTextMuted, size: 19)

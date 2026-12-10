@@ -4,13 +4,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_signature_view/flutter_signature_view.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/date_setting.dart';
 import 'package:terator/core/loading_overlay.dart';
 import 'package:terator/core/styles.dart';
 import 'package:terator/repositories/account_repository.dart';
 import 'package:terator/utils/custom_snackbar.dart';
+import 'package:terator/utils/signature_pad.dart';
 
 class AccountCreateScreen extends StatefulWidget {
   const AccountCreateScreen({super.key});
@@ -25,10 +24,7 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   final _formKey = GlobalKey<FormState>();
   late final TabController _tabController;
   bool isReloadBack = false;
-  final double _currentSliderValue = 5;
-  Color penColor = Colors.black;
-  double strokeWith = 3.0;
-  StrokeCap strokeCap = StrokeCap.round;
+  final SignaturePadController _signaturePad = SignaturePadController();
 
   final _nameController = TextEditingController();
   final _parentNameController = TextEditingController();
@@ -74,10 +70,9 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
     LoadingOverlay.show(context);
     String? image;
 
-    if (!_signatureView.isEmpty) {
-      Uint8List? data = await _signatureView.exportBytes();
-      String base64Image = base64.encode(data!);
-      image = base64Image;
+    final Uint8List? data = await _signaturePad.exportPng();
+    if (data != null) {
+      image = base64.encode(data);
     }
 
     await _accountRepo.insert({
@@ -129,29 +124,16 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
     return null;
   }
 
-  late SignatureView _signatureView;
-
-  void refreshCanvas() {
-    _signatureView = SignatureView(
-      backgroundColor: Colors.transparent,
-      penStyle: Paint()
-        ..color = penColor
-        ..strokeCap = strokeCap
-        ..strokeWidth = _currentSliderValue,
-    );
-    _signatureView.createState();
-  }
-
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    refreshCanvas();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _signaturePad.dispose();
     super.dispose();
   }
 
@@ -305,9 +287,6 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
   }
 
   Widget _buildSignatureTab() {
-    final double size = (MediaQuery.of(context).size.width - kGutter * 2) >= 256
-        ? 256
-        : (MediaQuery.of(context).size.width - kGutter * 2);
     return _buildTabPage([
       AppTheme.sectionHeader(
         title: 'Tanda tangan Anda',
@@ -315,38 +294,8 @@ class _AccountCreateScreenState extends State<AccountCreateScreen>
             'memakai tanda tangan.',
         padding: const EdgeInsets.only(bottom: 16),
       ),
-      Center(
-        child: Container(
-          width: size,
-          height: size,
-          // White card to sign on, with the signing line.
-          decoration: AppTheme.cardDecoration(),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(kRadiusLg),
-            child: Stack(
-              children: [
-                const Positioned(
-                  left: 28,
-                  right: 28,
-                  bottom: 56,
-                  child: Divider(height: 1, thickness: 1, color: kBorder),
-                ),
-                _signatureView,
-              ],
-            ),
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      Center(
-        child: TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: kError),
-          icon: const Icon(LucideIcons.eraser, size: 18),
-          label: const Text('Hapus tanda tangan'),
-          onPressed: () {
-            _signatureView.clear();
-          },
-        ),
+      SignaturePad(
+        controller: _signaturePad,
       ),
     ]);
   }

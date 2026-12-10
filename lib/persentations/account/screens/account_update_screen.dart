@@ -4,7 +4,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_signature_view/flutter_signature_view.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:terator/core/date_setting.dart';
 import 'package:terator/core/loading_overlay.dart';
@@ -13,6 +12,7 @@ import 'package:terator/models/account_model.dart';
 import 'package:terator/persentations/ads/widgets/banner_ad_widget.dart';
 import 'package:terator/repositories/account_repository.dart';
 import 'package:terator/utils/custom_snackbar.dart';
+import 'package:terator/utils/signature_pad.dart';
 
 class AccountUpdateScreen extends StatefulWidget {
   final AccountModel account;
@@ -30,16 +30,7 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
   bool isReloadBack = false;
   String? signatureText;
 
-  Color penColor = Colors.black;
-  StrokeCap strokeCap = StrokeCap.round;
-
-  /// Pen widths offered on the signature tab (label, width).
-  static const List<(String, double)> _penWidths = [
-    ('Tipis', 3),
-    ('Sedang', 5),
-    ('Tebal', 8),
-  ];
-  double _penWidth = 5;
+  final SignaturePadController _signaturePad = SignaturePadController();
 
   final _nameController = TextEditingController();
   final _parentNameController = TextEditingController();
@@ -86,10 +77,9 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
     LoadingOverlay.show(context);
     String? image;
 
-    if (!_signatureView.isEmpty) {
-      Uint8List? data = await _signatureView.exportBytes();
-      String base64Image = base64.encode(data!);
-      image = base64Image;
+    final Uint8List? data = await _signaturePad.exportPng();
+    if (data != null) {
+      image = base64.encode(data);
     }
     await _accountRepo.update({
       "id": widget.account.id,
@@ -166,32 +156,6 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
     _letterCityWrittenController.text = widget.account.letterCityWritten ?? '';
   }
 
-  late SignatureView _signatureView;
-
-  void refreshCanvas({String? data}) {
-    _signatureView = SignatureView(
-      data: data,
-      backgroundColor: Colors.transparent,
-      penStyle: Paint()
-        ..color = penColor
-        ..strokeCap = strokeCap
-        ..strokeWidth = _penWidth,
-    );
-  }
-
-  /// The pen width applies to the whole canvas, so a new canvas is built
-  /// with the strokes drawn so far, redrawn at the new width.
-  void _changePenWidth(double width) {
-    if (width == _penWidth) return;
-    final strokes = _signatureView.isEmpty
-        ? null
-        : _signatureView.exportListOffsetToString();
-    setState(() {
-      _penWidth = width;
-      refreshCanvas(data: strokes);
-    });
-  }
-
   Future<void> _delete() async {
     final confirmed = await _confirmSheet(
       title: 'Hapus akun ini?',
@@ -260,12 +224,12 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
     signatureText = widget.account.signatureImage;
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    refreshCanvas();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _signaturePad.dispose();
     super.dispose();
   }
 
@@ -433,79 +397,10 @@ class _AccountUpdateScreenState extends State<AccountUpdateScreen>
             'memakai tanda tangan.',
         padding: const EdgeInsets.only(bottom: 16),
       ),
-      Container(
-        width: double.infinity,
-        height: 240,
-        // White card to sign on, with the signing line.
-        decoration: AppTheme.cardDecoration(),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(kRadiusLg),
-          child: Stack(
-            children: [
-              const Positioned(
-                left: 28,
-                right: 28,
-                bottom: 56,
-                child: Divider(height: 1, thickness: 1, color: kBorder),
-              ),
-              if (signatureText != null)
-                Positioned.fill(
-                  child: Image.memory(
-                    const Base64Decoder().convert(signatureText ?? ''),
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              _signatureView,
-            ],
-          ),
-        ),
-      ),
-      const SizedBox(height: 16),
-      const Text('Ketebalan garis', style: kSectionTitle),
-      const SizedBox(height: 8),
-      SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<double>(
-          showSelectedIcon: false,
-          segments: [
-            for (final (label, width) in _penWidths)
-              ButtonSegment(
-                value: width,
-                label: Text(label),
-                icon: Container(
-                  width: 18,
-                  height: width.clamp(2, 6),
-                  decoration: BoxDecoration(
-                    color: kInk,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-          ],
-          selected: {_penWidth},
-          onSelectionChanged: (selection) => _changePenWidth(selection.first),
-          style: SegmentedButton.styleFrom(
-            backgroundColor: kCardWhite,
-            selectedBackgroundColor: kPrimary.withValues(alpha: 0.12),
-            selectedForegroundColor: kPrimary,
-            foregroundColor: kInk,
-            side: const BorderSide(color: kBorder),
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      Center(
-        child: TextButton.icon(
-          style: TextButton.styleFrom(foregroundColor: kError),
-          icon: const Icon(LucideIcons.eraser, size: 18),
-          label: const Text('Hapus tanda tangan'),
-          onPressed: () {
-            _signatureView.clear();
-            setState(() {
-              signatureText = null;
-            });
-          },
-        ),
+      SignaturePad(
+        controller: _signaturePad,
+        savedSignature: signatureText,
+        onClear: () => setState(() => signatureText = null),
       ),
     ]);
   }

@@ -51,7 +51,7 @@ String suratKeteranganDomisili(
 					<tr>
 						<td style="white-space: nowrap">Pekerjaan</td>
 						<td>:&nbsp</td>
-						<td style="width: 100%">${account?.religion ?? ''}</td>
+						<td style="width: 100%">${account?.position ?? ''}</td>
 					</tr>
           <tr>
 						<td style="white-space: nowrap">Alamat Sesuai KTP</td>
